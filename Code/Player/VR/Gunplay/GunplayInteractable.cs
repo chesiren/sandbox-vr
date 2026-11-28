@@ -1,7 +1,7 @@
 /// <summary>
 /// A whole object VR hands hold and move about: a gun, a magazine, a round. The holder's machine pulls its body to the
-/// hand every physics step; a second hand on a grab point tagged secondary aims it along both hands. Ported from
-/// gunbuilder.
+/// hand every physics step; a second hand on a grab point tagged secondary aims it along both hands, and carries it on
+/// alone if the first hand lets go. Ported from gunbuilder.
 /// </summary>
 public class GunplayInteractable : BaseGunplayInteractable
 {
@@ -9,6 +9,17 @@ public class GunplayInteractable : BaseGunplayInteractable
 	/// The second hand's grab point, while both hands hold this.
 	/// </summary>
 	public IGrabbable SecondaryGrabPoint => heldGrabbables.FirstOrDefault( x => x.Tags.Has( "secondary" ) );
+
+	/// <summary>
+	/// The grab point whose hand moves this: the primary while it's held, otherwise a held secondary one, like a front
+	/// grip still held after the hand on the main grip let go.
+	/// </summary>
+	public IGrabbable CarryingGrabPoint => PrimaryGrabPoint is { IsHeld: true } primary ? primary : SecondaryGrabPoint is { IsHeld: true } secondary ? secondary : null;
+
+	/// <summary>
+	/// How this is turned relative to the hand holding it by a secondary grab point alone.
+	/// </summary>
+	Rotation _supportHold = Rotation.Identity;
 
 	/// <summary>
 	/// Higher is heavier: it takes longer to follow the hand.
@@ -66,6 +77,10 @@ public class GunplayInteractable : BaseGunplayInteractable
 	{
 		base.OnInteract( grabbable, hand );
 
+		// Picked up by a secondary grab point alone: hold it turned the way the grab point is, as the primary does
+		if ( grabbable.Tags.Has( "secondary" ) && PrimaryGrabPoint is not { IsHeld: true } )
+			_supportHold = (WorldRotation.Inverse * grabbable.GameObject.WorldRotation).Inverse;
+
 		// Keyframed while held: the hand moves it by its velocity
 		FreezeMotion();
 	}
@@ -73,6 +88,10 @@ public class GunplayInteractable : BaseGunplayInteractable
 	protected override void OnStopInteract( IGrabbable grabbable, GunplayHand hand )
 	{
 		base.OnStopInteract( grabbable, hand );
+
+		// The main hand let go but the other still holds on: it carries this on, turned just as it is now
+		if ( grabbable == PrimaryGrabPoint && SecondaryGrabPoint?.Hand is { } support && support.IsValid() )
+			_supportHold = support.HoldRotation.Inverse * WorldRotation;
 
 		// Let go of because someone else took it: they move it now
 		if ( heldGrabbables.Count > 0 || !Rigidbody.IsValid() || IsProxy ) return;
@@ -92,6 +111,9 @@ public class GunplayInteractable : BaseGunplayInteractable
 	protected virtual Rotation GetHoldRotation()
 	{
 		var primary = PrimaryGrabPoint;
+		if ( primary is not { IsHeld: true } )
+			return CarryingGrabPoint?.Hand is { } support ? support.HoldRotation * _supportHold : WorldRotation;
+
 		var targetRotation = primary.Hand.HoldRotation;
 
 		// Held by both hands, swing it so its grab points line up with the hands. The roll stays the first hand's: taking
@@ -119,12 +141,12 @@ public class GunplayInteractable : BaseGunplayInteractable
 	/// </summary>
 	protected void PositionInteractable()
 	{
-		var primary = PrimaryGrabPoint;
-		if ( primary?.Hand is not { } hand || !Rigidbody.IsValid() ) return;
+		var carrying = CarryingGrabPoint;
+		if ( carrying?.Hand is not { } hand || !Rigidbody.IsValid() ) return;
 
 		// Bring the grab point, not the middle of the body, onto the hand
 		var holdPos = hand.HoldPosition;
-		var target = holdPos - (primary.GameObject.WorldPosition - Rigidbody.WorldPosition) + GetHoldOffset();
+		var target = holdPos - (carrying.GameObject.WorldPosition - Rigidbody.WorldPosition) + GetHoldOffset();
 
 		var velocity = Rigidbody.Velocity;
 		Vector3.SmoothDamp( Rigidbody.WorldPosition, target, ref velocity, 0.2f * MassScale, Time.Delta );
@@ -148,8 +170,7 @@ public class GunplayInteractable : BaseGunplayInteractable
 
 		if ( IsProxy ) return;
 
-		// The primary grab point is what holds it; a hand on the secondary alone doesn't
-		if ( IsHeld && PrimaryGrabPoint is { IsHeld: true } )
+		if ( IsHeld && CarryingGrabPoint is not null )
 			PositionInteractable();
 	}
 
