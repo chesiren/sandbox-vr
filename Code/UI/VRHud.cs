@@ -249,6 +249,10 @@ public sealed class VRHud : Component
 	{
 		if ( !VRMode.IsActive || !_pointer.IsValid() ) return;
 
+		// The scope's glass hangs off a physical gun while it's held: if that gun was destroyed with it, make another
+		if ( !Scene.Get<VRScope>().IsValid() )
+			_parts.Add( VRHudPanel.Create<VRScope>( "VR Scope" ).GameObject );
+
 		var head = Input.VR.Head;
 		var menuOpen = SpawnMenuHost.IsOpen || IsScoreboardOpen;
 

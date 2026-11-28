@@ -39,6 +39,9 @@ public sealed class ScopeAnchor : Component
 		return null;
 	}
 
+	// The VR scope's glass hangs off us while our gun's held, see VRScope
+	protected override void OnDisabled() => Scene.Get<VRScope>()?.Release( this );
+
 	protected override void DrawGizmos()
 	{
 		Gizmo.Draw.Color = Color.Cyan.WithAlpha( 0.5f );

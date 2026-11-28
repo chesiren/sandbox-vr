@@ -57,6 +57,17 @@ public sealed class VRScope : VRHudPanel
 	/// </summary>
 	ScopeAnchor _anchor;
 
+	/// <summary>
+	/// Puts the glass back in the scene before <paramref name="anchor"/> goes, so it isn't destroyed with that gun.
+	/// </summary>
+	public void Release( ScopeAnchor anchor )
+	{
+		if ( GameObject.Parent != anchor.GameObject ) return;
+
+		GameObject.SetParent( Scene );
+		_anchor = null;
+	}
+
 	protected override void OnEnabled()
 	{
 		base.OnEnabled();
@@ -131,6 +142,12 @@ public sealed class VRScope : VRHudPanel
 		var vr = VRPlayer.Local;
 		var sniper = vr?.Player.GetComponent<PlayerInventory>()?.ActiveWeapon as SniperWeapon;
 		_anchor = ScopeAnchor.Held( vr );
+
+		// On a physical gun the glass hangs off its scope. The gun's drawn smoothed between physics steps, and a child
+		// follows that wherever it's read - copying its transform at any one stage of the frame left the glass trailing
+		var parent = _anchor.IsValid() ? _anchor.GameObject : Scene;
+		if ( GameObject.Parent != parent )
+			GameObject.SetParent( parent );
 
 		// The weapon's hidden for these, see VRPlayer's body. A physical gun stays in the hand.
 		var menus = vr is null || SpawnMenuHost.IsOpen || vr.WheelOpen || VRKeyboard.IsOpen;
