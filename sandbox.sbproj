@@ -2,6 +2,7 @@
   "Title": "Sandbox VR",
   "Type": "game",
   "Org": "baguette",
+  "OrgTitle": null,
   "Ident": "sandbox-vr",
   "Schema": 1,
   "IncludeSourceFiles": false,
