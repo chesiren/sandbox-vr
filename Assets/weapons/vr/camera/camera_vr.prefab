@@ -203,8 +203,8 @@
         "__guid": "a8025eea-105b-4a4d-9261-bab601d811e7",
         "__version": 2,
         "Flags": 0,
-        "Name": "Camera Grab Point",
-        "Position": "0,-1.89999998,0.899999976",
+        "Name": "Right Grab Point",
+        "Position": "0.300000012,-2.29999995,0.899999976",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "trigger",
@@ -248,11 +248,99 @@
               "Ring": 1,
               "Pinky": 1
             },
-            "PrimaryGrabPoint": null
+            "PrimaryGrabPoint": null,
+            "Side": "Right"
           },
           {
             "__type": "Sandbox.SphereCollider",
             "__guid": "8adb8050-302e-47ec-8d22-42c028396853",
+            "__enabled": true,
+            "Flags": 0,
+            "Center": "0,0,0",
+            "ColliderFlags": 0,
+            "Elasticity": null,
+            "Friction": null,
+            "IsTrigger": true,
+            "OnComponentDestroy": null,
+            "OnComponentDisabled": null,
+            "OnComponentEnabled": null,
+            "OnComponentFixedUpdate": null,
+            "OnComponentStart": null,
+            "OnComponentUpdate": null,
+            "OnObjectTriggerEnter": null,
+            "OnObjectTriggerExit": null,
+            "OnTriggerEnter": null,
+            "OnTriggerExit": null,
+            "Radius": 1.5,
+            "RollingResistance": null,
+            "Static": false,
+            "Surface": null,
+            "SurfaceVelocity": "0,0,0"
+          }
+        ],
+        "Children": []
+      },
+      {
+        "__guid": "779bdcf8-7ac7-471f-931c-1690a9185fb5",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "Left Grab Point",
+        "Position": "0.300000012,2.29999995,0.899999976",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "trigger,secondary",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "GrabPoint",
+            "__guid": "534f808f-2d5e-4498-86e0-cb295af5b4ab",
+            "__enabled": true,
+            "Flags": 0,
+            "Collider": {
+              "_type": "component",
+              "component_id": "970266b4-2345-4c80-8d06-214179205049",
+              "go": "779bdcf8-7ac7-471f-931c-1690a9185fb5",
+              "component_type": "SphereCollider"
+            },
+            "GrabInput": "Grip",
+            "Interactable": {
+              "_type": "component",
+              "component_id": "9c0897d1-72fd-4c9e-bb1b-7e3f0a8030aa",
+              "go": "50636e2a-1670-4b4e-ac67-2a9f68fa4f34",
+              "component_type": "PhysicalCamera"
+            },
+            "OnComponentDestroy": null,
+            "OnComponentDisabled": null,
+            "OnComponentEnabled": null,
+            "OnComponentFixedUpdate": null,
+            "OnComponentStart": null,
+            "OnComponentUpdate": null,
+            "OnGrabEndEvent": null,
+            "OnGrabStartEvent": null,
+            "Preset": {
+              "Thumb": -1,
+              "Index": 1,
+              "Middle": 1,
+              "Ring": 1,
+              "Pinky": 1
+            },
+            "PrimaryGrabPoint": {
+              "_type": "component",
+              "component_id": "607a4db5-ccd2-452d-9d9d-137e310e6456",
+              "go": "a8025eea-105b-4a4d-9261-bab601d811e7",
+              "component_type": "GrabPoint"
+            },
+            "CanHoldAlone": true,
+            "Side": "Left"
+          },
+          {
+            "__type": "Sandbox.SphereCollider",
+            "__guid": "970266b4-2345-4c80-8d06-214179205049",
             "__enabled": true,
             "Flags": 0,
             "Center": "0,0,0",

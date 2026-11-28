@@ -32,8 +32,29 @@ public sealed class GrabPoint : Component, IGrabbable
 	/// </summary>
 	[Property] public GrabInputType GrabInput { get; set; } = GrabInputType.Grip;
 
+	/// <summary>
+	/// Which hand can take hold of it, like the left end of the camera for the left hand only.
+	/// </summary>
+	[Property] public GrabHand Side { get; set; } = GrabHand.Either;
+
+	/// <summary>
+	/// For a secondary grab point, can a hand pick the object up by it alone? The SG-5's front grip can't: it sits nearer
+	/// the hand than the main grip and would get in the way of picking the gun up.
+	/// </summary>
+	[Property] public bool CanHoldAlone { get; set; }
+
 	public bool IsSecondaryGrabPoint => PrimaryGrabPoint.IsValid();
 	public bool IsPrimaryGrabPoint => !IsSecondaryGrabPoint;
+
+	/// <summary>
+	/// Is <paramref name="hand"/> the side that can hold this?
+	/// </summary>
+	public bool Fits( GunplayHand hand ) => Side switch
+	{
+		GrabHand.Left => hand.IsLeft,
+		GrabHand.Right => !hand.IsLeft,
+		_ => true
+	};
 
 	/// <summary>
 	/// The hand holding this, on the holder's machine.
@@ -44,6 +65,8 @@ public sealed class GrabPoint : Component, IGrabbable
 	ITagSet IGrabbable.Tags => Tags;
 	GunplayHand IGrabbable.Hand => HeldHand;
 	bool IGrabbable.IsHeld => HeldHand.IsValid();
+
+	bool IGrabbable.CanStartGrabbing( BaseGunplayInteractable interactable, GunplayHand hand ) => Fits( hand );
 
 	bool IGrabbable.StartGrabbing( GunplayHand hand )
 	{
@@ -86,4 +109,25 @@ public sealed class GrabPoint : Component, IGrabbable
 		Gizmo.Draw.Color = Color.Cyan.WithAlpha( 0.2f );
 		Gizmo.Draw.Model( "models/first_person/hand_human_right.vmdl" );
 	}
+}
+
+/// <summary>
+/// Which hand can take hold of a <see cref="GrabPoint"/>.
+/// </summary>
+public enum GrabHand
+{
+	/// <summary>
+	/// Either hand.
+	/// </summary>
+	Either,
+
+	/// <summary>
+	/// The left hand only.
+	/// </summary>
+	Left,
+
+	/// <summary>
+	/// The right hand only.
+	/// </summary>
+	Right
 }

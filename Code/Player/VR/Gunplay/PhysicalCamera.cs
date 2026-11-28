@@ -1,8 +1,9 @@
 using Sandbox.UI;
 
 /// <summary>
-/// A camera held in a VR hand. Its screen on the back shows what the lens sees; the trigger of the hand holding it
-/// takes a photo from the lens, saved with the game's data, and the stick zooms.
+/// A camera held in VR hands, the right hand on its right end and the left on its left end, one or both. Its screen on
+/// the back shows what the lens sees; the trigger of the hand carrying it (the right one when both hold it) takes a photo
+/// from the lens, saved with the game's data, and its stick zooms.
 /// </summary>
 public sealed class PhysicalCamera : GunplayInteractable
 {
@@ -38,7 +39,7 @@ public sealed class PhysicalCamera : GunplayInteractable
 		if ( Feed.IsValid() )
 			Feed.UseLensView( FieldOfView );
 
-		if ( IsProxy || PrimaryGrabPoint?.Hand is not { } hand || hand.Controller is not { } controller )
+		if ( IsProxy || CarryingGrabPoint?.Hand is not { } hand || hand.Controller is not { } controller )
 		{
 			_triggerWasDown = false;
 			return;

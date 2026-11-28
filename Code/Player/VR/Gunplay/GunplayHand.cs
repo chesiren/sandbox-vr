@@ -144,14 +144,15 @@ public sealed class GunplayHand : Component, Component.ITriggerListener
 	}
 
 	bool CanTake( IGrabbable grabbable ) => grabbable.IsValid() && !grabbable.IsHeld && grabbable.GameObject.Active && !IsUnheldSupport( grabbable )
+		&& (grabbable is not GrabPoint point || point.Fits( this ))
 		&& !(grabbable.Interactable?.IsHeldByOther() ?? false);
 
 	/// <summary>
-	/// A support grip, like the SG-5's front one, on a gun nobody holds by its grip yet. It can't carry the gun on its own,
-	/// so it isn't taken: it was nearer the hand than the grip and got in the way of picking the gun up.
+	/// A support grip, like the SG-5's front one, on a gun nobody holds by its grip yet. Unless it can hold the gun alone,
+	/// it isn't taken: it was nearer the hand than the grip and got in the way of picking the gun up.
 	/// </summary>
 	static bool IsUnheldSupport( IGrabbable grabbable ) =>
-		grabbable is GrabPoint { IsSecondaryGrabPoint: true } support && support.PrimaryGrabPoint is not IGrabbable { IsHeld: true };
+		grabbable is GrabPoint { IsSecondaryGrabPoint: true, CanHoldAlone: false } support && support.PrimaryGrabPoint is not IGrabbable { IsHeld: true };
 
 	/// <summary>
 	/// Of grab points close together, the one taken with an input that's down comes first, then the nearest: the SG-5's
