@@ -73,19 +73,29 @@ public sealed partial class VRPlayer
 		var mainTrigger = !driving && !PointingAtUI && TriggerTakenByGunplay( DominantGunplayHand );
 		var offGun = HoldsGun( OffGunplayHand );
 
-		// The HUD's laser clicks with these too, Player keeps them from the weapon while it's on the UI
-		Press( "attack1", driving ? main.ButtonB.IsPressed : _triggerDown && !mainTrigger );
-		Press( "attack2", driving ? main.ButtonA.IsPressed : main.ButtonB.IsPressed && !mainGunplay );
+		UpdateWeaponDraw( main );
 
-		Press( "reload", !driving && main.ButtonA.IsPressed && !mainGunplay );
+		// A weapon in its pouch doesn't fire. The HUD's laser still clicks with these, Player keeps them from the weapon
+		// while it's on the UI
+		var stowed = !driving && !PointingAtUI && WeaponStowed;
+		Press( "attack1", driving ? main.ButtonB.IsPressed : _triggerDown && !mainTrigger && !stowed );
+		Press( "attack2", driving ? main.ButtonA.IsPressed : main.ButtonB.IsPressed && !mainGunplay && !stowed );
 
-		// The grip of a hand taking hold of a gun, a magazine or a round doesn't use or carry
-		Press( "use", (main.Grip.Value > 0.6f && !GripTakenByGunplay( DominantGunplayHand ))
-			|| (off.Grip.Value > 0.6f && !GripTakenByGunplay( OffGunplayHand )) );
+		Press( "reload", !driving && main.ButtonA.IsPressed && !mainGunplay && !stowed );
+		Press( "drop", _dropWeapon );
+		_dropWeapon = false;
 
-		UpdateWheelHold( main.JoystickPress.IsPressed && !HoldsGun( DominantGunplayHand ), off.JoystickPress.IsPressed );
+		// Only a hand without a weapon picks up props: not one taking hold of a gun, a magazine or a round, nor the hand
+		// holding the inventory weapon, whose grip puts it away
+		var mainUse = _mainGripDown && !_mainGripSpent && !WeaponDrawn && !GripTakenByGunplay( DominantGunplayHand );
+		Press( "use", mainUse || (off.Grip.Value > 0.6f && !GripTakenByGunplay( OffGunplayHand )) );
 
-		Press( "run", off.JoystickPress.IsPressed && !main.JoystickPress.IsPressed && !offGun );
+		// A stick clicked with that hand in the grenade pouch picks the kind of grenade instead
+		var grenadeStick = UpdateGrenadeChoice( main.JoystickPress.IsPressed, off.JoystickPress.IsPressed );
+		UpdateStickClicks( main, off );
+		UpdateWheelHold( main.JoystickPress.IsPressed && !grenadeStick.Main, off.JoystickPress.IsPressed );
+
+		Press( "run", off.JoystickPress.IsPressed && !main.JoystickPress.IsPressed && !offGun && !grenadeStick.Off );
 		// The spawn menu and the inspector share A, each has a button over to the other - see SpawnMenuHost.ShowVRMenu
 		Press( "spawnmenu", off.ButtonA.IsPressed && !offGun );
 		Press( "inspectmenu", false );
@@ -150,6 +160,39 @@ public sealed partial class VRPlayer
 	}
 
 	static bool Hysteresis( bool down, float value ) => down ? value > 0.4f : value > 0.6f;
+
+	bool _mainClickDown;
+	bool _mainClickWheel;
+	TimeSince _sinceMainClick;
+	bool _offClickDown;
+	bool _mainClicked;
+	bool _offClicked;
+
+	/// <summary>
+	/// Was the stick of <paramref name="controller"/> clicked this frame? Holding the dominant stick down opens the weapon
+	/// wheel even with a gun in hand, so that one only counts as clicked when it's let go quickly without opening it.
+	/// Guns use it for their laser and rocket guidance.
+	/// </summary>
+	public bool StickClicked( VRController controller ) => controller == VRMode.DominantHand ? _mainClicked : controller == VRMode.OffHand && _offClicked;
+
+	void UpdateStickClicks( VRController main, VRController off )
+	{
+		var mainDown = main.JoystickPress.IsPressed;
+		if ( mainDown && !_mainClickDown )
+		{
+			_sinceMainClick = 0;
+			_mainClickWheel = false;
+		}
+
+		if ( WheelOpen ) _mainClickWheel = true;
+
+		_mainClicked = !mainDown && _mainClickDown && !_mainClickWheel && _sinceMainClick < 0.3f;
+		_mainClickDown = mainDown;
+
+		var offDown = off.JoystickPress.IsPressed;
+		_offClicked = offDown && !_offClickDown;
+		_offClickDown = offDown;
+	}
 
 	/// <summary>
 	/// How far the controllers push whatever we're sitting in, the same as a gamepad's triggers and left stick. The

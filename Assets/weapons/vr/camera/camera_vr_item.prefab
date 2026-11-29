@@ -1,0 +1,56 @@
+{
+  "RootObject": {
+    "__guid": "143de1a8-74d0-4d02-9c24-556ee025d8d7",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "camera_vr_item",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "VRGunItem",
+        "__guid": "efa10778-8bf2-407b-a697-afd310d28645",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Camera",
+        "GunPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/vr/camera/camera_vr.prefab"
+        },
+        "Handedness": "Both",
+        "HoldType": "none",
+        "PreferredSlot": 5,
+        "SlotOrder": 10,
+        "Value": 1,
+        "UsesAmmo": false,
+        "UsesClips": false,
+        "AutoReload": false,
+        "UsableByNpcs": false
+      }
+    ],
+    "Children": [],
+    "__properties": {
+      "NetworkInterpolation": true,
+      "PhysicsMode": "Physics3D",
+      "TimeScale": 1,
+      "WantsSystemScene": true,
+      "Metadata": {}
+    },
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

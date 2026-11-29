@@ -390,6 +390,9 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 		var inventory = Player.GetComponent<PlayerInventory>();
 		if ( !inventory.IsValid() || !inventory.ActiveWeapon.IsValid() ) return true;
 
+		// VR carries with a free hand, the weapon stays in its pouch
+		if ( VRPlayer.Get( Player ) is not null ) return true;
+
 		var weapon = inventory.ActiveWeapon;
 		inventory.SwitchWeapon( null, true );
 

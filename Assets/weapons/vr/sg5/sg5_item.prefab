@@ -1,0 +1,56 @@
+{
+  "RootObject": {
+    "__guid": "c66441de-0ae9-4af3-a973-54dea81459ab",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg5_item",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "VRGunItem",
+        "__guid": "cf781247-903a-4815-8f60-6ae367f6a68b",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "SG-5",
+        "GunPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/vr/sg5/sg5.prefab"
+        },
+        "Handedness": "Both",
+        "HoldType": "none",
+        "PreferredSlot": 2,
+        "SlotOrder": 11,
+        "Value": 1,
+        "UsesAmmo": false,
+        "UsesClips": false,
+        "AutoReload": false,
+        "UsableByNpcs": false
+      }
+    ],
+    "Children": [],
+    "__properties": {
+      "NetworkInterpolation": true,
+      "PhysicsMode": "Physics3D",
+      "TimeScale": 1,
+      "WantsSystemScene": true,
+      "Metadata": {}
+    },
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

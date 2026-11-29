@@ -1,0 +1,56 @@
+{
+  "RootObject": {
+    "__guid": "f87a67e3-d14e-4738-a7e5-2889815230d0",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "up45_item",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "VRGunItem",
+        "__guid": "685acb4e-7d19-467f-995e-c9eab75ebd1b",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "UP-45",
+        "GunPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/vr/up45/up45.prefab"
+        },
+        "Handedness": "Both",
+        "HoldType": "none",
+        "PreferredSlot": 1,
+        "SlotOrder": 11,
+        "Value": 1,
+        "UsesAmmo": false,
+        "UsesClips": false,
+        "AutoReload": false,
+        "UsableByNpcs": false
+      }
+    ],
+    "Children": [],
+    "__properties": {
+      "NetworkInterpolation": true,
+      "PhysicsMode": "Physics3D",
+      "TimeScale": 1,
+      "WantsSystemScene": true,
+      "Metadata": {}
+    },
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

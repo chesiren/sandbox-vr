@@ -69,9 +69,39 @@ public sealed class GunplayHand : Component, Component.ITriggerListener
 
 	readonly HashSet<IGrabbable> _hovered = new();
 
+	readonly GripToggle _toggle = new();
+
+	/// <summary>
+	/// Holds a weapon by its grip in toggle mode, see <see cref="GripToggle"/>: it stays held with the grip let go.
+	/// </summary>
+	bool _latched;
+
+	/// <summary>
+	/// The grip doesn't count until it's let go, after it dropped a weapon: still down, it took the weapon straight back.
+	/// </summary>
+	bool _gripBlocked;
+
+	/// <summary>
+	/// Holds a weapon by its grip in toggle mode: a squeeze puts it away, holding the grip drops it.
+	/// </summary>
+	public bool IsLatched => _latched && CurrentGrabbable.IsValid();
+
+	/// <summary>
+	/// How far through holding the grip down to drop the weapon it holds, from 0 to 1.
+	/// </summary>
+	public float DropProgress => IsLatched ? _toggle.DropProgress : 0f;
+
 	public bool IsHolding() => CurrentGrabbable.IsValid();
 
-	public bool IsGripDown() => Controller is { } c && c.Grip.Value > Deadzone;
+	public bool IsGripDown() => !_gripBlocked && Controller is { } c && c.Grip.Value > Deadzone;
+
+	/// <summary>
+	/// The main grip of a weapon is held in toggle mode. Magazines, rounds, slides, front grips and grenades (thrown by
+	/// letting go) are held as long as their input's down.
+	/// </summary>
+	static bool IsToggleGrip( IGrabbable grabbable ) =>
+		grabbable is GrabPoint point && point.GrabInput == GrabInputType.Grip && point.Interactable is { } interactable
+		&& interactable.PrimaryGrabPoint == grabbable && VRHolster.IsWeapon( interactable );
 
 	public bool IsTriggerDown() => Controller is { } c && c.Trigger.Value > Deadzone;
 
@@ -88,11 +118,65 @@ public sealed class GunplayHand : Component, Component.ITriggerListener
 		if ( CurrentGrabbable == grabbable ) return;
 		if ( !IsDown( grabbable.GrabInput ) ) return;
 
+		Grab( grabbable );
+	}
+
+	/// <summary>
+	/// Puts the weapon taken out of the inventory straight into this hand, held by its grip as if it had been grabbed:
+	/// what the hand held goes back in its pouch first.
+	/// </summary>
+	public void TakeHold( BaseGunplayInteractable interactable )
+	{
+		if ( !interactable.IsValid() || interactable.PrimaryGrabPoint is not { } grip || !CanUseHand() ) return;
+
+		if ( IsLatched ) Stow();
+		else StopGrabbing( true );
+
+		// Lined up with the hand already, rather than flying up from the hip
+		interactable.WorldRotation = HoldRotation;
+		interactable.WorldPosition = HoldPosition - (grip.GameObject.WorldPosition - interactable.WorldPosition);
+
+		Grab( grip );
+	}
+
+	void Grab( IGrabbable grabbable )
+	{
 		if ( grabbable.StartGrabbing( this ) )
 		{
 			CurrentGrabbable = grabbable;
 			VRMode.Pulse( Controller, 0.3f, 0.3f );
+
+			_latched = IsToggleGrip( grabbable );
+			if ( _latched ) _toggle.Begin( IsGripDown() );
+
+			Owner?.OnGrabbedGunplay( grabbable.Interactable );
 		}
+	}
+
+	/// <summary>
+	/// Lets go of the weapon held in toggle mode and puts it back in its pouch.
+	/// </summary>
+	void Stow()
+	{
+		var interactable = CurrentGrabbable?.Interactable;
+		StopGrabbing( true );
+
+		if ( interactable.IsValid() && Owner.IsValid() )
+			Owner.StowGunplay( interactable );
+	}
+
+	/// <summary>
+	/// Lets go of the weapon held in toggle mode, into the world, with the hand's swing.
+	/// </summary>
+	void Drop()
+	{
+		var interactable = CurrentGrabbable?.Interactable;
+		if ( interactable.IsValid() && Owner.IsValid() )
+			Owner.DropGunplay( interactable );
+
+		StopGrabbing( true );
+		_gripBlocked = true;
+		VRMode.Pulse( Controller, 0.6f, 0.3f );
 	}
 
 	/// <summary>
@@ -109,6 +193,7 @@ public sealed class GunplayHand : Component, Component.ITriggerListener
 		{
 			_hovered.Remove( current );
 			CurrentGrabbable = null;
+			_latched = false;
 		}
 	}
 
@@ -177,7 +262,8 @@ public sealed class GunplayHand : Component, Component.ITriggerListener
 	}
 
 	/// <summary>
-	/// The hand can't hold anything while the player's seated, carrying something, or in a menu.
+	/// The hand can't hold anything while the player's seated, carrying something, or in a menu. Nor while it holds
+	/// the inventory weapon, see <see cref="VRPlayer.WeaponDrawn"/>.
 	/// </summary>
 	bool CanUseHand()
 	{
@@ -186,6 +272,7 @@ public sealed class GunplayHand : Component, Component.ITriggerListener
 		var player = Owner.Player;
 		if ( !player.IsValid() || player.IsSeated ) return false;
 		if ( player.GetComponent<PlayerCarry>() is { IsCarrying: true } ) return false;
+		if ( Owner.WeaponDrawn && Owner.DominantGunplayHand == this ) return false;
 
 		return true;
 	}
@@ -194,10 +281,16 @@ public sealed class GunplayHand : Component, Component.ITriggerListener
 	{
 		UpdateTrackedLocation();
 
+		if ( _gripBlocked && !(Controller is { } c && c.Grip.Value > Deadzone) )
+			_gripBlocked = false;
+
 		if ( !CanUseHand() )
 		{
 			Target = null;
-			StopGrabbing( true );
+
+			// A weapon goes back in its pouch rather than falling, like when sitting down
+			if ( IsLatched ) Stow();
+			else StopGrabbing( true );
 			return;
 		}
 
@@ -219,6 +312,17 @@ public sealed class GunplayHand : Component, Component.ITriggerListener
 
 		var grabbable = TryFindGrabbable();
 		Target = CurrentGrabbable.IsValid() ? null : grabbable;
+
+		if ( IsLatched )
+		{
+			switch ( _toggle.Update( IsGripDown() ) )
+			{
+				case GripToggle.Outcome.Stow: Stow(); break;
+				case GripToggle.Outcome.Drop: Drop(); break;
+			}
+
+			return;
+		}
 
 		if ( grabbable.IsValid() && IsDown( grabbable.GrabInput ) )
 			StartGrabbing( grabbable );

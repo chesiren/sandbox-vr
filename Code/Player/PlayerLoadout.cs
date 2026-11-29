@@ -89,7 +89,7 @@ public sealed class PlayerLoadout : Component, Local.IPlayerEvents, Global.IPlay
 	/// where the hotbar is stored; the replicated server setting decides whether it's used.
 	/// </summary>
 	private static string GetSpawnLoadout()
-		=> ServerSettings.ReEquipLast ? LocalData.Get<string>( "hotbar" ) : null;
+		=> ServerSettings.ReEquipLast ? VRGunItem.FilterLoadout( LocalData.Get<string>( "hotbar" ) ) : null;
 
 	/// <summary>
 	/// Clears the current inventory, waits a frame, then gives the loadout from JSON and equips the best weapon.

@@ -64,6 +64,22 @@ public sealed class RevolverCylinder : Component, IGunChamber, Component.ITrigge
 	/// </summary>
 	[Property] public int DefaultRounds { get; set; } = 6;
 
+	/// <summary>
+	/// What's in each chamber, packed, for keeping while its gun is put away.
+	/// </summary>
+	public int SavedContents => Contents;
+
+	/// <summary>
+	/// Puts back what was in each chamber and which one was under the hammer. Owner only.
+	/// </summary>
+	public void Restore( int contents, int current )
+	{
+		if ( IsProxy ) return;
+
+		Contents = contents;
+		Current = Wrap( current );
+	}
+
 	Load Get( int chamber ) => (Load)((Contents >> (Wrap( chamber ) * 2)) & 3);
 
 	void Set( int chamber, Load load )

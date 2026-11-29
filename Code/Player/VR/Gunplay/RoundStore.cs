@@ -68,6 +68,14 @@ public abstract class RoundStore : Component, IAmmoSource, Component.ITriggerLis
 	}
 
 	/// <summary>
+	/// Sets how many rounds are in it, as it was when its gun was put away. Owner only.
+	/// </summary>
+	public void Restore( int count )
+	{
+		if ( !IsProxy ) BulletCount = Math.Clamp( count, 0, BulletCapacity );
+	}
+
+	/// <summary>
 	/// Fills it to <see cref="BulletCapacity"/>. Owner only.
 	/// </summary>
 	public void Refill()

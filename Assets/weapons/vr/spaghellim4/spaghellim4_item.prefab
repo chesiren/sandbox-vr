@@ -1,0 +1,56 @@
+{
+  "RootObject": {
+    "__guid": "007183b2-bdb9-4b5c-be52-b60654592226",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "spaghellim4_item",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "VRGunItem",
+        "__guid": "a350b1ff-6177-4f71-906e-c17fdfac87f5",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Spaghelli M4",
+        "GunPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/vr/spaghellim4/spaghellim4.prefab"
+        },
+        "Handedness": "Both",
+        "HoldType": "none",
+        "PreferredSlot": 3,
+        "SlotOrder": 10,
+        "Value": 1,
+        "UsesAmmo": false,
+        "UsesClips": false,
+        "AutoReload": false,
+        "UsableByNpcs": false
+      }
+    ],
+    "Children": [],
+    "__properties": {
+      "NetworkInterpolation": true,
+      "PhysicsMode": "Physics3D",
+      "TimeScale": 1,
+      "WantsSystemScene": true,
+      "Metadata": {}
+    },
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

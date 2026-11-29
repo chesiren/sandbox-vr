@@ -105,9 +105,9 @@ public sealed class LaserPointerComponent : Component, Component.ExecuteInEditor
 	{
 		UpdateRenderers();
 
-		if ( IsProxy || !GrabPoint.IsValid() || GrabPoint.HeldHand?.Controller is not { } controller ) return;
+		if ( IsProxy || !GrabPoint.IsValid() || GrabPoint.HeldHand is not { Controller: { } controller } hand ) return;
 
-		if ( controller.JoystickPress.IsPressed && TimeSinceToggled > 0.5f )
+		if ( (hand.Owner?.StickClicked( controller ) ?? false) && TimeSinceToggled > 0.5f )
 		{
 			TimeSinceToggled = 0;
 			IsEnabled = !IsEnabled;

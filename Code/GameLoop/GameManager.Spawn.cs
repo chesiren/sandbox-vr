@@ -91,6 +91,19 @@ public sealed partial class GameManager
 		// If the prefab is a weapon, pick it up directly instead of spawning into the world
 		if ( !forceWorld )
 		{
+			// A physical VR weapon goes into the inventory as its item, a VR grenade into the grenade pouch
+			if ( spawner is EntitySpawner { Entity.Prefab: { } file } )
+			{
+				if ( VRGunItem.ItemPrefabFor( file.ResourcePath ) is { } item )
+				{
+					player.GetComponent<PlayerInventory>()?.Pickup( item, true );
+					return;
+				}
+
+				if ( VRPlayer.Get( player )?.GiveGrenade( file.ResourcePath ) ?? false )
+					return;
+			}
+
 			var prefab = spawner.Prefab;
 			if ( prefab is not null && prefab.GetComponent<BaseCombatWeapon>( true ) is not null )
 			{

@@ -55,9 +55,10 @@ public sealed class VRWeaponAmmo : VRHudPanel
 		var data = _vitals.Read();
 		data.ShowVitals = false;
 
-		// No counter for a physical gun: its rounds are the magazine and the chamber in the hand
+		// No counter for a physical gun: its rounds are the magazine and the chamber in the hand. None either for a
+		// weapon put away in its pouch
 		var holdsGun = HoldsPhysicalGun();
-		if ( holdsGun ) data.ShowAmmo = false;
+		if ( holdsGun || (VRPlayer.Local?.WeaponStowed ?? false) ) data.ShowAmmo = false;
 
 		_section.Compact = true;
 		_section.Settings = _vitals;

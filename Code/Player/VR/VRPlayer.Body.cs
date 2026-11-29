@@ -139,8 +139,7 @@ public sealed partial class VRPlayer
 		UpdateFingers( renderer );
 		_ikApplied = true;
 
-		if ( IsLocalVR )
-			PlaceHolsters( renderer );
+		PlaceHolsters( renderer );
 	}
 
 	/// <summary>
@@ -270,7 +269,7 @@ public sealed partial class VRPlayer
 			return;
 		}
 
-		weapon.WorldModel.WorldTransform = new Transform( DominantHand.Position, Aim.Rotation );
+		weapon.WorldModel.WorldTransform = HeldWeaponTransform;
 
 		// What sits on the weapon goes with it, from the same pose at the same moment, or it trails behind
 		if ( IsLocalVR )
@@ -279,9 +278,8 @@ public sealed partial class VRPlayer
 			Scene.Get<VRScope>()?.PlaceNow();
 		}
 
-		// With a menu up the gun is just in the way of the laser, or of the wheel - hide it on our side only. With a
-		// physical gun in that hand (VRPlayer.Gunplay) it's put away for everyone.
-		var hide = (IsLocalVR && (SpawnMenuHost.IsOpen || WheelOpen || VRKeyboard.IsOpen)) || DominantHandBusy;
+		// With a menu up the gun in the hand is just in the way of the laser, or of the wheel - hide it on our side only
+		var hide = IsLocalVR && WeaponDrawn && (SpawnMenuHost.IsOpen || WheelOpen || VRKeyboard.IsOpen);
 		if ( hide && _hiddenWeaponParts.Count == 0 )
 		{
 			// Models, but also glows, particles and lights (the physgun's glow)

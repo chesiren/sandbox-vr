@@ -1,0 +1,56 @@
+{
+  "RootObject": {
+    "__guid": "fc99e68d-6672-4090-9f1e-0bc6e5daaf19",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "rpg_item",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "VRGunItem",
+        "__guid": "0272063e-5fb6-4b6d-b555-50eb59ce9fa1",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Ashford R-7",
+        "GunPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/vr/rpg/rpg.prefab"
+        },
+        "Handedness": "Both",
+        "HoldType": "none",
+        "PreferredSlot": 4,
+        "SlotOrder": 10,
+        "Value": 1,
+        "UsesAmmo": false,
+        "UsesClips": false,
+        "AutoReload": false,
+        "UsableByNpcs": false
+      }
+    ],
+    "Children": [],
+    "__properties": {
+      "NetworkInterpolation": true,
+      "PhysicsMode": "Physics3D",
+      "TimeScale": 1,
+      "WantsSystemScene": true,
+      "Metadata": {}
+    },
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

@@ -64,80 +64,7 @@ public sealed partial class VRPlayer
 		_leftGunplayHand = null;
 		_rightGunplayHand = null;
 
-		foreach ( var holster in _holsters )
-		{
-			if ( holster.Holster.IsValid() ) holster.Holster.GameObject.Destroy();
-		}
-
-		_holsters.Clear();
-	}
-
-	/// <summary>
-	/// A holster and where it sits on the hip, see <see cref="PlaceHolsters"/>.
-	/// </summary>
-	record struct HolsterSlot( VRHolster Holster, Vector3 Offset, Rotation Rotation );
-
-	readonly List<HolsterSlot> _holsters = new();
-
-	// Gunbuilder's pouches: magazines pitched down to either side, the gun across the front pointing down and to the left
-	static readonly Rotation AmmoHolsterRotation = new( 0f, 0.5f, 0f, 0.8660254f );
-	static readonly Rotation WeaponHolsterRotation = new( -0.3535534f, 0.3535534f, 0.6123724f, 0.6123724f );
-
-	/// <summary>
-	/// The bubbles on the hip that keep guns and ammo, see <see cref="VRHolster"/>. Only for our own VR player, like the
-	/// hands. Offsets are from the body's feet in the model's units, before it's sized to the player.
-	/// </summary>
-	void CreateHolsters()
-	{
-		_holsters.Add( new HolsterSlot( CreateHolster( "Ammo Holster (left)", HolsterKind.Ammo, 0.5f ), new Vector3( 4f, 11f, 37f ), AmmoHolsterRotation ) );
-		_holsters.Add( new HolsterSlot( CreateHolster( "Weapon Holster", HolsterKind.Weapon, 0.6f ), new Vector3( 9f, 0f, 35f ), WeaponHolsterRotation ) );
-		_holsters.Add( new HolsterSlot( CreateHolster( "Ammo Holster (right)", HolsterKind.Ammo, 0.5f ), new Vector3( 4f, -11f, 37f ), AmmoHolsterRotation ) );
-	}
-
-	VRHolster CreateHolster( string name, HolsterKind kind, float scale )
-	{
-		var go = Scene.CreateObject();
-		go.Name = name;
-		go.NetworkMode = NetworkMode.Never;
-		go.Flags |= GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked;
-		go.LocalScale = scale;
-
-		var renderer = go.AddComponent<ModelRenderer>();
-		renderer.Model = Model.Load( "weapons/vr/holster/holster.vmdl" );
-		renderer.RenderType = ModelRenderer.ShadowRenderType.Off;
-		renderer.Enabled = false;
-
-		var holster = go.AddComponent<VRHolster>();
-		holster.Kind = kind;
-		holster.Owner = this;
-		holster.Renderer = renderer;
-
-		return holster;
-	}
-
-	/// <summary>
-	/// Puts the holsters on the hip of the body as it's posed this frame, then has them hold what they keep. The hip goes
-	/// down with the head when crouching.
-	/// </summary>
-	void PlaceHolsters( SkinnedModelRenderer renderer )
-	{
-		if ( _holsters.Count == 0 ) return;
-
-		var feet = renderer.WorldPosition;
-		var rotation = renderer.WorldRotation;
-		var height = (Head.Position.z - feet.z) / ModelEyeHeight;
-
-		foreach ( var slot in _holsters )
-		{
-			if ( !slot.Holster.IsValid() ) continue;
-
-			var offset = slot.Offset * BodyScale;
-			offset.z = slot.Offset.z * height;
-
-			slot.Holster.WorldPosition = feet + rotation * offset;
-			slot.Holster.WorldRotation = rotation * slot.Rotation;
-			slot.Holster.Follow();
-		}
+		DestroyHolsters();
 	}
 
 	/// <summary>
@@ -171,6 +98,9 @@ public sealed partial class VRPlayer
 
 	void UpdateGunplayHands()
 	{
+		UpdateGunInstance();
+		UpdateSecondaryInstance();
+
 		DominantHandBusy = HoldsGunplay( DominantGunplayHand );
 		LeftGrip = HoldsGunplay( _leftGunplayHand ) ? _leftGunplayHand.CurrentGrabbable.GameObject : null;
 		RightGrip = HoldsGunplay( _rightGunplayHand ) ? _rightGunplayHand.CurrentGrabbable.GameObject : null;

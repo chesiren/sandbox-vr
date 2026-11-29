@@ -1,0 +1,56 @@
+{
+  "RootObject": {
+    "__guid": "0a8b2dc6-a3da-41d0-9ec5-3ee5e264dbe8",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "crowbar_vr_item",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "VRGunItem",
+        "__guid": "89903ed9-ec96-4ae2-8088-45be0c01b5cf",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Crowbar",
+        "GunPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/vr/crowbar/crowbar_vr.prefab"
+        },
+        "Handedness": "Both",
+        "HoldType": "none",
+        "PreferredSlot": 0,
+        "SlotOrder": 10,
+        "Value": 1,
+        "UsesAmmo": false,
+        "UsesClips": false,
+        "AutoReload": false,
+        "UsableByNpcs": false
+      }
+    ],
+    "Children": [],
+    "__properties": {
+      "NetworkInterpolation": true,
+      "PhysicsMode": "Physics3D",
+      "TimeScale": 1,
+      "WantsSystemScene": true,
+      "Metadata": {}
+    },
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

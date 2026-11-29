@@ -43,6 +43,17 @@ public sealed class GunChamber : Component, IGunChamber, Component.ITriggerListe
 	public bool HasRound => ChamberCount > 0;
 
 	/// <summary>
+	/// Sets what's in it, as it was when its gun was put away. Owner only.
+	/// </summary>
+	public void Restore( int count, bool spentCasing )
+	{
+		if ( IsProxy ) return;
+
+		ChamberCount = Math.Clamp( count, 0, ChamberCapacity );
+		HasSpentCasing = spentCasing;
+	}
+
+	/// <summary>
 	/// Takes the chambered round out. Owner only.
 	/// </summary>
 	public Round Eject()

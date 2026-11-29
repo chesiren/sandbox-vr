@@ -216,7 +216,6 @@ public sealed class PhysicalGun : GunplayInteractable
 	/// The grip hand's trigger was down last frame, for a fresh pull on a gun that isn't <see cref="Automatic"/>.
 	/// </summary>
 	bool _triggerWasDown;
-	bool _stickWasDown;
 
 	/// <summary>
 	/// The hand on the grip, on the holder's machine.
@@ -230,6 +229,17 @@ public sealed class PhysicalGun : GunplayInteractable
 		return RoundTemplate is not { } round || magazine.Caliber == round.Caliber;
 	}
 
+	/// <summary>
+	/// What to load the gun with as it spawns, instead of filling it: how it was when its <see cref="VRGunItem"/> put it
+	/// away. Set before it's spawned, on the host.
+	/// </summary>
+	public PhysicalGunState RestoreState { get; set; }
+
+	/// <summary>
+	/// Called on the machine that spawned the gun once it's loaded, magazine and all.
+	/// </summary>
+	public Action Ready { get; set; }
+
 	protected override void OnStart()
 	{
 		base.OnStart();
@@ -240,9 +250,21 @@ public sealed class PhysicalGun : GunplayInteractable
 
 	/// <summary>
 	/// Spawns ready to fire: its magazine in, a round chambered with the slide, pump or bolt home, and whatever feeds the
-	/// chamber topped back up so nothing's missing. Owner only.
+	/// chamber topped back up so nothing's missing. Or loaded as <see cref="RestoreState"/> says. Owner only.
 	/// </summary>
 	async Task SpawnReady()
+	{
+		try
+		{
+			await LoadOnSpawn();
+		}
+		finally
+		{
+			if ( this.IsValid() ) Ready?.Invoke();
+		}
+	}
+
+	async Task LoadOnSpawn()
 	{
 		// The gun's parts and the magazine's rounds are set in their own start, which may come after ours
 		await Task.Frame();
@@ -250,10 +272,12 @@ public sealed class PhysicalGun : GunplayInteractable
 
 		// Only the host can make networked objects
 		var well = GetComponentsInChildren<AttachmentPoint>().FirstOrDefault( x => x.Interactable == this );
-		if ( MagazinePrefab is not null && !Magazine.IsValid() && well.IsValid() && (!Networking.IsActive || Networking.IsHost) )
+		var wantsMagazine = RestoreState?.HasMagazine ?? true;
+		if ( MagazinePrefab is not null && wantsMagazine && !Magazine.IsValid() && well.IsValid() && (!Networking.IsActive || Networking.IsHost) )
 		{
 			var magazine = MagazinePrefab.Clone( new Transform( well.WorldPosition, well.WorldRotation ) );
 			magazine.Tags.Add( "removable" );
+			magazine.Tags.Add( VRDroppedAmmo.Tag );
 			magazine.NetworkSpawn( true, null );
 
 			// Straight in, before the well's trigger takes it with the click of a magazine pushed in by hand
@@ -273,6 +297,12 @@ public sealed class PhysicalGun : GunplayInteractable
 			// The magazine's rounds are counted in its own start
 			await Task.Frame();
 			if ( !this.IsValid() ) return;
+		}
+
+		if ( RestoreState is { } state )
+		{
+			state.Apply( this );
+			return;
 		}
 
 		// Filled first: a rocket launcher tried to chamber its rocket as it went in, before the rocket had counted itself
@@ -430,7 +460,6 @@ public sealed class PhysicalGun : GunplayInteractable
 		if ( IsProxy || GripHand is not { } hand || hand.Controller is not { } controller )
 		{
 			_triggerWasDown = false;
-			_stickWasDown = false;
 			return;
 		}
 
@@ -446,10 +475,8 @@ public sealed class PhysicalGun : GunplayInteractable
 
 		if ( ProjectilePrefab is not null )
 		{
-			var stickDown = controller.JoystickPress.IsPressed;
-			if ( stickDown && !_stickWasDown )
+			if ( hand.Owner?.StickClicked( controller ) ?? false )
 				ToggleGuidance();
-			_stickWasDown = stickDown;
 
 			// Like the RPG it's modelled on, the rocket follows the muzzle all the way, not just while the trigger's held
 			if ( IsGuided )
