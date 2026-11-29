@@ -2067,5 +2067,10 @@
   "MenuIcon": null,
   "ResourceVersion": 1,
   "__version": 1,
-  "__references": []
+  "__references": [
+    "facepunch.84mmmissile#278402",
+    "facepunch.v_recoillessrifle#439938",
+    "facepunch.wrecoillessrifle#279093",
+    "facepunch.hand_human_right#441533"
+  ]
 }

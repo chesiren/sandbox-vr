@@ -24,7 +24,7 @@
         "MaterialGroup": null,
         "MaterialOverride": null,
         "Materials": null,
-        "Model": "models/props/trim_sheets/chairs/wooden_chair_a.vmdl",
+        "Model": "models/sbox/home/wooden_chair/wooden_chair_a.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -48,7 +48,7 @@
         "Elasticity": null,
         "Friction": null,
         "IsTrigger": false,
-        "Model": "models/props/trim_sheets/chairs/wooden_chair_a.vmdl",
+        "Model": "models/sbox/home/wooden_chair/wooden_chair_a.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -305,8 +305,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.wooden_chair_a#274758"
-  ],
+  "__references": [],
   "__version": 2
 }

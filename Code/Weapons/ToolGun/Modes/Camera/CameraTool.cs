@@ -1,6 +1,6 @@
 using Sandbox.UI;
 
-[Hide, Title( "#tool.name.camera" ), Icon( "📷" ), ClassName( "cameratool" ), Group( "#tool.group.render" )]
+[Hide, Title( "#tool.name.camera" ), Icon( "videocam" ), ClassName( "cameratool" ), Group( "#tool.group.render" )]
 public sealed class CameraTool : ToolMode
 {
 	public const string CameraPrefab = "entities/camera/camera_entity.prefab";
@@ -44,6 +44,13 @@ public sealed class CameraTool : ToolMode
 	{
 		var view = Scene.Camera.IsValid() ? Scene.Camera.View.Transform : Player.EyeTransform;
 		Spawn( view, WriteConfiguration<CameraEntity>() );
+
+		// the usual toolgun shot, without ShootEffects' beam - the camera goes where you're standing, not where you aim
+		if ( Toolgun.IsValid() )
+		{
+			Toolgun.PlayFireAnimation();
+			Sound.Play( "weapons/toolgun/sounds/shoot.sound", Toolgun.GetMuzzleTransform().Position );
+		}
 	}
 
 	[Rpc.Host( NetFlags.OwnerOnly )]
@@ -66,7 +73,7 @@ public sealed class CameraTool : ToolMode
 		Track( go );
 		var undo = Player.Undo.Create();
 		undo.Name = "#tool.name.camera";
-		undo.Icon = "📷";
+		undo.Icon = "videocam";
 		undo.Add( go );
 		FirePostToolAction( ToolInput.Primary );
 	}

@@ -2299,5 +2299,9 @@
   "MenuIcon": null,
   "ResourceVersion": 1,
   "__version": 1,
-  "__references": []
+  "__references": [
+    "facepunch.v_spaghellim4#439933",
+    "facepunch.w_spaghellim4#279114",
+    "facepunch.hand_human_right#441533"
+  ]
 }

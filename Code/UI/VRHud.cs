@@ -90,6 +90,11 @@ public sealed class VRHud : Component
 	/// </summary>
 	Sandbox.WorldPanel _menus;
 
+	/// <summary>
+	/// Where the menus' panel is while it's up, for what has to open in front of it, see <see cref="VRKeyboard"/>.
+	/// </summary>
+	internal static Transform? MenusTransform { get; private set; }
+
 	float _yaw = float.NaN;
 	float _pitch;
 	float _menuYaw;
@@ -282,7 +287,7 @@ public sealed class VRHud : Component
 		var target = anchor.PointToLocal( hand + away * HandMenuDistance + Vector3.Up * HandMenuHeight );
 
 		// Left up with a tap, it stays where it is and the hand's free
-		if ( SpawnMenuHost.IsPinned && _wasOnHand ) target = _handMenuLocal;
+		if ( SpawnMenuHost.IsLeftOpen && _wasOnHand ) target = _handMenuLocal;
 
 		var t = 1f - MathF.Exp( -(IsPointing ? HandMenuAimingFollowSpeed : HandMenuFollowSpeed) * Time.Delta );
 		_handMenuLocal = _wasOnHand ? Vector3.Lerp( _handMenuLocal, target, t ) : target;
@@ -379,6 +384,7 @@ public sealed class VRHud : Component
 
 		_wasOnHand = SpawnMenuHost.IsOpen;
 		_wasMenuOpen = menuOpen;
+		MenusTransform = menuOpen && _menus.IsValid() ? _menus.WorldTransform : null;
 	}
 
 	/// <summary>
@@ -400,6 +406,46 @@ public sealed class VRHud : Component
 		return line;
 	}
 
+	/// <summary>
+	/// How far the stick has to be pushed to move a slider.
+	/// </summary>
+	const float SliderStickDeadZone = 0.25f;
+
+	/// <summary>
+	/// How much of a slider's range a full push of the stick goes through in a second.
+	/// </summary>
+	const float SliderStickSpeed = 0.33f;
+
+	Sandbox.UI.SliderControl _stickSlider;
+
+	// Not the slider's own value: that's snapped to the step, and a slow push would never get to the next one
+	float _stickValue;
+
+	/// <summary>
+	/// The stick moves the slider the laser's on, so it doesn't have to be dragged exactly.
+	/// </summary>
+	void UpdateSliderStick()
+	{
+		var slider = _input.Hovered?.AncestorsAndSelf.OfType<Sandbox.UI.SliderControl>().FirstOrDefault();
+		var stick = slider.IsValid() ? VRMode.DominantHand.Joystick.Value.x : 0f;
+
+		if ( MathF.Abs( stick ) < SliderStickDeadZone || slider.Max <= slider.Min )
+		{
+			_stickSlider = null;
+			return;
+		}
+
+		if ( _stickSlider != slider )
+		{
+			_stickSlider = slider;
+			_stickValue = slider.Value;
+		}
+
+		_stickValue = (_stickValue + stick * MathF.Abs( stick ) * (slider.Max - slider.Min) * SliderStickSpeed * Time.Delta).Clamp( slider.Min, slider.Max );
+		slider.Value = _stickValue;
+		slider.OnValueChanged?.Invoke( slider.Value );
+	}
+
 	void UpdatePointer( bool menuOpen )
 	{
 		if ( !_dot.IsValid() ) _dot = CreateDot();
@@ -408,6 +454,7 @@ public sealed class VRHud : Component
 		_pointer.WorldTransform = aim;
 
 		IsPointing = _input.Hovered.IsValid();
+		UpdateSliderStick();
 		UpdatePointerHaptics();
 		UpdateSecondaryButton();
 		KeepPopupsOnPanel();
@@ -552,7 +599,8 @@ public sealed class VRHud : Component
 		if ( root is null ) return;
 
 		var bounds = root.Box.Rect;
-		_placedPopups.RemoveWhere( x => !x.IsValid() );
+		foreach ( var gone in _placedPopups.Keys.Where( x => !x.IsValid() ).ToList() )
+			_placedPopups.Remove( gone );
 
 		foreach ( var popup in root.Children.OfType<Sandbox.UI.Popup>() )
 		{
@@ -561,12 +609,18 @@ public sealed class VRHud : Component
 			var rect = popup.Box.Rect;
 			if ( rect.Width <= 0f ) continue;
 
-			var position = rect.Position;
+			// Placed once, then only kept on the panel from where it was placed. Its box isn't quite where it's put (a dropdown's
+			// list has a negative margin), so putting it back where the box is each frame walked it off slowly
+			if ( !_placedPopups.TryGetValue( popup, out var position ) )
+			{
+				if ( !root.RayToLocalPosition( _pointer.WorldTransform.ForwardRay, out position, out _ ) )
+				{
+					if ( bounds.IsInside( rect, true ) ) continue;
+					position = rect.Position;
+				}
 
-			if ( _placedPopups.Add( popup ) && root.RayToLocalPosition( _pointer.WorldTransform.ForwardRay, out var point, out _ ) )
-				position = point;
-			else if ( bounds.IsInside( rect, true ) )
-				continue;
+				_placedPopups[popup] = position;
+			}
 
 			position.x = position.x.Clamp( bounds.Left, MathF.Max( bounds.Left, bounds.Right - rect.Width ) );
 			position.y = position.y.Clamp( bounds.Top, MathF.Max( bounds.Top, bounds.Bottom - rect.Height ) );
@@ -576,7 +630,7 @@ public sealed class VRHud : Component
 		}
 	}
 
-	readonly HashSet<Sandbox.UI.Popup> _placedPopups = new();
+	readonly Dictionary<Sandbox.UI.Popup, Vector2> _placedPopups = new();
 
 	VRHintBar _hintBar;
 

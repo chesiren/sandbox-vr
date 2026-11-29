@@ -21,6 +21,16 @@ public sealed class VRKeyboard : VRHudPanel
 	/// </summary>
 	[Property] public float Drop { get; set; } = 8f;
 
+	/// <summary>
+	/// How far in front of the menus it opens when typing in them, so it isn't lost behind them.
+	/// </summary>
+	[Property] public float MenuGap { get; set; } = 2.5f;
+
+	/// <summary>
+	/// The closest to the eyes it opens in front of the menus, when they're up close on the hand.
+	/// </summary>
+	[Property] public float MinDistance { get; set; } = 20f;
+
 	const string Digits = "1234567890";
 
 	static readonly string[] Azerty = { "azertyuiop", "qsdfghjklm", "wxcvbn,.'", "éèêàçùô-?!" };
@@ -130,7 +140,8 @@ public sealed class VRKeyboard : VRHudPanel
 
 		var text = _target.Text;
 		var empty = string.IsNullOrEmpty( text );
-		_preview.Text = empty ? _target.Placeholder : text;
+		// The placeholder can be a phrase to look up, what's typed never is
+		_preview.Text = empty ? LocalizedText.Resolve( _target.Placeholder ) : text;
 		_preview.SetClass( "placeholder", empty );
 	}
 
@@ -142,7 +153,17 @@ public sealed class VRKeyboard : VRHudPanel
 
 		var head = Input.VR.Head;
 		var look = head.Rotation.Angles().WithRoll( 0 ).ToRotation();
-		_anchorLocal = Input.VR.Anchor.PointToLocal( head.Position + look.Forward * Distance + look.Down * Drop );
+		var position = head.Position + look.Forward * Distance + look.Down * Drop;
+
+		// A search in the menus: between the eyes and the menus, low enough to leave the field it types in visible
+		if ( SpawnMenuHost.IsOpen && VRHud.MenusTransform is { } menus )
+		{
+			var towards = menus.Position - head.Position;
+			var distance = MathF.Max( towards.Length - MenuGap, MinDistance );
+			position = head.Position + towards.Normal * distance + menus.Rotation.Down * Drop;
+		}
+
+		_anchorLocal = Input.VR.Anchor.PointToLocal( position );
 	}
 
 	void Close()

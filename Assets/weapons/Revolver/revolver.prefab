@@ -24,7 +24,7 @@
         "AimFovTransitionTime": 0.15,
         "AttackSound": {
           "Id": "6d4b3a2e-1d60-4654-998b-3feaf30b180c",
-          "Path": "weapons/revolver/revolver_shoot.sound"
+          "Path": "weapons/magnum/sounds/revolver_shoot.sound"
         },
         "AutoReload": true,
         "Ballistics": {
@@ -85,12 +85,12 @@
         },
         "DryFireSound": {
           "Id": "01ec47c6-5033-4591-a341-9e9aa27bbf38",
-          "Path": "weapons/revolver/revolver_dry.sound"
+          "Path": "weapons/magnum/sounds/revolver_dry.sound"
         },
         "FirstShellReloadTime": 0,
         "Handedness": "Both",
         "HoldBone": "hold_r",
-        "HoldType": "Pistol",
+        "HoldType": "pistol_two_handed",
         "IncrementalReloading": false,
         "IronSightsFireScale": 0.2,
         "Npc": {
@@ -169,7 +169,7 @@
         "IsTrigger": false,
         "Model": {
           "Id": "245562da-7067-4fbd-af79-da51fbccd8fc",
-          "Path": "models/weapons/sbox_pistol_usp/w_usp.vmdl"
+          "Path": "weapons/usp/w_usp.vmdl"
         },
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
@@ -294,7 +294,7 @@
             "Materials": null,
             "Model": {
               "Id": "9e8156be-c8ea-4c3c-a06c-34cc807a404a",
-              "Path": "models/weapons/sbox_revolver_magnum/w_magnum.vmdl"
+              "Path": "weapons/magnum/w_magnum.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -426,9 +426,6 @@
   "MenuPath": "Deathmatch/Items/Ironwood .357",
   "MenuIcon": null,
   "DontBreakAsTemplate": true,
-  "__references": [
-    "facepunch.w_usp#278999",
-    "facepunch.wmagnum#279063"
-  ],
+  "__references": [],
   "__version": 2
 }

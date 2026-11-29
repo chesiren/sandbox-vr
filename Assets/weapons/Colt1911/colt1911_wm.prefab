@@ -94,7 +94,7 @@
             "Materials": null,
             "Model": {
               "Id": "9771792a-7471-4884-a093-60cb26bb0c80",
-              "Path": "models/weapons/sbox_pistol_1911/w_1911.vmdl"
+              "Path": "weapons/1911/w_1911.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -118,7 +118,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": [
@@ -207,8 +207,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_1911#158879"
-  ],
+  "__references": [],
   "__version": 2
 }

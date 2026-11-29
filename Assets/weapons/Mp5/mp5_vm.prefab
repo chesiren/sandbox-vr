@@ -20,16 +20,12 @@
         "__guid": "0d8179ee-f780-4aab-bed2-a1f42cc41e79",
         "__enabled": true,
         "Flags": 0,
-        "AnimationSpeed": 1,
         "DeploySound": "weapons/common/foley/foley_deploy_weapon_02.sound",
         "ShellEjectGameObject": {
           "_type": "gameobject",
           "go": "f356ae8a-95fe-4a7b-9afe-dc337736eb24"
         },
-        "IncrementalAnimationSpeed": 1,
-        "InertiaScale": "2,2",
         "IsIncremental": false,
-        "IsThrowable": false,
         "MuzzleGameObject": {
           "_type": "gameobject",
           "go": "71ca31da-3c1d-41d2-8061-f4b1d307d635"
@@ -43,11 +39,11 @@
         "ReloadSoundEvents": [
           {
             "Time": 0.5,
-            "Sound": "weapons/glock/reload/pistol_mag_out.sound"
+            "Sound": "weapons/usp/sounds/reload/pistol_mag_out.sound"
           },
           {
             "Time": 1.1,
-            "Sound": "weapons/m4a1/reload/m4a1_mag_in.sound"
+            "Sound": "weapons/m4a1/sounds/reload/m4a1_mag_in.sound"
           }
         ],
         "Renderer": {
@@ -56,7 +52,9 @@
           "go": "2658361a-cbbf-4054-9dfc-7eafdd48f589",
           "component_type": "SkinnedModelRenderer"
         },
-        "ThrowableType": "HEGrenade"
+        "MovementBob": true,
+        "LookInertia": true,
+        "LookInertiaAmount": 1
       }
     ],
     "Children": [
@@ -81,7 +79,6 @@
             "__guid": "0d315a8a-856e-49cb-b5d6-a16482eaf1be",
             "__enabled": true,
             "Flags": 0,
-            "AnimationGraph": null,
             "BodyGroups": 147,
             "BoneMergeTarget": null,
             "CreateAttachments": true,
@@ -90,7 +87,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/weapons/sbox_smg_mp5/v_mp5.vmdl",
+            "Model": "weapons/mp5/v_mp5.vmdl",
             "Morphs": {},
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -98,13 +95,6 @@
             "OnComponentFixedUpdate": null,
             "OnComponentStart": null,
             "OnComponentUpdate": null,
-            "Parameters": {
-              "bools": {},
-              "ints": {},
-              "floats": {},
-              "vectors": {},
-              "rotations": {}
-            },
             "PlaybackRate": 1,
             "RenderOptions": {
               "GameLayer": false,
@@ -119,7 +109,10 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": true,
+            "Animation": {
+              "Graph": "weapons/mp5/animations/mp5.ag"
+            }
           }
         ],
         "Children": [
@@ -1719,7 +1712,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/first_person/v_first_person_arms_human.vmdl",
+            "Model": "weapons/shared/first_person/v_first_person_arms_human.vmdl",
             "Morphs": {},
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -1748,7 +1741,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": []
@@ -1781,10 +1774,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.rifle_muzzleflash#76090",
-    "facepunch.v_first_person_arms_human#205798",
-    "facepunch.v_mp5#439940"
-  ],
+  "__references": [],
   "__version": 2
 }

@@ -80,7 +80,7 @@
             "Materials": null,
             "Model": {
               "Id": "b64f868b-03bf-490b-93d5-4de7336ecfb2",
-              "Path": "models/weapons/sbox_rpg_recoillessrifle/w_recoillessrifle.vmdl"
+              "Path": "weapons/rpg/w_recoillessrifle.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -104,7 +104,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": [
@@ -193,8 +193,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.wrecoillessrifle#279093"
-  ],
+  "__references": [],
   "__version": 2
 }

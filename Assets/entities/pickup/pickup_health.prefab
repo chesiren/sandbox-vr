@@ -38,7 +38,7 @@
         "Elasticity": null,
         "Friction": null,
         "IsTrigger": false,
-        "Model": "models/props/health_pickup/health_pickup.vmdl",
+        "Model": "models/sbox/pickups/healthkit/healthkit.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -117,7 +117,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/props/health_pickup/health_pickup.vmdl",
+            "Model": "models/sbox/pickups/healthkit/healthkit.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -164,8 +164,6 @@
   "MenuPath": "Deathmatch/Ammo/9mm",
   "MenuIcon": null,
   "DontBreakAsTemplate": true,
-  "__references": [
-    "facepunch.health_pickup#282216"
-  ],
+  "__references": [],
   "__version": 2
 }

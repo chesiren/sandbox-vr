@@ -24,7 +24,7 @@
         "AimFovTransitionTime": 0.15,
         "AttackSound": {
           "Id": "d975fca1-696e-4a95-bfb6-367875d8b2ae",
-          "Path": "weapons/glock/glock_shoot.sound"
+          "Path": "weapons/usp/sounds/glock_shoot.sound"
         },
         "AutoReload": true,
         "Ballistics": {
@@ -91,7 +91,7 @@
         "FirstShellReloadTime": 0,
         "Handedness": "Right",
         "HoldBone": "hold_r",
-        "HoldType": "Pistol",
+        "HoldType": "pistol",
         "IncrementalReloading": false,
         "IronSightsFireScale": 0.2,
         "Npc": {
@@ -170,7 +170,7 @@
         "IsTrigger": false,
         "Model": {
           "Id": "9771792a-7471-4884-a093-60cb26bb0c80",
-          "Path": "models/weapons/sbox_pistol_1911/w_1911.vmdl"
+          "Path": "weapons/1911/w_1911.vmdl"
         },
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
@@ -299,7 +299,7 @@
             "Materials": null,
             "Model": {
               "Id": "9771792a-7471-4884-a093-60cb26bb0c80",
-              "Path": "models/weapons/sbox_pistol_1911/w_1911.vmdl"
+              "Path": "weapons/1911/w_1911.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -431,8 +431,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_1911#158879"
-  ],
+  "__references": [],
   "__version": 2
 }

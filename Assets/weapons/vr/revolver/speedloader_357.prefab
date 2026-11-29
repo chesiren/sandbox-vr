@@ -100,7 +100,7 @@
         "IsInfiniteAmmo": false,
         "OnChamberSound": {
           "Id": "182175c1-ac0c-40d9-b3fd-e9e9ab6118bd",
-          "Path": "weapons/revolver/revolver_cylinder_insert.sound"
+          "Path": "weapons/magnum/sounds/revolver_cylinder_insert.sound"
         },
         "Rounds": [
           {
@@ -1836,5 +1836,8 @@
   "MenuIcon": null,
   "ResourceVersion": 1,
   "__version": 1,
-  "__references": []
+  "__references": [
+    "facepunch.v_magnum#442814",
+    "facepunch.hand_human_right#441533"
+  ]
 }

@@ -80,7 +80,7 @@
             "Materials": null,
             "Model": {
               "Id": "ee63cba3-2787-4f6c-a3e1-f072defa173f",
-              "Path": "models/weapons/sbox_toolgun/v_toolgun.vmdl"
+              "Path": "weapons/toolgun/v_toolgun.vmdl"
             },
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -1603,8 +1603,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.v_toolgun#427916"
-  ],
+  "__references": [],
   "__version": 2
 }

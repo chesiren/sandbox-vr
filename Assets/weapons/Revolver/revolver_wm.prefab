@@ -22,7 +22,7 @@
         "Flags": 0,
         "DeploySound": {
           "Id": "7a037687-533b-4066-8876-99d789866617",
-          "Path": "weapons/revolver/revolver_deploy.sound"
+          "Path": "weapons/magnum/sounds/revolver_deploy.sound"
         },
         "EjectBrass": null,
         "MuzzleEffect": null,
@@ -83,7 +83,7 @@
             "Materials": null,
             "Model": {
               "Id": "3f5b177b-4ea0-48a7-ba55-4cf0c40e4942",
-              "Path": "models/weapons/sbox_revolver_magnum/w_magnum.vmdl"
+              "Path": "weapons/magnum/w_magnum.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -107,7 +107,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": [
@@ -196,8 +196,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.wmagnum#279063"
-  ],
+  "__references": [],
   "__version": 2
 }

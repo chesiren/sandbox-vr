@@ -3,7 +3,7 @@
 public sealed partial class CameraEntity : Component, ICameraModifier, IPhysgunEvent, ICarryEvent
 {
 	[Property, ClientEditable, Title( "#tool.setting.camera_key" ), Description( "#tool.setting.camera_key.description" ), Group( "#tool.setting.group.inputs" )]
-	public ClientInput ViewInput { get; set; } = new() { Action = "View" };
+	public ClientInput ViewInput { get; set; } = new();
 
 	[Property, ClientEditable, Range( 1, 150 ), Title( "#tool.setting.camera_fov" ), Group( "#tool.setting.group.behavior" )]
 	public float Fov { get; set; } = 75f;
@@ -40,14 +40,16 @@ public sealed partial class CameraEntity : Component, ICameraModifier, IPhysgunE
 		if ( _appliedStatic != Static || Static && (body.IsValid() && (body.Enabled || body.MotionEnabled)
 			|| collider.IsValid() && !collider.Static) ) RefreshPhysics();
 		UpdateTracking();
+		LensEffects.Apply( Feed?.Camera?.GameObject, this );
 	}
 
 	protected override void OnPreRender()
 	{
 		if ( !Feed.IsValid() ) return;
-		if ( Tracking && _trackingInitialized )
-			Feed.SetWorldView( _trackingView, ClampedFov, CameraComponent.Axis.Horizontal, hideViewer: false );
-		else Feed.UseLensView( ClampedFov );
+		if ( Tracking && _trackingInitialized && !Head.IsValid() )
+			Feed.SetWorldView( _trackingView, ViewFov, CameraComponent.Axis.Horizontal, hideViewer: false );
+		else
+			Feed.UseLensView( ViewFov );
 	}
 
 	public void RefreshPhysics()
@@ -101,11 +103,13 @@ public sealed partial class CameraEntity : Component, ICameraModifier, IPhysgunE
 	protected override void OnDisabled()
 	{
 		ResetTracking();
+		LensEffects.Clear();
 		if ( Scene == Game.ActiveScene ) CameraViewSystem.Get( Scene )?.Release( this );
 	}
 
 	protected override void OnDestroy()
 	{
+		LensEffects.Clear();
 		if ( Scene == Game.ActiveScene ) CameraViewSystem.Get( Scene )?.Release( this );
 	}
 }

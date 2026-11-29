@@ -38,7 +38,7 @@
         "Health": 0,
         "IsStatic": false,
         "MaterialGroup": null,
-        "Model": "models/props/balloons/balloon_heart.vmdl",
+        "Model": "models/sbox/playground/balloon/balloon_heart.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -61,7 +61,7 @@
         "MaterialGroup": null,
         "MaterialOverride": null,
         "Materials": null,
-        "Model": "models/props/balloons/balloon_heart.vmdl",
+        "Model": "models/sbox/playground/balloon/balloon_heart.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -86,7 +86,7 @@
         "Elasticity": null,
         "Friction": null,
         "IsTrigger": false,
-        "Model": "models/props/balloons/balloon_heart.vmdl",
+        "Model": "models/sbox/playground/balloon/balloon_heart.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -164,8 +164,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.balloonheart#130181"
-  ],
+  "__references": [],
   "__version": 2
 }

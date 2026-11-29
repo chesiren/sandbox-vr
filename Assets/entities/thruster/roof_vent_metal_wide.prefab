@@ -96,7 +96,7 @@
             "MaterialGroup": "orange",
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/props/roof_vents/roof_vent_1.vmdl",
+            "Model": "models/sbox/industrial/roof_vents/roof_vent_1.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -337,7 +337,7 @@
                 "ReflectionOverride": false,
                 "Reflections": false,
                 "Repeat": false,
-                "SoundEvent": "sounds/electric_loop.sound",
+                "SoundEvent": "entities/thruster/sounds/thruster_loop_default.sound",
                 "SoundOverride": false,
                 "StopOnNew": false,
                 "TargetMixer": {
@@ -378,9 +378,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "exorealms.76fccc8db731288a#41169",
-    "facepunch.roof_vent_1#282279"
-  ],
+  "__references": [],
   "__version": 2
 }

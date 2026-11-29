@@ -22,7 +22,7 @@
         "Flags": 0,
         "AttackSound": {
           "Id": "6e966a76-0733-4d01-a74f-7adb2c300347",
-          "Path": "weapons/m4a1/reload/gun_grab_foley.sound"
+          "Path": "weapons/m4a1/sounds/reload/gun_grab_foley.sound"
         },
         "AutoReload": true,
         "Ballistics": {
@@ -87,7 +87,7 @@
         "Force": 1,
         "Handedness": "Both",
         "HoldBone": "hold_r",
-        "HoldType": "pistol",
+        "HoldType": "throwable",
         "IncrementalReloading": false,
         "Lifetime": 3,
         "MaxDamage": 125,
@@ -163,7 +163,7 @@
         "IsTrigger": false,
         "Model": {
           "Id": "3851eb6c-6a52-47e5-9252-d1ee61814710",
-          "Path": "models/weapons/sbox_grenade_explosive/w_he_grenade.vmdl"
+          "Path": "weapons/grenade/w_he_grenade.vmdl"
         },
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
@@ -275,7 +275,7 @@
             "Materials": null,
             "Model": {
               "Id": "3851eb6c-6a52-47e5-9252-d1ee61814710",
-              "Path": "models/weapons/sbox_grenade_explosive/w_he_grenade.vmdl"
+              "Path": "weapons/grenade/w_he_grenade.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -370,8 +370,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_he_grenade#144895"
-  ],
+  "__references": [],
   "__version": 2
 }

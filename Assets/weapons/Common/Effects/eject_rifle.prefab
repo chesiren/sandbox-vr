@@ -132,7 +132,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/weapons/sbox_ammo/556x45_bullet/556x45_bullet.vmdl",
+            "Model": "weapons/ammo/rifleshell/rifleshell.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -179,8 +179,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.556x45bullet#278385"
-  ],
+  "__references": [],
   "__version": 2
 }

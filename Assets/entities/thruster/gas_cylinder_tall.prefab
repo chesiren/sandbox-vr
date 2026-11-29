@@ -99,7 +99,7 @@
             "MaterialGroup": "orange",
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/sbox_props/gas_cylinder_tall/gas_cylinder_tall.vmdl",
+            "Model": "models/sbox/industrial/gas_cylinder_tall/gas_cylinder_tall.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -291,7 +291,7 @@
                 "ReflectionOverride": false,
                 "Reflections": false,
                 "Repeat": false,
-                "SoundEvent": "sounds/electric_loop.sound",
+                "SoundEvent": "entities/thruster/sounds/thruster_loop_default.sound",
                 "SoundOverride": false,
                 "StopOnNew": false,
                 "TargetMixer": {
@@ -332,9 +332,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "exorealms.76fccc8db731288a#41169",
-    "facepunch.gascylinder_tall#280302"
-  ],
+  "__references": [],
   "__version": 2
 }

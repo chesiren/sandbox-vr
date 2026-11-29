@@ -1,76 +1,90 @@
 /// <summary>
-/// Lets players drive contraptions from a seat. Every tick, this finds who's sitting in each
-/// chair and calls <see cref="IPlayerControllable.OnControl"/> on the attached contraption.
+/// Runs <see cref="IPlayerControllable.OnControl"/> on each seated driver's linked contraption.
 /// </summary>
 public sealed class ControlSystem : GameObjectSystem<ControlSystem>
 {
-	private readonly Dictionary<BaseChair, RealTimeSince> _occupiedSince = new();
+	private readonly List<(Player Player, BaseChair Seat)> _drivers = new();
+	private readonly HashSet<GameObject> _driven = new();
+	private readonly LinkedGameObjectBuilder _linked = new() { ComponentSnapshot = new() };
 
+	/// <summary>
+	/// Runs seat controls before the contraption's fixed update.
+	/// </summary>
 	public ControlSystem( Scene scene ) : base( scene )
 	{
 		Listen( Stage.StartFixedUpdate, 10, OnTick, "ControlSystem" );
 	}
 
+	/// <summary>
+	/// Keeps occupied seats in entry order. The first driver on a linked contraption gets control.
+	/// </summary>
+	internal void SetSeat( Player player, BaseChair seat )
+	{
+		for ( var i = 0; i < _drivers.Count; i++ )
+		{
+			if ( _drivers[i].Player != player ) continue;
+			if ( _drivers[i].Seat == seat ) return;
+
+			// A callback can eject a later driver. Clear their slot without moving anyone else's turn.
+			_drivers[i] = default;
+			break;
+		}
+
+		if ( seat is not null )
+			_drivers.Add( (player, seat) );
+	}
+
 	private void OnTick()
 	{
-		if ( Scene != Game.ActiveScene ) return;
+		_drivers.RemoveAll( static driver => driver.Player is null );
+		if ( _drivers.Count == 0 || !Networking.IsHost || Scene != Game.ActiveScene ) return;
 
-		if ( !Networking.IsHost ) return;
-
-		// Whoever sat down first claims the contraption — a second seat on the same vehicle does nothing.
-		var driven = new HashSet<GameObject>();
-
-		foreach ( var chair in GetSortedSeats() )
+		try
 		{
-			if ( driven.Contains( chair.GameObject.Root ) ) continue;
-
-			var linked = new LinkedGameObjectBuilder();
-			linked.AddConnected( chair.GameObject );
-
-			if ( linked.Objects.Any( driven.Contains ) ) continue;
-			driven.UnionWith( linked.Objects );
-
-			RunControl( chair, linked );
+			// Drivers who enter during a callback get their first turn next tick.
+			var count = _drivers.Count;
+			for ( var i = 0; i < count; i++ )
+			{
+				var (player, seat) = _drivers[i];
+				RunControl( player, seat );
+			}
+		}
+		finally
+		{
+			_driven.Clear();
+			_linked.Clear();
 		}
 	}
 
-	private IEnumerable<BaseChair> GetSortedSeats()
+	private void RunControl( Player player, BaseChair seat )
 	{
-		var chairs = Scene.GetAll<BaseChair>();
-
-		foreach ( var chair in chairs )
-		{
-			if ( !chair.IsValid() || !chair.IsOccupied )
-				_occupiedSince.Remove( chair );
-			else
-				_occupiedSince.TryAdd( chair, 0 );
-		}
-
-		return chairs
-			.Where( chair => chair.IsValid() && chair.IsOccupied )
-			.OrderBy( chair => (float)_occupiedSince.GetValueOrDefault( chair, default ) );
-	}
-
-	private static void RunControl( BaseChair chair, LinkedGameObjectBuilder linked )
-	{
-		var player = chair.GetOccupant()?.GetComponent<Player>();
-		if ( !player.IsValid() ) return;
+		if ( !seat.IsValid() || !seat.Active || seat.GameObject.IsDestroyed ) return;
+		if ( !player.IsValid() || player.GameObject.IsDestroyed || player.Controller is not { Active: true } ) return;
+		if ( _driven.Contains( seat.GameObject.Root ) ) return;
 
 		var connection = player.Network?.Owner;
 		if ( connection is null ) return;
 
+		_linked.Clear();
+		_linked.AddConnected( seat.GameObject );
+
+		foreach ( var obj in _linked.Objects )
+		{
+			if ( _driven.Contains( obj ) ) return;
+		}
+
+		foreach ( var obj in _linked.Objects )
+			_driven.Add( obj );
+
 		using var scope = ControlContext.Push( player, connection );
 
-		foreach ( var gameObject in linked.Objects )
+		foreach ( var component in _linked.ComponentSnapshot )
 		{
-			foreach ( var component in gameObject.GetComponentsInChildren<Component>() )
-			{
-				if ( !component.IsValid() ) continue;
-				if ( component is not IPlayerControllable controllable ) continue;
-				if ( !controllable.CanControl( player ) ) continue;
+			if ( !component.IsValid() || component.GameObject.IsDestroyed ) continue;
+			if ( component is not IPlayerControllable controllable ) continue;
+			if ( !controllable.CanControl( player ) ) continue;
 
-				controllable.OnControl();
-			}
+			controllable.OnControl();
 		}
 	}
 }

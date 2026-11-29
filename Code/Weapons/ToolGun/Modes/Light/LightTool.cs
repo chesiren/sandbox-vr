@@ -1,7 +1,7 @@
 using Sandbox.UI;
 
 /// <summary>Places the existing bulb light, either rope-mounted or as a loose physics object.</summary>
-[Hide, Title( "#tool.name.light" ), Icon( "💡" ), ClassName( "lighttool" ), Group( "#tool.group.building" )]
+[Hide, Title( "#tool.name.light" ), Icon( "lightbulb" ), ClassName( "lighttool" ), Group( "#tool.group.building" )]
 public sealed class LightTool : ToolMode
 {
 	public const string LightPrefab = "entities/sents/lights/bulblight.prefab";
@@ -37,6 +37,11 @@ public sealed class LightTool : ToolMode
 	public bool Shadows { get; set; }
 
 	bool _updatingExisting;
+
+	/// <summary>
+	/// On the host while an action is checked: whether it places another light, rather than updating the one aimed at.
+	/// </summary>
+	public bool PlacingNew { get; private set; }
 	public override string Description => "#tool.hint.light.description";
 	public static float ClampLength( float length ) => float.IsFinite( length ) ? length.Clamp( 0f, 512f ) : 64f;
 
@@ -91,11 +96,14 @@ public sealed class LightTool : ToolMode
 	[Rpc.Host( NetFlags.OwnerOnly )]
 	public void PlaceOrUpdate( SelectionPoint point, bool withRope, float length, string configuration, bool forceNew = false )
 	{
+		if ( !CanTarget( point ) ) return;
 		if ( !point.IsValid() || !Player.IsValid() ) return;
 		var input = withRope ? ToolInput.Primary : ToolInput.Secondary;
-		if ( !FireToolAction( input ) ) return;
 
+		// known before the action is checked, so the light limit doesn't block updating one you already have
 		var existing = withRope && !forceNew ? FindLight( point ) : null;
+		PlacingNew = !existing.IsValid();
+		if ( !FireToolAction( input ) ) return;
 		if ( existing.IsValid() )
 		{
 			if ( existing.IsProxy ) return;
@@ -127,7 +135,7 @@ public sealed class LightTool : ToolMode
 		Track( go );
 		var undo = Player.Undo.Create();
 		undo.Name = "#tool.name.light";
-		undo.Icon = "💡";
+		undo.Icon = "lightbulb";
 		undo.Add( go );
 		if ( withRope && !point.IsWorld ) CheckContraptionStats( point.GameObject );
 		FirePostToolAction( input );

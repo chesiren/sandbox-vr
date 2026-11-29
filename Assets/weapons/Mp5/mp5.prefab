@@ -101,7 +101,7 @@
         "GrenadeSpeed": 1500,
         "Handedness": "Both",
         "HoldBone": "hold_r",
-        "HoldType": "Rifle",
+        "HoldType": "smg",
         "IncrementalReloading": false,
         "Npc": {
           "MinRange": 0,
@@ -174,7 +174,7 @@
         "IsTrigger": false,
         "Model": {
           "Id": "7256b832-eb42-4d84-85d3-213f19e8ab97",
-          "Path": "models/weapons/sbox_smg_mp5/w_mp5.vmdl"
+          "Path": "weapons/mp5/w_mp5.vmdl"
         },
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
@@ -295,7 +295,7 @@
             "Materials": null,
             "Model": {
               "Id": "7256b832-eb42-4d84-85d3-213f19e8ab97",
-              "Path": "models/weapons/sbox_smg_mp5/w_mp5.vmdl"
+              "Path": "weapons/mp5/w_mp5.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -427,8 +427,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_mp5#279124"
-  ],
+  "__references": [],
   "__version": 2
 }

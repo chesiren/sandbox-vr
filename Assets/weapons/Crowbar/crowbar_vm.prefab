@@ -20,13 +20,9 @@
         "__guid": "aa100001-0001-0001-0001-000000000002",
         "__enabled": true,
         "Flags": 0,
-        "AnimationSpeed": 1,
         "EjectBrass": null,
         "ShellEjectGameObject": null,
-        "IncrementalAnimationSpeed": 3,
-        "InertiaScale": "2,2",
         "IsIncremental": false,
-        "IsThrowable": false,
         "MuzzleEffect": null,
         "MuzzleGameObject": null,
         "OnComponentDestroy": null,
@@ -41,8 +37,10 @@
           "go": "aa100001-0001-0001-0001-000000000004",
           "component_type": "SkinnedModelRenderer"
         },
-        "ThrowableType": "HEGrenade",
-        "TracerEffect": null
+        "TracerEffect": null,
+        "LookInertia": true,
+        "LookInertiaAmount": 1,
+        "MovementBob": true
       }
     ],
     "Children": [
@@ -76,7 +74,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/weapons/sbox_melee_crowbar/v_crowbar.vmdl",
+            "Model": "weapons/crowbar/v_crowbar.vmdl",
             "Morphs": {},
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -105,7 +103,10 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": true,
+            "Animation": {
+              "Graph": "weapons/crowbar/animations/crowbar.ag"
+            }
           }
         ],
         "Children": [
@@ -1453,7 +1454,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/first_person/v_first_person_arms_human.vmdl",
+            "Model": "weapons/shared/first_person/v_first_person_arms_human.vmdl",
             "Morphs": {},
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -1482,7 +1483,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": []
@@ -1514,9 +1515,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.v_crowbar#439943",
-    "facepunch.v_first_person_arms_human#205798"
-  ],
+  "__references": [],
   "__version": 2
 }

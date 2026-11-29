@@ -96,7 +96,7 @@
             "MaterialGroup": "orange",
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/sbox_props/traffic_cone/traffic_cone.vmdl",
+            "Model": "models/sbox/street/traffic_cone/traffic_cone.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -296,7 +296,7 @@
                 "ReflectionOverride": false,
                 "Reflections": false,
                 "Repeat": false,
-                "SoundEvent": "sounds/electric_loop.sound",
+                "SoundEvent": "entities/thruster/sounds/thruster_loop_default.sound",
                 "SoundOverride": false,
                 "StopOnNew": false,
                 "TargetMixer": {
@@ -337,9 +337,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "exorealms.76fccc8db731288a#41169",
-    "facepunch.traffic_cone#143946"
-  ],
+  "__references": [],
   "__version": 2
 }

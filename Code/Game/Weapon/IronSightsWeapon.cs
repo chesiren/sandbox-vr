@@ -20,7 +20,16 @@ public abstract class IronSightsWeapon : BaseBulletWeapon
 	[Property, Group( "Iron Sights" ), Title( "Aim FOV Transition Time" ), Range( 0f, 1f )]
 	public float AimFovTransitionTime { get; set; } = 0.15f;
 
+	/// <summary>
+	/// View-space offset blended in while aiming, for lining up sights that don't match the
+	/// animation's aim pose (e.g. raised sights). X forward, Y left, Z up.
+	/// </summary>
+	[Property, Group( "Iron Sights" ), Title( "Aim Offset" )]
+	public Vector3 AimOffset { get; set; }
+
 	private float _aimFovBlend;
+
+	protected override Vector3 ViewModelOffset => AimOffset * _aimFovBlend;
 
 	// Synced (owner-authoritative) so the host's authoritative shot trace sees it too - otherwise ADS
 	// only narrows the cone on the owner's predicted (non-damaging) pass and the real shot stays wide.
@@ -50,8 +59,8 @@ public abstract class IronSightsWeapon : BaseBulletWeapon
 		IsAiming = wantsAim;
 		ViewModel?.RunEvent<ViewModel>( x =>
 		{
-			x.Renderer?.Set( "ironsights", IsAiming ? 1 : 0 );
-			x.Renderer?.Set( "ironsights_fire_scale", IsAiming ? IronSightsFireScale : 1f );
+			x.Renderer?.Animation.Parameters.TrySet( "ironsights", IsAiming );
+			x.Renderer?.Animation.Parameters.TrySet( "ironsights_fire_scale", IsAiming ? IronSightsFireScale : 1f );
 		} );
 	}
 

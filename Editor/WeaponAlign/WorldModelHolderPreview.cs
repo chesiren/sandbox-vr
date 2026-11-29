@@ -49,9 +49,10 @@ internal static class WorldModelHolderPreview
 		holder.HoldType = hold.HoldType;
 		holder.Handedness = hold.Handedness;
 		holder.HoldBone = hold.HoldBone;
+		holder.HoldGraph = hold.HoldGraph;
 	}
 
-	record HoldSettings( string HoldType, int Handedness, string HoldBone );
+	record HoldSettings( string HoldType, int Handedness, string HoldBone, string HoldGraph );
 
 	/// <summary>
 	/// Hold settings from the weapon prefab whose WorldModelPrefab is <paramref name="worldModelPath"/>.
@@ -77,8 +78,10 @@ internal static class WorldModelHolderPreview
 					_ => 0
 				};
 				var holdBone = component["HoldBone"]?.GetValue<string>() ?? "hold_R";
+				var graph = component["HoldGraph"];
+				var graphPath = graph is JsonValue ? graph.GetValue<string>() : graph?["Path"]?.GetValue<string>();
 
-				return new HoldSettings( holdType.ToLowerInvariant(), handedness, holdBone );
+				return new HoldSettings( holdType.ToLowerInvariant(), handedness, holdBone, graphPath );
 			}
 		}
 
@@ -91,11 +94,12 @@ internal static class WorldModelHolderPreview
 /// </summary>
 internal sealed class WorldModelHolder : Component, Component.ExecuteInEditor
 {
-	const string HolderModelPath = "models/citizen_human/citizen_human_male.vmdl";
+	const string HolderModelPath = "models/citizen_human/human.vmdl";
 
 	public string HoldType { get; set; }
 	public int Handedness { get; set; }
 	public string HoldBone { get; set; }
+	public string HoldGraph { get; set; }
 
 	SceneModel _model;
 	BoneCollection.Bone _bone;
@@ -117,6 +121,9 @@ internal sealed class WorldModelHolder : Component, Component.ExecuteInEditor
 	protected override void OnUpdate()
 	{
 		if ( !_model.IsValid() ) return;
+		var graph = global::Sandbox.Animation.Graph.Load( string.IsNullOrEmpty( HoldGraph ) ? "animations/sandbox_player.ag" : HoldGraph );
+		if ( graph?.IsValid != true ) return;
+		if ( _model.Animation.Graph != graph ) _model.Animation.Graph = graph;
 
 		// Resolved here rather than in OnEnabled, which runs before HoldBone is assigned.
 		if ( _resolvedHoldBone != HoldBone )
@@ -127,12 +134,11 @@ internal sealed class WorldModelHolder : Component, Component.ExecuteInEditor
 		_bone ??= _model.Model.Bones.AllBones.FirstOrDefault( b => string.Equals( b.Name, HoldBone, StringComparison.OrdinalIgnoreCase ) );
 		if ( _bone is null ) return;
 
-		// Upstream sets these through SceneModel.Animation, which the engine we build with doesn't have yet
-#pragma warning disable CS0618
-		_model.SetAnimParameter( "b_grounded", true );
-		_model.SetAnimParameter( "holdtype", HoldType );
-		_model.SetAnimParameter( "holdtype_handedness", Handedness );
-#pragma warning restore CS0618
+		if ( !_model.Animation.IsValid ) return;
+		var parameters = _model.Animation.Parameters;
+		parameters.TrySet( "b_grounded", true );
+		parameters.TrySet( "holdtype", HoldType );
+		parameters.TrySet( "holdtype_handedness", Handedness );
 		_model.Update( RealTime.Delta );
 
 		// Hold bone in model space, built from parent-relative bone transforms so it doesn't depend on

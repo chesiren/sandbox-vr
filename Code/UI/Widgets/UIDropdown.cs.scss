@@ -1,47 +1,41 @@
 @import "/UI/Theme.scss";
 
-UIDropdown
+@mixin component-theme
 {
-	flex-direction: row;
-	align-items: center;
-	flex-grow: 1;
-	flex-shrink: 0;
-	height: 24px;
-	padding: 0 4px 0 7px;
-	gap: 4px;
-	font-family: "Inter";
-	font-size: $ui-settings-font;
-	font-weight: 700;
-	@include ui-button-face;
-
-	.value
+	UIDropdown
 	{
+		flex-direction: row;
+		align-items: center;
 		flex-grow: 1;
-		flex-shrink: 1;
-		min-width: 0px;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.chevron
-	{
 		flex-shrink: 0;
-		font-size: 14px;
-		color: $ui-text-strong;
+		height: 24px;
+		padding: 0 4px 0 7px;
+		gap: 4px;
+		font-family: $body-font;
+		font-size: $ui-settings-font;
+		font-weight: 700;
+		@include ui-button-face;
+
+		.value
+		{
+			flex-grow: 1;
+			flex-shrink: 1;
+			min-width: 0px;
+			@include ui-ellipsis;
+		}
+
+		.chevron
+		{
+			flex-shrink: 0;
+			font-size: 14px;
+			color: $ui-text-strong;
+		}
 	}
-}
 
-.vr UIDropdown
-{
-	height: $vr-control;
-	padding: 0 12px 0 20px;
-	gap: 10px;
-	font-size: $vr-font;
-	font-weight: 600;
-
-	.chevron
+	UISheet UIDropdown, UIDropdown.inspector-field
 	{
-		font-size: 44px;
+		@include ui-inspector-field;
 	}
 }
+
+@import "/UI/Theme/Apply.scss";

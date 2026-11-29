@@ -132,7 +132,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/weapons/sbox_ammo/12g_shell/12g_shell.vmdl",
+            "Model": "weapons/ammo/shotgunshell/shotgunshell.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -179,8 +179,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.12g_shell#278347"
-  ],
+  "__references": [],
   "__version": 2
 }

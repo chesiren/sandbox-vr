@@ -85,8 +85,9 @@ public sealed class VRAimDot : Component
 		foreach ( var seated in vr.Player.SeatedWeapons )
 		{
 			// Targeted aim fires where the camera looks, which is the head here
-			var ray = seated.IsTargetedAim ? Input.VR.Head.ForwardRay : seated.AimRay;
-			PlaceDot( index++, ray, seated.AimIgnoreRoot, tint );
+			var sandboxWeapon = seated as BaseSandboxWeapon;
+			var ray = sandboxWeapon?.IsTargetedAim == true ? Input.VR.Head.ForwardRay : seated.AimRay;
+			PlaceDot( index++, ray, sandboxWeapon?.AimIgnoreRoot ?? seated.GameObject, tint );
 		}
 	}
 

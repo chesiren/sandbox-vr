@@ -24,12 +24,14 @@
     InventorySection section;
 
     PlayerInventory inventory;
-    BaseSandboxWeapon prev;
+    BaseCombatWeapon prev;
 
-    BaseSandboxWeapon selected;
+    BaseCombatWeapon selected;
     RealTimeSince sinceSelectionChanged;
 
     bool IsSelecting => selected.IsValid();
+
+    public static bool IsOpen { get; private set; }
 
     protected override int BuildHash() => HashCode.Combine( inventory, Hud.IsVisible( HudElement.Inventory ) );
 
@@ -48,20 +50,27 @@
         if ( selected is not null && (!selected.IsValid() || selected.Inventory != inventory) )
             selected = null;
 
+        // the menu only shows while picking a weapon
+        IsOpen = IsSelecting && Hud.IsVisible( HudElement.Inventory );
+
         section = HudLayer.FindSection( this, section );
         if ( section is null ) return;
 
-        // the menu only shows while picking a weapon
         section.Inventory = inventory;
         section.Selected = selected;
-        section.Open = IsSelecting && Hud.IsVisible( HudElement.Inventory );
+        section.Open = IsOpen;
     }
 
     protected override void OnDisabled()
     {
         selected = null;
+        IsOpen = false;
         if ( section is not null ) section.Open = false;
     }
+
+    static readonly string[] SlotActions = { "Slot1", "Slot2", "Slot3", "Slot4", "Slot5", "Slot6", "Slot7", "Slot8", "Slot9" };
+
+    static string SlotAction( int index ) => SlotActions.Length > index ? SlotActions[index] : $"Slot{index + 1}";
 
     public void HandleInput()
     {
@@ -82,12 +91,9 @@
             inventory.SwitchWeapon( weapon );
         }
 
-        if ( Input.Pressed( "SlotNext" ) ) Step( 1 );
-        if ( Input.Pressed( "SlotPrev" ) ) Step( -1 );
-
         for ( int i = 0; i < inventory.MaxSlots; i++ )
         {
-            if ( Input.Pressed( $"Slot{i + 1}" ) )
+            if ( Input.Pressed( SlotAction( i ) ) )
                 SelectBucket( i );
         }
 
@@ -112,18 +118,31 @@
     }
 
     /// <summary>
-    /// The scroll wheel steps the selection. Runs after the weapon's update, so a weapon that uses the wheel
-    /// (physgun distance, wire tool ports) clears Input.MouseWheel first and nothing reaches the menu
+    /// SlotNext / SlotPrev step the selection (the scroll wheel by default). Runs after the weapon's update, so a
+    /// weapon that uses the wheel (physgun distance, wire tool ports) calls <see cref="ConsumeMouseWheel"/> first
+    /// and nothing reaches the menu
     /// </summary>
     public void HandleScrollInput()
     {
         if ( inventory is null || SpawnMenuHost.IsOpen )
             return;
 
-        Step( -(int)Input.MouseWheel.y );
+        if ( Input.Pressed( "SlotNext" ) ) Step( 1 );
+        if ( Input.Pressed( "SlotPrev" ) ) Step( -1 );
     }
 
-    List<BaseSandboxWeapon> Selectable() => inventory.Weapons.Where( x => x == inventory.ActiveWeapon || inventory.CanSwitchTo( x ) ).ToList();
+    /// <summary>
+    /// Call when something used the scroll wheel this frame, so it doesn't also change weapon. Clears
+    /// <see cref="Input.MouseWheel"/> and releases the slot actions, which are bound to the wheel by default
+    /// </summary>
+    public static void ConsumeMouseWheel()
+    {
+        Input.MouseWheel = default;
+        Input.ReleaseAction( "SlotNext" );
+        Input.ReleaseAction( "SlotPrev" );
+    }
+
+    List<BaseCombatWeapon> Selectable() => inventory.Weapons.Where( x => x == inventory.ActiveWeapon || inventory.CanSwitchTo( x ) ).ToList();
 
     /// <summary>
     /// Pressing a bucket's key opens it on its first weapon (or the one after the held weapon), pressing it again steps through the bucket
@@ -159,7 +178,7 @@
         SetSelected( items[index] );
     }
 
-    void SetSelected( BaseSandboxWeapon weapon )
+    void SetSelected( BaseCombatWeapon weapon )
     {
         selected = weapon;
         sinceSelectionChanged = 0;

@@ -114,7 +114,7 @@
         "Flags": 0,
         "AttachSound": {
           "Id": "36ee7bcd-ebc0-4df8-a252-dd81d6ed6744",
-          "Path": "weapons/m4a1/reload/m4a1_mag_in.sound"
+          "Path": "weapons/m4a1/sounds/reload/m4a1_mag_in.sound"
         },
         "Collider": {
           "_type": "component",
@@ -124,7 +124,7 @@
         },
         "DetachSound": {
           "Id": "c048c4e3-c071-42e9-8501-f8592d696d18",
-          "Path": "weapons/m4a1/reload/m4a1_mag_out.sound"
+          "Path": "weapons/m4a1/sounds/reload/m4a1_mag_out.sound"
         },
         "Interactable": {
           "_type": "component",
@@ -1857,5 +1857,8 @@
   "MenuIcon": null,
   "ResourceVersion": 1,
   "__version": 1,
-  "__references": []
+  "__references": [
+    "facepunch.v_m4a1#439936",
+    "facepunch.hand_human_right#441533"
+  ]
 }

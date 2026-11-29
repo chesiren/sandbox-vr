@@ -69,7 +69,7 @@
             "Materials": null,
             "Model": {
               "Id": "937f0415-6d31-4530-8f96-9468cedfce2e",
-              "Path": "models/weapons/sbox_melee_crowbar/w_crowbar.vmdl"
+              "Path": "weapons/crowbar/w_crowbar.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -127,8 +127,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_crowbar#144899"
-  ],
+  "__references": [],
   "__version": 2
 }

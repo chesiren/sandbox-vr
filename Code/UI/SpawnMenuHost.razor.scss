@@ -1,5 +1,7 @@
 @import "/UI/Theme.scss";
 
+$menu-transition-duration: 0.08s;
+
 SpawnMenuHost
 {
 	position: absolute;
@@ -22,7 +24,7 @@ SpawnMenuHost .menu-wrapper
 	height: 100%;
 	opacity: 0;
 	pointer-events: none;
-	transition: opacity 0.1s ease-out;
+	transition: opacity $menu-transition-duration ease-out;
 }
 
 SpawnMenuHost.open .menu-wrapper
@@ -31,8 +33,8 @@ SpawnMenuHost.open .menu-wrapper
 	pointer-events: all;
 }
 
-// Inspecting in VR, the laser goes through to the world, only the windows on the panel catch it
-SpawnMenuHost.open.laser-through .menu-wrapper
+SpawnMenuHost.world-tool-input .menu-wrapper,
+SpawnMenuHost.world-tool-input Inspector > .canvas
 {
 	pointer-events: none;
 }
@@ -64,11 +66,51 @@ SpawnMenuHost .menu-slide
 	left: 0;
 	right: 0;
 	bottom: 0;
-	transform: translateY( -180px );
-	transition: transform 0.1s ease-out;
 }
 
-SpawnMenuHost.open .menu-slide
+SpawnMenuHost .spawnmenuleft
 {
-	transform: translateY( 0px );
+	transform: translateX( -100px );
+}
+
+SpawnMenuHost SpawnMenu:not(.hidden) .spawnmenuleft
+{
+	transition: transform $menu-transition-duration ease-out;
+}
+
+SpawnMenuHost ToolsMenu
+{
+	transform: translateX( 100px );
+	transition: transform $menu-transition-duration ease-out;
+}
+
+SpawnMenuHost.open SpawnMenu:not(.hidden) .spawnmenuleft:not(:intro),
+SpawnMenuHost.open SpawnMenu:not(.hidden) ToolsMenu:not(:intro),
+SpawnMenuHost.open ContextMenuHost:not(.hidden) ToolsMenu:not(:intro)
+{
+	transform: translateX( 0px );
+}
+
+// When switching live, only the browser fades. The shared tools stay up.
+SpawnMenuHost.switching-modes SpawnMenu.hidden .spawnmenuleft,
+SpawnMenuHost.switching-modes SpawnMenu:not(.hidden) .spawnmenuleft:not(:intro)
+{
+	transition: transform $menu-transition-duration ease-out, opacity $menu-transition-duration ease-out;
+}
+
+SpawnMenuHost SpawnMenu.hidden .spawnmenuleft
+{
+	opacity: 0;
+}
+
+// Let the browser reach its hidden state before the mode stops ticking its children.
+SpawnMenuHost.open PanelSwitcher > SpawnMenu.hidden
+{
+	transition: opacity $menu-transition-duration step-end;
+}
+
+// Inspecting in VR, the laser goes through to the world, only the windows on the panel catch it
+SpawnMenuHost.open.laser-through .menu-wrapper
+{
+	pointer-events: none;
 }

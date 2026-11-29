@@ -74,7 +74,7 @@
             "Materials": null,
             "Model": {
               "Id": "e520db2d-6185-4e8b-8337-f7f2d074ef22",
-              "Path": "models/props/camera_film/camera_film.vmdl"
+              "Path": "weapons/camera/camera_film.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -98,7 +98,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": []
@@ -132,8 +132,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.camerafilm#153556"
-  ],
+  "__references": [],
   "__version": 2
 }

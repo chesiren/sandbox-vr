@@ -129,7 +129,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/props/big_button/big_button_2.vmdl",
+            "Model": "models/sbox/industrial/big_button/big_button_2.vmdl",
             "Morphs": {},
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -229,8 +229,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.big_button_2#141959"
-  ],
+  "__references": [],
   "__version": 2
 }

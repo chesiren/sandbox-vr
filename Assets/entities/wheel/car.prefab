@@ -26,7 +26,7 @@
         "MaterialGroup": "default",
         "MaterialOverride": null,
         "Materials": null,
-        "Model": "models/props/tyre/car_tyre.vmdl",
+        "Model": "models/sbox/vehicles/wheels/car_tyre/car_tyre.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -51,7 +51,7 @@
         "Elasticity": null,
         "Friction": null,
         "IsTrigger": false,
-        "Model": "models/props/tyre/car_tyre.vmdl",
+        "Model": "models/sbox/vehicles/wheels/car_tyre/car_tyre.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -255,8 +255,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.cartyre#275783"
-  ],
+  "__references": [],
   "__version": 2
 }

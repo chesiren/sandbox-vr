@@ -15,66 +15,57 @@
 
     Panel _canvas = default;
 
-    protected override int BuildHash() => HashCode.Combine( hovered, _selected.Count );
+    protected override int BuildHash() => HashCode.Combine( hovered, Selected.Count );
 
     public override void Tick()
     {
-        _selected.RemoveWhere( x => !x.IsValid() );
-        UpdateHighlights();
         UpdateCursor();
+        UpdateHoverOutline();
     }
 
     protected override void OnVisibilityChanged()
     {
-        UpdateHighlights();
+        UpdateHoverOutline();
     }
 
-    void UpdateHighlights()
+    void UpdateHoverOutline()
     {
         var host = Ancestors.OfType<ContextMenuHost>().FirstOrDefault();
         if ( host is null ) return;
 
-        if ( !IsVisible )
+        if ( !IsVisible || !InspectCursor.IsOpen || InspectCursor.ActiveSelectTool is null )
         {
-            host.SelectedOutline.Hide();
             host.HoveredOutline.Hide();
             return;
         }
 
-        host.SelectedOutline.Show( _selected, HighlightStyle.Selected );
-
         // Something already selected keeps its selection outline when hovered
-        host.HoveredOutline.Show( _selected.Contains( hovered ) ? null : hovered, HighlightStyle.Hovered );
+        host.HoveredOutline.Show( Selected.Contains( hovered ) ? null : hovered, HighlightStyle.Hovered );
     }
 
     GameObject hovered;
 
-    HashSet<GameObject> _selected = new();
-
-    public IReadOnlyCollection<GameObject> Selected => _selected;
+    /// <summary>
+    /// The objects selected for editing in the context menu and the Select tool.
+    /// </summary>
+    public IReadOnlyCollection<GameObject> Selected => Scene?.Get<SpawnMenuHost>()?.SelectedObjects ?? [];
 
     void UpdateCursor()
     {
-        var screenRay = InspectCursor.Ray;
-        var tr = Scene.Trace.Ray( screenRay, 4096 )
-                            .IgnoreGameObjectHierarchy( Player.FindLocalPlayer()?.GameObject )
-                            .Run();
+        if ( !InspectCursor.IsOpen || InspectCursor.ActiveSelectTool is not { } select )
+        {
+            hovered = null;
+            return;
+        }
 
-        var go = tr.Collider?.GameObject ?? tr.GameObject;
-        go = go.FindNetworkRoot();
-
-        if ( !CanSelect( go ) ) go = null;
+        var hit = select.TraceSelect();
+        var go = GetSelectableRoot( hit.GameObject );
 
         // In VR things with nothing to hit get no icon to click, see ContextMenuHost.DrawHandles: the laser goes near them
-        if ( VRMode.IsActive && HandleAlong( screenRay, go.IsValid() ? tr.Distance : float.MaxValue ) is { } handle )
+        if ( VRMode.IsActive && HandleAlong( InspectCursor.Ray, go.IsValid() ? hit.WorldPosition().Distance( InspectCursor.Ray.Position ) : float.MaxValue ) is { } handle )
         {
             // Its own object, not its network root, like a click on its icon
-            if ( hovered != handle.GameObject )
-            {
-                hovered = handle.GameObject;
-                PlaySound( "ui.button.over" );
-            }
-
+            UpdateHovered( handle.GameObject );
             return;
         }
 
@@ -110,21 +101,14 @@
         return best;
     }
 
-    bool CanSelect( GameObject o )
+    internal static GameObject GetSelectableRoot( GameObject hit )
     {
-        if ( !o.IsValid() ) return false;
-        if ( o.Tags.Has( "world" ) ) return false;
-        if ( o.NetworkMode == NetworkMode.Never ) return false;
-
-        o = o?.FindNetworkRoot();
-
-        return true;
+        var root = hit.FindNetworkRoot();
+        return root.IsValid() && !root.Tags.Has( "world" ) ? root : null;
     }
 
     void UpdateHovered( GameObject o )
     {
-        o = o?.FindNetworkRoot();
-
         if ( hovered == o ) return;
 
         hovered = o;
@@ -166,29 +150,16 @@
     /// </summary>
     public bool MultiSelect { get; set; }
 
+    /// <summary>
+    /// Selects the clicked object, adding it to the selection while Run is held or <see cref="MultiSelect"/> is on.
+    /// </summary>
     public void SelectObject( GameObject o )
     {
-        if ( MultiSelect )
-        {
-            if ( o.IsValid() && !_selected.Remove( o ) )
-                _selected.Add( o );
+        var host = Scene?.Get<SpawnMenuHost>();
+        if ( host is null ) return;
 
-            return;
-        }
-
-        if ( !o.IsValid() )
-        {
-            _selected.Clear();
-        }
-        else
-        {
-            if ( !Input.Down( "run" ) )
-            {
-                _selected.Clear();
-            }
-
-            _selected.Add( o );
-        }
+        if ( MultiSelect && o.IsValid() ) host.ToggleSelected( o );
+        else host.SelectObject( o );
     }
 }
 

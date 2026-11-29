@@ -64,24 +64,29 @@
         "BrakePower": 1.25,
         "CameraCollisionIgnore": "",
         "CameraOffset": "96,0,-4",
+        "CastShadowsInFirstPerson": true,
         "ColliderObject": {
           "_type": "gameobject",
           "go": "3dc9b5dd-44a4-4ac8-a4cb-2a632afbc3f3"
         },
         "CoyoteTime": 0.19,
         "DeaccelerationTime": 0.1,
+        "DuckButton": "duck",
+        "DuckDuration": 0.1,
         "DuckedHeight": 36,
         "DuckedSpeed": 110,
         "EnableFootstepSounds": true,
         "EnableJumpBoost": false,
         "EnablePressing": true,
-        "EyeDistanceFromTop": 5,
+        "DuckedEyeDistanceFromTop": 8,
+        "EyeDistanceFromTop": 8,
         "FootstepMixer": {
           "Name": "game",
           "Id": "2d9828d0-7984-4843-b6b2-22d4336497d5"
         },
         "FootstepVolume": 2,
         "HideBodyInFirstPerson": true,
+        "HoldToJump": false,
         "JumpSpeed": 300,
         "LookSensitivity": 1,
         "OnComponentDestroy": null,
@@ -103,13 +108,16 @@
         "RotationSpeed": 1,
         "RunByDefault": false,
         "RunSpeed": 475,
+        "ShowArmsInFirstPerson": false,
         "ShowColliderComponents": true,
         "ShowRigidbodyComponent": true,
         "ThirdPerson": false,
         "ToggleCameraModeButton": "view",
+        "UnduckDuration": 0.1,
         "UseAnimatorControls": true,
         "UseButton": "use",
         "UseCameraControls": true,
+        "UseFirstPersonAnimation": true,
         "UseFovFromPreferences": true,
         "UseInputControls": true,
         "UseLookControls": true,
@@ -183,6 +191,7 @@
           "data": {
             "FilePath": "ui/damage_radial.png",
             "MaxSize": 4096,
+            "Lossless": true,
             "ConvertHeightToNormals": false,
             "NormalScale": 1,
             "Rotate": 0,
@@ -213,7 +222,7 @@
             "CacheToDisk": true,
             "FormatOverride": "RGBA8888"
           },
-          "compiled": "textures/generated/imagefile/9f8a5ff24ced21a2.vtex"
+          "compiled": "textures/generated/imagefile/120ddffc773937b3.vtex"
         }
       },
       {
@@ -280,11 +289,11 @@
         "AngularDamping": 1,
         "EnableImpactDamage": true,
         "EnhancedCcd": false,
-        "Gravity": true,
+        "Gravity": false,
         "GravityScale": 1,
         "ImpactDamage": 0,
         "InertiaScale": 1,
-        "LinearDamping": 0.1,
+        "LinearDamping": 0,
         "Locking": {
           "X": false,
           "Y": false,
@@ -313,7 +322,16 @@
         "__guid": "5bfc8927-ba8d-4f0c-ad7a-5b56b134df6a",
         "__enabled": true,
         "Flags": 0,
+        "AirAcceleration": 10,
+        "AirSpeedCap": 30,
+        "BunnyHopRecoveryTime": 0.1,
+        "EnableAirStrafing": true,
+        "EnableBunnyHopping": true,
+        "Friction": 4,
+        "GroundAcceleration": 10,
         "GroundAngle": 45,
+        "JumpMomentumRetention": 1,
+        "MaxVelocity": 3500,
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -322,7 +340,8 @@
         "OnComponentUpdate": null,
         "Priority": 0,
         "StepDownHeight": 18,
-        "StepUpHeight": 18
+        "StepUpHeight": 18,
+        "StopSpeed": 100
       },
       {
         "__type": "Sandbox.Movement.MoveModeSwim",
@@ -350,7 +369,7 @@
         "OnComponentFixedUpdate": null,
         "OnComponentStart": null,
         "OnComponentUpdate": null,
-        "Priority": 5,
+        "Priority": 15,
         "Speed": 1
       },
       {
@@ -415,19 +434,28 @@
             "__guid": "088ccdf7-7a51-47f6-be5c-88081217e16e",
             "__enabled": true,
             "Flags": 0,
-            "AnimationGraph": null,
-            "BodyGroups": 20737,
+            "Animation": {
+              "Graph": "animations/sandbox_player.ag",
+              "Parameters": {
+                "floats": {
+                  "scale_height": 1,
+                  "scale_heel": 0
+                }
+              }
+            },
+            "BodyGroups": 147713,
             "BoneMergeTarget": null,
             "CreateAttachments": true,
             "CreateBoneObjects": true,
             "DeformationMode": "Normal",
             "LodOverride": null,
+            "LowDetailAnimation": false,
             "MaterialGroup": "default",
             "MaterialOverride": null,
             "Materials": null,
             "Model": {
-              "Id": "161d0b00-c517-4044-989d-b679dab75a28",
-              "Path": "models/citizen_human/citizen_human_male.vmdl"
+              "Id": "318496b2-dea3-4b17-af27-b0657ee2ab94",
+              "Path": "models/citizen_human/human.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -436,12 +464,6 @@
             "OnComponentFixedUpdate": null,
             "OnComponentStart": null,
             "OnComponentUpdate": null,
-            "Parameters": {
-              "floats": {
-                "scale_height": 1,
-                "scale_heel": 0
-              }
-            },
             "PlaybackRate": 1,
             "RenderOptions": {
               "GameLayer": true,
@@ -3162,7 +3184,7 @@
             "Children": []
           },
           {
-            "__guid": "b38f691c-7236-4889-a745-924c4b970c0b",
+            "__guid": "bf80ea7a-f50f-4b90-a2e0-9503f5ccf06d",
             "__version": 2,
             "Flags": 0,
             "Name": "Clothing - y_front_pants_white",
@@ -3179,9 +3201,13 @@
             "Components": [
               {
                 "__type": "Sandbox.SkinnedModelRenderer",
-                "__guid": "8260c28d-b9c0-470c-8c66-a493ede6674b",
+                "__guid": "ba06917c-6416-4f23-88b2-a6464f750313",
                 "__enabled": true,
                 "Flags": 0,
+                "Animation": {
+                  "Graph": null,
+                  "Parameters": {}
+                },
                 "AnimationGraph": null,
                 "BodyGroups": 18446744073709551615,
                 "BoneMergeTarget": {
@@ -3194,6 +3220,7 @@
                 "CreateBoneObjects": false,
                 "DeformationMode": "Normal",
                 "LodOverride": null,
+                "LowDetailAnimation": false,
                 "MaterialGroup": null,
                 "MaterialOverride": null,
                 "Materials": null,
@@ -3380,7 +3407,7 @@
             "__enabled": true,
             "Flags": 0,
             "ColliderFlags": 0,
-            "Elasticity": null,
+            "Elasticity": 0,
             "End": "0,0,36",
             "Friction": 0,
             "IsTrigger": false,
@@ -3394,9 +3421,9 @@
             "OnObjectTriggerExit": null,
             "OnTriggerEnter": null,
             "OnTriggerExit": null,
-            "Radius": 11.313708,
+            "Radius": 8,
             "RollingResistance": null,
-            "Start": "0,0,60.6862907",
+            "Start": "0,0,64",
             "Static": false,
             "Surface": null,
             "SurfaceVelocity": "0,0,0"
@@ -3408,7 +3435,7 @@
             "Flags": 0,
             "Center": "0,0,18",
             "ColliderFlags": 0,
-            "Elasticity": null,
+            "Elasticity": 0,
             "Friction": 0,
             "IsTrigger": false,
             "OnComponentDestroy": null,

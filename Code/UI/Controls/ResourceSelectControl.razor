@@ -87,7 +87,7 @@
 
     }
 
-    static bool IsPackageIdent( string path ) => !path.Contains( '/' ) && Package.TryParseIdent( path, out _ );
+    static bool IsPackageIdent( string path ) => !path.Contains( '/' ) && Package.TryParseIdentParts( path, out _ );
 
     void ShowPackage( string ident )
     {

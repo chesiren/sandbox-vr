@@ -20,19 +20,15 @@
         "__guid": "a1b2c3d4-2222-4aaa-b222-222222222222",
         "__enabled": true,
         "Flags": 0,
-        "AnimationSpeed": 1,
         "DeploySound": null,
         "ShellEjectGameObject": {
           "_type": "gameobject",
           "go": "a1b2c3d4-2223-4aaa-b223-222222222223"
         },
-        "IncrementalAnimationSpeed": 3,
         "IncrementalReloadFinishSounds": [],
         "IncrementalReloadSoundEvents": [],
         "IncrementalReloadStartSounds": [],
-        "InertiaScale": "2,2",
         "IsIncremental": false,
-        "IsThrowable": false,
         "MuzzleGameObject": {
           "_type": "gameobject",
           "go": "a1b2c3d4-2224-4aaa-b224-222222222224"
@@ -59,7 +55,9 @@
           "go": "a1b2c3d4-2226-4aaa-b226-222222222226",
           "component_type": "SkinnedModelRenderer"
         },
-        "ThrowableType": "HEGrenade"
+        "MovementBob": true,
+        "LookInertia": true,
+        "LookInertiaAmount": 1
       },
       {
         "__type": "SniperViewModel",
@@ -98,7 +96,6 @@
             "__guid": "a1b2c3d4-2225-4aaa-b225-222222222225",
             "__enabled": true,
             "Flags": 0,
-            "AnimationGraph": null,
             "BodyGroups": 83,
             "BoneMergeTarget": null,
             "CreateAttachments": true,
@@ -107,7 +104,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/weapons/sbox_sniper_m700/v_m700.vmdl",
+            "Model": "weapons/m700/v_m700.vmdl",
             "Morphs": {},
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -115,13 +112,6 @@
             "OnComponentFixedUpdate": null,
             "OnComponentStart": null,
             "OnComponentUpdate": null,
-            "Parameters": {
-              "bools": {},
-              "ints": {},
-              "floats": {},
-              "vectors": {},
-              "rotations": {}
-            },
             "PlaybackRate": 1,
             "RenderOptions": {
               "GameLayer": false,
@@ -136,7 +126,10 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": true,
+            "Animation": {
+              "Graph": "weapons/sniper/animations/sniper.ag"
+            }
           }
         ],
         "Children": [
@@ -1773,7 +1766,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/first_person/v_first_person_arms_human.vmdl",
+            "Model": "weapons/shared/first_person/v_first_person_arms_human.vmdl",
             "Morphs": {},
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -1802,7 +1795,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": []
@@ -1835,10 +1828,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.rifle_muzzleflash#76090",
-    "facepunch.v_first_person_arms_human#205798",
-    "facepunch.v_m700#439939"
-  ],
+  "__references": [],
   "__version": 2
 }

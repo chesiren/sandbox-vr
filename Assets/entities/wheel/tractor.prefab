@@ -26,7 +26,7 @@
         "MaterialGroup": null,
         "MaterialOverride": null,
         "Materials": null,
-        "Model": "models/sbox_props/tractor_wheel/tractor_wheel.vmdl",
+        "Model": "models/sbox/vehicles/wheels/tractor_wheel/tractor_wheel.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -51,7 +51,7 @@
         "Elasticity": null,
         "Friction": null,
         "IsTrigger": false,
-        "Model": "models/sbox_props/tractor_wheel/tractor_wheel.vmdl",
+        "Model": "models/sbox/vehicles/wheels/tractor_wheel/tractor_wheel.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -255,8 +255,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.tractorwheel#140646"
-  ],
+  "__references": [],
   "__version": 2
 }

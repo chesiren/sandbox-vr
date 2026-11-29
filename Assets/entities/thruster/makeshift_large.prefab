@@ -106,7 +106,7 @@
             "MaterialGroup": "orange",
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "thrusters/thruster_large.vmdl",
+            "Model": "models/sbox/industrial/thrusters/thruster_large.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -131,7 +131,7 @@
             "Elasticity": null,
             "Friction": null,
             "IsTrigger": false,
-            "Model": "thrusters/thruster_large.vmdl",
+            "Model": "models/sbox/industrial/thrusters/thruster_large.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -293,7 +293,7 @@
                 "ReflectionOverride": false,
                 "Reflections": false,
                 "Repeat": false,
-                "SoundEvent": "sounds/electric_loop.sound",
+                "SoundEvent": "entities/thruster/sounds/thruster_loop_default.sound",
                 "SoundOverride": false,
                 "StopOnNew": false,
                 "TargetMixer": {
@@ -334,8 +334,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "exorealms.76fccc8db731288a#41169"
-  ],
+  "__references": [],
   "__version": 2
 }

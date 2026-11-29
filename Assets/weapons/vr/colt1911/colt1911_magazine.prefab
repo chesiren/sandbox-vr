@@ -106,7 +106,7 @@
         "Flags": 0,
         "AttachSound": {
           "Id": "b4ffcd04-f0b9-4409-846b-d843c1bea876",
-          "Path": "weapons/glock/reload/pistol_mag_in.sound"
+          "Path": "weapons/usp/sounds/reload/pistol_mag_in.sound"
         },
         "Collider": {
           "_type": "component",
@@ -116,7 +116,7 @@
         },
         "DetachSound": {
           "Id": "91f8c5b6-bd0f-41e7-89f3-ff06f46b1266",
-          "Path": "weapons/glock/reload/pistol_mag_out.sound"
+          "Path": "weapons/usp/sounds/reload/pistol_mag_out.sound"
         },
         "Interactable": {
           "_type": "component",
@@ -1877,5 +1877,8 @@
   "MenuIcon": null,
   "ResourceVersion": 1,
   "__version": 1,
-  "__references": []
+  "__references": [
+    "facepunch.v_1911#439941",
+    "facepunch.hand_human_right#441533"
+  ]
 }

@@ -89,7 +89,7 @@
             "Materials": null,
             "Model": {
               "Id": "61720e4e-3ae8-469c-a637-9e556baad541",
-              "Path": "models/weapons/sbox_shotgun_spaghellim4/w_spaghellim4.vmdl"
+              "Path": "weapons/shotgun/w_spaghellim4.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -113,7 +113,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": [
@@ -221,8 +221,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_spaghellim4#279114"
-  ],
+  "__references": [],
   "__version": 2
 }

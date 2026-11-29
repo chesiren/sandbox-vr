@@ -77,7 +77,7 @@
         "RPM": 600,
         "ShootSound": {
           "Id": "f5ae2a24-7e77-45f1-b077-c541e28ec194",
-          "Path": "weapons/m4a1/m4a1_shoot.sound"
+          "Path": "weapons/m4a1/sounds/m4a1_shoot.sound"
         },
         "SlideReleaseSystem": {
           "_type": "component",
@@ -2511,5 +2511,9 @@
   "MenuIcon": null,
   "ResourceVersion": 1,
   "__version": 1,
-  "__references": []
+  "__references": [
+    "facepunch.v_m4a1#439936",
+    "facepunch.w_m4a1#278949",
+    "facepunch.hand_human_right#441533"
+  ]
 }

@@ -48,7 +48,7 @@ public sealed class VRWeaponWheel : VRHudPanel
 	readonly List<VRWeaponWheelSection.Tile> _tiles = new();
 	readonly List<List<int>> _wedges = new();
 	VRWeaponWheelSection _section;
-	BaseSandboxWeapon _selected;
+	BaseCombatWeapon _selected;
 	Vector3 _anchorLocal;
 	float _width;
 	int _wedge = -1;
@@ -144,7 +144,7 @@ public sealed class VRWeaponWheel : VRHudPanel
 	/// Puts each slot's weapons in a line along its wedge. Tiles are wider than tall and always upright, so how far apart two
 	/// in a line have to be depends on which way the line goes: just enough that they clear each other across or up.
 	/// </summary>
-	void Layout( List<BaseSandboxWeapon> weapons, int slots )
+	void Layout( List<BaseCombatWeapon> weapons, int slots )
 	{
 		_tiles.Clear();
 		_wedges.Clear();
@@ -250,7 +250,7 @@ public sealed class VRWeaponWheelSection : HudSection
 	/// <summary>
 	/// A weapon on the wheel. Position is in world units from the middle, up positive. Distance is how far out it is.
 	/// </summary>
-	public readonly record struct Tile( BaseSandboxWeapon Weapon, Vector2 Position, float Distance );
+	public readonly record struct Tile( BaseCombatWeapon Weapon, Vector2 Position, float Distance );
 
 	/// <summary>
 	/// After the inventory section, which has to have been given the HUD's colour to paint its tiles with.
@@ -268,7 +268,7 @@ public sealed class VRWeaponWheelSection : HudSection
 
 	public bool Open { get; set; }
 	public IReadOnlyList<Tile> Tiles { get; set; }
-	public BaseSandboxWeapon Selected { get; set; }
+	public BaseCombatWeapon Selected { get; set; }
 
 	/// <summary>
 	/// How big a tile is, in world units.

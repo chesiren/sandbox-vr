@@ -78,15 +78,15 @@
 						[
 							{
 								from = "beer_keg_a.vmat"
-								to = "models/props/beer_keg/beer_keg_a.vmat"
+								to = "models/sbox/kitchen/beer_keg/beer_keg_a.vmat"
 							},
 							{
 								from = "car_seat.vmat"
-								to = "models/sbox_props/car_seat/car_seat.vmat"
+								to = "models/sbox/vehicles/car_seat/car_seat.vmat"
 							},
 							{
 								from = "tyre.vmat"
-								to = "models/props/tyre/tyre.vmat"
+								to = "models/sbox/vehicles/wheels/car_tyre/tyre.vmat"
 							},
 							{
 								from = "02 - default.vmat"
@@ -94,7 +94,7 @@
 							},
 							{
 								from = "tractor_tyre.vmat"
-								to = "models/sbox_props/tractor_wheel/tractor_wheel.vmat"
+								to = "models/sbox/vehicles/wheels/tractor_wheel/tractor_wheel.vmat"
 							},
 						]
 						use_global_default = false

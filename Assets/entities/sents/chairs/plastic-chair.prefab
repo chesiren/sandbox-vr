@@ -26,7 +26,7 @@
         "MaterialGroup": null,
         "MaterialOverride": null,
         "Materials": null,
-        "Model": "models/props/plastic_chair/plastic_chair.vmdl",
+        "Model": "models/sbox/home/plastic_chair/plastic_chair.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -51,7 +51,7 @@
         "Elasticity": null,
         "Friction": null,
         "IsTrigger": false,
-        "Model": "models/props/plastic_chair/plastic_chair.vmdl",
+        "Model": "models/sbox/home/plastic_chair/plastic_chair.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -326,8 +326,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.plastic_chair#143798"
-  ],
+  "__references": [],
   "__version": 2
 }

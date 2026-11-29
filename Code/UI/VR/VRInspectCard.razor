@@ -33,16 +33,6 @@
         <div class="hint">#vr.inspect.aim_hint</div>
     }
 
-    <div class="tabs">
-        <div class="tab @(_showTool ? "" : "active")" @onclick=@(() => ShowTool( false ))>#spawnmenu.inspect.prop_inspector</div>
-        <div class="tab @(_showTool ? "active" : "")" @onclick=@(() => ShowTool( true ))>#spawnmenu.inspect.tool_options</div>
-    </div>
-
-    <div class="pages">
-        <InspectObjectTab class="@(_showTool ? "hidden" : "")" />
-        <InspectToolOptionsTab class="@(_showTool ? "" : "hidden")" />
-    </div>
-
 </root>
 
 @code
@@ -55,7 +45,6 @@
     readonly List<IContextMenuEvent.Option> _options = new();
     GameObject _optionsTarget;
     RealTimeSince _sinceOptions;
-    bool _showTool;
 
     Inspector Inspector => Ancestors.OfType<ContextMenuHost>().FirstOrDefault()?.Inspector;
 
@@ -69,7 +58,7 @@
         get
         {
             var count = Inspector?.Selected.Count ?? 0;
-            if ( count == 0 ) return Game.Language.GetPhrase( "spawnmenu.inspect.object" );
+            if ( count == 0 ) return Game.Language.GetPhrase( "vr.inspect.object" );
 
             var name = Target.IsValid() ? Target.Name : "";
             return count > 1 ? $"{name} +{count - 1}" : name;
@@ -125,19 +114,12 @@
             inspector.MultiSelect = !inspector.MultiSelect;
     }
 
-    void ShowTool( bool show )
-    {
-        _showTool = show;
-        StateHasChanged();
-    }
-
     protected override int BuildHash()
     {
         var hash = new HashCode();
         hash.Add( TargetName );
         hash.Add( OwnerText );
         hash.Add( Inspector?.MultiSelect );
-        hash.Add( _showTool );
         hash.Add( Game.Language.SelectedCode );
 
         foreach ( var option in _options )

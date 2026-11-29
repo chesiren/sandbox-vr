@@ -1,37 +1,108 @@
 using System.Text.Json.Serialization;
 
 /// <summary>
-/// A configurable input action for contraptions driven from a seat. This contains no state:
-/// it reads the active driver's connection while <see cref="IPlayerControllable.OnControl"/>
-/// is running. Wired inputs are ordinary <see cref="SignalInputAttribute"/> handlers instead.
+/// A project action or physical keyboard binding read during the contraption's control tick.
 /// </summary>
 public struct ClientInput
 {
+	private string _key;
+	private string[] _buttons;
+	private string _keyId;
+
+	/// <summary>
+	/// The physical buttons to hold together when the captured combination has no project action.
+	/// </summary>
+	[Property]
+	public string Key
+	{
+		readonly get => _key;
+		set
+		{
+			_buttons = value?.Split( '+', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries );
+			_key = _buttons is { Length: > 0 } ? string.Join( "+", _buttons ) : null;
+			_keyId = _key is null ? null : "key:" + string.Join( "+", _buttons.Order( StringComparer.OrdinalIgnoreCase ) );
+		}
+	}
+
+	/// <summary>
+	/// The project input action bound to this control.
+	/// </summary>
 	[Property]
 	public string Action { get; set; }
 
+	internal readonly string BindingId => _keyId ?? Action;
+
+	/// <summary>
+	/// Whether this input is bound to a physical key or key combination.
+	/// </summary>
 	[JsonIgnore, Hide]
-	public readonly bool IsEnabled => !string.IsNullOrWhiteSpace( Action );
+	public readonly bool HasKey => Key is not null;
 
 	/// <summary>
-	/// A gamepad's or VR controller's analog input counts too. It's pressed from code in the driver's update, which doesn't
-	/// reach the fixed update we're read in on the host, so it comes through <see cref="Player.ActionAmounts"/> instead.
+	/// The individual buttons of <see cref="Key"/>, in capture order. Treat the array as read-only.
 	/// </summary>
-	public readonly bool Down() => IsEnabled && (ControlContext.Connection?.Down( Action ) == true || Amount > 0f);
-	public readonly bool Pressed() => IsEnabled && ControlContext.Connection?.Pressed( Action ) == true;
-	public readonly bool Released() => IsEnabled && ControlContext.Connection?.Released( Action ) == true;
-
-	private readonly float Amount => ControlContext.Player?.ActionAmounts is { } amounts && amounts.TryGetValue( Action, out var amount ) ? amount : 0f;
+	[JsonIgnore, Hide]
+	public readonly string[] Keys => _buttons ?? [];
 
 	/// <summary>
-	/// How far the action's pushed, 0 to 1: a key's all the way, a gamepad's trigger or stick anything between (see
-	/// <see cref="Player.ActionAmounts"/>).
+	/// Whether this control has a binding.
 	/// </summary>
-	public readonly float GetAnalog()
+	[JsonIgnore, Hide]
+	public readonly bool IsEnabled => HasKey || !string.IsNullOrWhiteSpace( Action );
+
+	/// <summary>
+	/// Whether the driver is holding the bound action. A gamepad's or VR controller's analog input counts too: it's
+	/// pressed from code in the driver's update, which doesn't reach the fixed update we're read in on the host, so it
+	/// comes through <see cref="Player.ActionAmounts"/> instead.
+	/// </summary>
+	public readonly bool Down() => Down( ControlContext.Connection ) || Amount( ControlContext.Player ) > 0f;
+
+	/// <summary>
+	/// Whether the driver pressed the bound action during this tick.
+	/// </summary>
+	public readonly bool Pressed() => Pressed( ControlContext.Connection );
+
+	/// <summary>
+	/// Whether the driver released the bound action during this tick.
+	/// </summary>
+	public readonly bool Released() => HasKey
+		? ControlContext.Connection?.KeyReleased( _buttons ) == true
+		: ControlContext.Connection?.Released( Action ) == true;
+
+	/// <summary>
+	/// How far the driver is pressing the action, from zero to one.
+	/// </summary>
+	public readonly float GetAnalog() => GetAnalog( ControlContext.Player, ControlContext.Connection );
+
+	internal readonly float GetAnalog( Player driver, Connection connection )
 	{
-		if ( !Down() ) return 0f;
+		// Analog input pressed from code never shows as down on the connection, see Down()
+		if ( Amount( driver ) is > 0f and var analog ) return analog;
 
-		var amounts = ControlContext.Player?.ActionAmounts;
+		if ( !Down( connection ) ) return 0f;
+		if ( HasKey ) return 1f;
+
+		var amounts = driver?.ActionAmounts;
 		return amounts is not null && amounts.TryGetValue( Action, out var amount ) ? amount : 1f;
 	}
+
+	/// <summary>
+	/// Whether the local player is holding the binding.
+	/// </summary>
+	public readonly bool LocalDown() => Down( Connection.Local );
+
+	/// <summary>
+	/// Whether the local player pressed the binding this frame.
+	/// </summary>
+	public readonly bool LocalPressed() => Pressed( Connection.Local );
+
+	private readonly float Amount( Player driver ) => !HasKey && driver?.ActionAmounts is { } amounts && amounts.TryGetValue( Action ?? "", out var amount ) ? amount : 0f;
+
+	private readonly bool Down( Connection connection ) => HasKey
+		? connection?.KeyDown( _buttons ) == true
+		: connection?.Down( Action ) == true;
+
+	private readonly bool Pressed( Connection connection ) => HasKey
+		? connection?.KeyPressed( _buttons ) == true
+		: connection?.Pressed( Action ) == true;
 }

@@ -58,8 +58,12 @@ public class UIDropdown : Panel
 	bool _wasOpen;
 	bool _closedByThisPress;
 
+	/// <summary>
+	/// Builds the selected value label and the arrow that opens the list.
+	/// </summary>
 	public UIDropdown()
 	{
+		AddClass( "menu-control" );
 		_label = Add.Label( "", "value" );
 		_chevron = Add.Icon( "expand_more", "chevron" );
 	}
@@ -82,7 +86,14 @@ public class UIDropdown : Panel
 
 	void UpdateLabel()
 	{
-		var current = Items.FirstOrDefault( x => Equals( x.Value, _value ) );
+		Item current = null;
+		foreach ( var item in Items )
+		{
+			if ( !Equals( item.Value, _value ) ) continue;
+
+			current = item;
+			break;
+		}
 
 		// resolved here, a tokenized label ignores going back to the token it showed before some plain text
 		_label.Tokenize = false;

@@ -35,7 +35,7 @@
       {
         "__guid": "034bc824-c4a7-42c5-a968-5eac7d00edad",
         "__version": 2,
-        "__Prefab": "particles/props/balloon_pop.prefab",
+        "__Prefab": "entities/balloon/particles/balloon_pop.prefab",
         "__PrefabInstancePatch": {
           "AddedObjects": [],
           "RemovedObjects": [],
@@ -150,8 +150,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.balloonpop#130208"
-  ],
+  "__references": [],
   "__version": 2
 }

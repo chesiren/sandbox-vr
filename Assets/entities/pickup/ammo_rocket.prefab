@@ -119,7 +119,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/weapons/sbox_ammo/84mm_ammobox/missile_carrier.vmdl",
+            "Model": "weapons/ammo/ammobox_rocket/ammobox_rocket.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -166,8 +166,6 @@
   "MenuPath": "Deathmatch/Ammo/9mm",
   "MenuIcon": null,
   "DontBreakAsTemplate": true,
-  "__references": [
-    "facepunch.missilecarrier#278519"
-  ],
+  "__references": [],
   "__version": 2
 }

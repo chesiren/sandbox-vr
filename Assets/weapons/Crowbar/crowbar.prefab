@@ -90,7 +90,7 @@
           "Path": "weapons/crowbar/sounds/crowbar.hit.sound"
         },
         "HoldBone": "hold_r",
-        "HoldType": "melee_weapons",
+        "HoldType": "melee",
         "IncrementalReloading": false,
         "MissSwingDelay": 0.4,
         "Npc": {
@@ -166,7 +166,7 @@
         "IsTrigger": false,
         "Model": {
           "Id": "1d8e37fa-fb50-45dd-8106-1ebbdcecb03f",
-          "Path": "models/weapons/sbox_melee_crowbar/w_crowbar.vmdl"
+          "Path": "weapons/crowbar/w_crowbar.vmdl"
         },
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
@@ -278,7 +278,7 @@
             "Materials": null,
             "Model": {
               "Id": "1d8e37fa-fb50-45dd-8106-1ebbdcecb03f",
-              "Path": "models/weapons/sbox_melee_crowbar/w_crowbar.vmdl"
+              "Path": "weapons/crowbar/w_crowbar.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -373,8 +373,6 @@
   "MenuPath": "Deathmatch/Items/Crowbar",
   "MenuIcon": null,
   "DontBreakAsTemplate": true,
-  "__references": [
-    "facepunch.w_crowbar#144899"
-  ],
+  "__references": [],
   "__version": 2
 }

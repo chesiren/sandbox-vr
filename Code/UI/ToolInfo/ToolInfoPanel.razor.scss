@@ -22,42 +22,14 @@ ToolInfoPanel
 		opacity: 1;
 	}
 
-	// Above the hand rather than in a corner of the screen, see VRToolHints
-	&.vr
+	> div
 	{
-		top: 0;
-		width: 100%;
-
-		.description, .grid-mask
-		{
-			display: none;
-		}
-
-		.title
-		{
-			font-size: 36px;
-			line-height: 36px;
-		}
-
-		.header
-		{
-			padding: 12px 24px;
-		}
-
-		.hints
-		{
-			flex-wrap: wrap;
-			gap: 8px 24px;
-			padding: 8px 24px;
-		}
+		background-image: linear-gradient( to right, $bg, $bg-clear );
 	}
 
-	&.driving
+	&.driving > div
 	{
-		.header, .hints
-		{
-			background-image: linear-gradient( to right, rgba( 0, 0, 0, 0.4 ), rgba( 0, 0, 0, 0 ) );
-		}
+		background-image: linear-gradient( to right, rgba( 0, 0, 0, 0.4 ), rgba( 0, 0, 0, 0 ) );
 	}
 
 	.header
@@ -65,7 +37,6 @@ ToolInfoPanel
 		position: relative;
 		flex-direction: column;
 		padding: 17px 52px 20px;
-		background-image: linear-gradient( to right, $bg, $bg-clear );
 	}
 
 	.accent
@@ -130,9 +101,7 @@ ToolInfoPanel
 		align-items: center;
 		gap: 50px;
 		padding: 6px 52px;
-		background-image: linear-gradient( to right, $bg, $bg-clear );
 
-		// grows with its hints instead of squeezing them onto a second line
 		align-self: flex-start;
 		min-width: 100%;
 	}
@@ -143,6 +112,35 @@ ToolInfoPanel
 		align-items: center;
 		flex-shrink: 0;
 		gap: 14px;
+	}
+
+	.status
+	{
+		flex-direction: column;
+		gap: 1px;
+		padding: 6px 52px;
+		align-self: flex-start;
+		min-width: 100%;
+		color: rgba( white, 0.92 );
+	}
+
+	.readouts
+	{
+		flex-direction: row;
+		gap: 32px;
+	}
+
+	.readout
+	{
+		font-size: 16px;
+		font-weight: 600;
+	}
+
+	.status-hint
+	{
+		font-size: 16px;
+		font-weight: 600;
+		color: rgba( white, 0.75 );
 	}
 
 	.key
@@ -180,5 +178,38 @@ ToolInfoPanel
 	to
 	{
 		transform: translate( 25px, 25px );
+	}
+}
+
+ToolInfoPanel
+{
+	// Above the hand rather than in a corner of the screen, see VRToolHints
+	&.vr
+	{
+		top: 0;
+		width: 100%;
+
+		.description, .grid-mask
+		{
+			display: none;
+		}
+
+		.title
+		{
+			font-size: 36px;
+			line-height: 36px;
+		}
+
+		.header
+		{
+			padding: 12px 24px;
+		}
+
+		.hints
+		{
+			flex-wrap: wrap;
+			gap: 8px 24px;
+			padding: 8px 24px;
+		}
 	}
 }

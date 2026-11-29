@@ -32,7 +32,7 @@
         "Health": 0,
         "IsStatic": false,
         "MaterialGroup": null,
-        "Model": "models/props/balloons/balloon_star.vmdl",
+        "Model": "models/sbox/playground/balloon/balloon_star.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -55,7 +55,7 @@
         "MaterialGroup": null,
         "MaterialOverride": null,
         "Materials": null,
-        "Model": "models/props/balloons/balloon_star.vmdl",
+        "Model": "models/sbox/playground/balloon/balloon_star.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -80,7 +80,7 @@
         "Elasticity": null,
         "Friction": null,
         "IsTrigger": false,
-        "Model": "models/props/balloons/balloon_star.vmdl",
+        "Model": "models/sbox/playground/balloon/balloon_star.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -157,8 +157,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.balloonstar#130182"
-  ],
+  "__references": [],
   "__version": 2
 }

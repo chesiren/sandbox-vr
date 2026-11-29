@@ -120,7 +120,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/props/trim_sheets/ceiling_fixtures/ceilingfan_b.vmdl",
+            "Model": "models/sbox/office/ceiling_fan/ceilingfan_b.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -145,7 +145,7 @@
             "Elasticity": null,
             "Friction": null,
             "IsTrigger": false,
-            "Model": "models/props/trim_sheets/ceiling_fixtures/ceilingfan_b.vmdl",
+            "Model": "models/sbox/office/ceiling_fan/ceilingfan_b.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -191,8 +191,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.ceilingfanb#275861"
-  ],
+  "__references": [],
   "__version": 2
 }

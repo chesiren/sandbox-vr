@@ -91,8 +91,8 @@ public sealed partial class VRPlayer
 		var renderer = Controller.IsValid() ? Controller.Renderer : null;
 		if ( !renderer.IsValid() ) return;
 
-		renderer.ClearIk( "hand_left" );
-		renderer.ClearIk( "hand_right" );
+		renderer.Animation.Parameters.TrySet( "ik.hand_left.enabled", false );
+		renderer.Animation.Parameters.TrySet( "ik.hand_right.enabled", false );
 		ReleaseFingers();
 		renderer.LocalScale = 1f;
 		_ikApplied = false;
@@ -115,7 +115,8 @@ public sealed partial class VRPlayer
 			HideOwnHead( renderer );
 
 		// The weapon's on the controller, see PlaceHeldWeapon - a hold pose only pulls the arms away from the hands
-		renderer.Set( "holdtype", "none" );
+		var parameters = renderer.Animation.Parameters;
+		parameters.TrySet( "holdtype", "none" );
 
 		// A seat has its own pose and turns us with it
 		if ( Player.IsSeated )
@@ -128,15 +129,25 @@ public sealed partial class VRPlayer
 		{
 			TurnBody( renderer );
 			PlaceUnderHead( renderer );
-			renderer.Set( "duck", MathF.Max( renderer.GetFloat( "duck" ), _duck ) );
+			parameters.TrySet( "duck", MathF.Max( Controller.IsDucking ? 1f : 0f, _duck ) );
 		}
 
 		// Last: the engine takes these relative to the body as it is now, so turning or moving it after carried them off
 		// A hand holding a physical gun goes on its grip, see VRPlayer.Gunplay
-		renderer.SetIk( "hand_left", GripIkTarget( true ) ?? HandTarget( LeftHand, LeftHandIkOffset, LeftHandIkPositionOffset ) );
-		renderer.SetIk( "hand_right", GripIkTarget( false ) ?? HandTarget( RightHand, RightHandIkOffset, RightHandIkPositionOffset ) );
+		SetHandIk( renderer, "hand_left", GripIkTarget( true ) ?? HandTarget( LeftHand, LeftHandIkOffset, LeftHandIkPositionOffset ) );
+		SetHandIk( renderer, "hand_right", GripIkTarget( false ) ?? HandTarget( RightHand, RightHandIkOffset, RightHandIkPositionOffset ) );
 		UpdateFingers( renderer );
 		_ikApplied = true;
+	}
+
+	/// <summary>
+	/// Puts a hand of the body's graph on a world transform. The graph takes its targets relative to the body.
+	/// </summary>
+	static void SetHandIk( SkinnedModelRenderer renderer, string ik, Transform world )
+	{
+		var parameters = renderer.Animation.Parameters;
+		parameters.TrySet( $"ik.{ik}", renderer.WorldTransform.ToLocal( world ) );
+		parameters.TrySet( $"ik.{ik}.enabled", true );
 	}
 
 	float _bodyYaw;
@@ -178,12 +189,13 @@ public sealed partial class VRPlayer
 		renderer.WorldRotation = Rotation.FromYaw( _bodyYaw );
 
 		// Shuffles the feet while turning on the spot, and keeps the head and eyes on where the headset looks
-		renderer.Set( "move_rotationspeed", turn / MathF.Max( Time.Delta, 0.001f ) );
+		var parameters = renderer.Animation.Parameters;
+		parameters.TrySet( "move_rotationspeed", turn / MathF.Max( Time.Delta, 0.001f ) );
 
 		var look = renderer.WorldRotation.Inverse * head.Forward;
-		renderer.Set( "aim_eyes", look );
-		renderer.Set( "aim_head", look );
-		renderer.Set( "aim_body", look );
+		parameters.TrySet( "aim_eyes", look );
+		parameters.TrySet( "aim_head", look );
+		parameters.TrySet( "aim_body", look );
 	}
 
 	/// <summary>

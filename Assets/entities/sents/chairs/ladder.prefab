@@ -26,7 +26,7 @@
         "MaterialGroup": null,
         "MaterialOverride": null,
         "Materials": null,
-        "Model": "models/props/trim_sheets/utility/step_ladder_01.vmdl",
+        "Model": "models/sbox/construction/step_ladder/step_ladder_01.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -51,7 +51,7 @@
         "Elasticity": null,
         "Friction": null,
         "IsTrigger": false,
-        "Model": "models/props/trim_sheets/utility/step_ladder_01.vmdl",
+        "Model": "models/sbox/construction/step_ladder/step_ladder_01.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -326,8 +326,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.step_ladder_01#274743"
-  ],
+  "__references": [],
   "__version": 2
 }

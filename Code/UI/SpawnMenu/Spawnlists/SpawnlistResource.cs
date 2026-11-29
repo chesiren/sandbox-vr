@@ -16,6 +16,12 @@ public class SpawnlistResource : GameResource
 	public string Icon { get; set; } = "collections_bookmark";
 
 	/// <summary>
+	/// Optional texture shown in place of the sidebar icon.
+	/// </summary>
+	[Property]
+	public Texture IconImage { get; set; }
+
+	/// <summary>
 	/// Mount required to see this list in the spawn menu. Leave empty for no requirement.
 	/// </summary>
 	public string RequiredMount { get; set; }
@@ -32,6 +38,13 @@ public class SpawnlistResource : GameResource
 	[Property]
 	public int Order { get; set; }
 
+	/// <summary>
+	/// Keeps the list out of the spawn menu tree, for a list a built-in page shows itself
+	/// (e.g. Building Props > Robotics).
+	/// </summary>
+	[Property]
+	public bool HideInSidebar { get; set; }
+
 	[Property]
 	public List<Entry> Items { get; set; } = new();
 
@@ -39,6 +52,12 @@ public class SpawnlistResource : GameResource
 	{
 		[Property]
 		public SpawnlistItemKind Kind { get; set; }
+
+		/// <summary>
+		/// A prefab to spawn directly. The spawnlist includes it as a resource dependency.
+		/// </summary>
+		[Property, ShowIf( nameof( Kind ), SpawnlistItemKind.Item )]
+		public PrefabFile Prefab { get; set; }
 
 		/// <summary>
 		/// A raw spawn ident, for anything that isn't a local model or entity,
@@ -59,11 +78,22 @@ public class SpawnlistResource : GameResource
 		[Property, ShowIf( nameof( Kind ), SpawnlistItemKind.Item ), IconName]
 		public string Icon { get; set; }
 
+		/// <summary>
+		/// Expands model paths for prop and mount spawners while preserving other spawn identifiers.
+		/// </summary>
 		public string GetIdent()
 		{
-			var ident = Ident.Trim();
-			// only paths get the extension, package idents like prop:facepunch.wooden_crate stay as they are
-			if ( ident.Contains( '/' ) && !ident.EndsWith( ".vmdl" ) ) ident += ".vmdl";
+			if ( Prefab is not null )
+				return $"prefab:{Prefab.ResourcePath}";
+
+			var ident = Ident?.Trim();
+			if ( string.IsNullOrEmpty( ident ) )
+				return null;
+
+			var (type, path, _) = SpawnlistItem.ParseIdent( ident );
+			if ( type is ("prop" or "mount") && path.Contains( '/' ) && !path.EndsWith( ".vmdl" ) )
+				ident += ".vmdl";
+
 			return ident;
 		}
 
@@ -71,6 +101,18 @@ public class SpawnlistResource : GameResource
 		{
 			return $"({Kind}) {GetIdent() ?? Title}";
 		}
+	}
+
+	/// <summary>
+	/// Resolves a spawn request against the prefabs offered by the game's authored spawnlists.
+	/// </summary>
+	internal static Entry FindPrefab( string path )
+	{
+		return ResourceLibrary.GetAll<SpawnlistResource>()
+			.Where( list => !list.IsRemote && list.ShouldShow() )
+			.SelectMany( list => list.Items ?? [] )
+			.FirstOrDefault( entry => entry?.Kind == SpawnlistItemKind.Item && entry.Prefab is not null
+				&& string.Equals( entry.Prefab.ResourcePath, path, StringComparison.OrdinalIgnoreCase ) );
 	}
 
 	/// <summary>
@@ -124,12 +166,12 @@ public class SpawnlistResource : GameResource
 	}
 
 	/// <summary>
-	/// Every authored spawnlist the player should see, in display order.
+	/// Every authored spawnlist the player should see in the spawn menu tree, in display order.
 	/// </summary>
 	public static IEnumerable<SpawnlistResource> GetVisible()
 	{
 		return ResourceLibrary.GetAll<SpawnlistResource>()
-			.Where( x => x.ShouldShow() )
+			.Where( x => !x.HideInSidebar && x.ShouldShow() )
 			.OrderBy( x => x.Order )
 			.ThenBy( x => x.DisplayName, StringComparer.OrdinalIgnoreCase );
 	}

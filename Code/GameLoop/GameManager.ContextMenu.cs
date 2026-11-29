@@ -11,6 +11,7 @@ public sealed partial class GameManager : IContextMenuEvent
 
 		var isPlayer = target.Tags.Has( "player" );
 		var prop = target.GetComponent<Prop>();
+		var physicsProp = prop.IsValid() || target.GetComponent<BuilderProp>().IsValid();
 
 		var localPlayer = Player.FindLocalPlayer();
 		if ( localPlayer.IsValid() && !localPlayer.IsSeated && Player.CanDrive( target, Connection.Local ) )
@@ -27,7 +28,7 @@ public sealed partial class GameManager : IContextMenuEvent
 			e.AddOption( "local_fire_department", Game.Language.GetPhrase( "spawnmenu.inspect.ignite" ), () => IgniteInspectedObject( target ), 100 );
 		}
 
-		if ( prop.IsValid() )
+		if ( physicsProp )
 		{
 			e.AddSubmenu( "lock", Game.Language.GetPhrase( "spawnmenu.inspect.axis_lock" ), menu => BuildAxisLockMenu( menu, target ), 150 );
 			e.AddSubmenu( "layers", Game.Language.GetPhrase( "spawnmenu.inspect.collisions" ), menu => BuildCollisionsMenu( menu, target ), 160 );
@@ -51,6 +52,7 @@ public sealed partial class GameManager : IContextMenuEvent
 	internal static void DeleteInspectedObject( GameObject go )
 	{
 		if ( !go.IsValid() || go.IsProxy ) return;
+		if ( !go.HasAccess( Rpc.Caller ) ) return;
 		if ( go.Tags.Has( "player" ) ) return;
 
 		go.Destroy();
@@ -114,6 +116,7 @@ public sealed partial class GameManager : IContextMenuEvent
 	internal static void SetAxisLocks( GameObject go, bool pitch, bool yaw, bool roll )
 	{
 		if ( !go.IsValid() || go.IsProxy ) return;
+		if ( !go.HasAccess( Rpc.Caller ) ) return;
 
 		PhysicsLock Change( PhysicsLock locking )
 		{
@@ -194,6 +197,7 @@ public sealed partial class GameManager : IContextMenuEvent
 	internal static void SetCollisions( GameObject go, bool props, bool world )
 	{
 		if ( !go.IsValid() || go.IsProxy ) return;
+		if ( !go.HasAccess( Rpc.Caller ) ) return;
 
 		go.Tags.Set( NoPropCollisionsTag, !props );
 		go.Tags.Set( NoWorldCollisionsTag, !world );
@@ -211,6 +215,7 @@ public sealed partial class GameManager : IContextMenuEvent
 	internal static void BreakInspectedProp( Prop prop )
 	{
 		if ( !prop.IsValid() || prop.IsProxy ) return;
+		if ( !prop.GameObject.HasAccess( Rpc.Caller ) ) return;
 
 		var damageable = prop.GetComponent<Component.IDamageable>();
 		if ( damageable is null ) return;
@@ -229,6 +234,7 @@ public sealed partial class GameManager : IContextMenuEvent
 	internal static void IgniteInspectedObject( GameObject go )
 	{
 		if ( !go.IsValid() || go.IsProxy ) return;
+		if ( !go.HasAccess( Rpc.Caller ) ) return;
 		if ( go.Tags.Has( "player" ) ) return;
 		if ( IsOnFire( go ) ) return;
 
@@ -267,6 +273,7 @@ public sealed partial class GameManager : IContextMenuEvent
 	internal static void ExtinguishInspectedObject( GameObject go )
 	{
 		if ( !go.IsValid() || go.IsProxy ) return;
+		if ( !go.HasAccess( Rpc.Caller ) ) return;
 
 		foreach ( var fire in go.GetComponentsInChildren<FireDamage>( true ).ToArray() )
 		{

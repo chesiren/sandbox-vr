@@ -36,6 +36,9 @@ public class MeleeWeapon : BaseSandboxWeapon
 	{
 		// Melee doesn't use ammo (the engine default is on, which would leave us dry-firing an empty clip).
 		UsesAmmo = false;
+
+		// A swing is not a bullet.
+		AttackDamageTags = [DamageTags.Melee];
 	}
 
 	public bool CanAttack() => NextPrimaryFire <= 0;
@@ -65,7 +68,7 @@ public class MeleeWeapon : BaseSandboxWeapon
 		SetNextPrimaryFire( tr.GameObject.IsValid() ? SwingDelay : MissSwingDelay );
 
 		// Swing presentation - predicted on the owner, relayed to everyone else by the host.
-		ShootEffects( new ShotEffect( tr.HitPosition, tr.Hit, tr.Normal, tr.GameObject, tr.Surface ) );
+		SwingEffects( new ShotEffect( tr.HitPosition, tr.Hit, tr.Normal, tr.GameObject, tr.Surface ) );
 
 		// Our trace decides the hit - the engine claims it to the host, which applies the damage.
 		// Count hitgroups - headshots get the head tag and its multiplier.
@@ -74,15 +77,26 @@ public class MeleeWeapon : BaseSandboxWeapon
 		KickView();
 	}
 
+	/// <summary>Allows melee weapons to relay extra presentation data alongside the hit.</summary>
+	protected virtual void SwingEffects( ShotEffect shot ) => ShootEffects( shot );
+
 	protected override void OnShootEffects( ShotEffect shot )
 	{
 		if ( Application.IsDedicatedServer ) return;
 
-		// Swing sound, holder anim, the model's attack anim and the impact come from the base.
 		base.OnShootEffects( shot );
+		if ( shot.NoEvents ) return;
 
-		if ( shot.Hit && shot.HitObject.IsValid() && ViewModel.IsValid() )
-			ViewModel.RunEvent<ViewModel>( x => x.Renderer.Set( "b_attack_has_hit", true ) );
+		var hit = shot.Hit && shot.HitObject.IsValid();
+		ViewModel?.RunEvent<ViewModel>( model =>
+		{
+			if ( !model.Renderer.IsValid() ) return;
+
+			// The graph picks a hit or miss clip when the swing starts.
+			var parameters = model.Renderer.Animation.Parameters;
+			parameters.TrySet( "b_attack_has_hit", hit );
+			parameters.TryTrigger( "b_attack" );
+		} );
 	}
 
 	protected override void OnShootImpact( in ShotEffect shot )

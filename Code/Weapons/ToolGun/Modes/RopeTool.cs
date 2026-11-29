@@ -1,5 +1,6 @@
-﻿
-[Icon( "🐍" )]
+﻿using Sandbox.UI;
+
+[Icon( "line_curve" )]
 [Title( "#tool.name.rope" )]
 [ClassName( "rope" )]
 [Group( "#tool.group.constraints" )]
@@ -10,17 +11,32 @@ public sealed class RopeTool : BaseConstraintToolMode
 	public float Slack { get; set; } = 0.0f;
 
 	[Range( 0.5f, 5f ), Step( 0.5f )]
-	[Property, Title( "#tool.setting.radius" )]
+	[Property, Sync, Title( "#tool.setting.radius" )]
 	public float Radius { get; set; } = 1f;
 
 	[Property, Sync, Title( "#tool.setting.rigid" )]
 	public bool Rigid { get; set; } = false;
+
+	/// <summary>
+	/// Multiplies the material's color, white leaves it as it is.
+	/// </summary>
+	[Property, Sync, Order( 101 ), Title( "#tool.setting.tint" )]
+	public Color Tint { get; set; } = Color.White;
+
+	/// <summary>
+	/// A local material path or a workshop package ident. Sent with each rope rather than synced.
+	/// </summary>
+	[Property, HideLabel, Order( 100 ), Title( "#tool.setting.material" )]
+	[RopeMaterials( TintProperty = nameof( Tint ) )]
+	public string MaterialPath { get; set; } = RopeLook.RopeMaterial;
 
 	public override string Description => Stage == 1 ? "#tool.hint.rope.stage1" : "#tool.hint.rope.stage0";
 	public override string PrimaryAction => Stage == 1 ? "#tool.hint.rope.finish" : "#tool.hint.rope.source";
 	public override string ReloadAction => "#tool.hint.rope.remove";
 
 	public override bool CanConstraintToSelf => true;
+
+	protected override string WriteConstraintConfiguration() => MaterialPath;
 
 	protected override IEnumerable<GameObject> FindConstraints( GameObject linked, GameObject target )
 	{
@@ -81,15 +97,8 @@ public sealed class RopeTool : BaseConstraintToolMode
 			splineInterpolation = segmentCount > maxSegmentCount ? 8 : 4;
 		}
 
-		var lineRenderer = go1.AddComponent<LineRenderer>();
-		lineRenderer.Points = [go1, go2];
-		lineRenderer.Width = Radius;
-		lineRenderer.Color = Color.White;
-		lineRenderer.Lighting = true;
-		lineRenderer.CastShadows = true;
-		lineRenderer.SplineInterpolation = splineInterpolation;
-		lineRenderer.Texturing = lineRenderer.Texturing with { Material = Material.Load( "materials/default/rope01.vmat" ), WorldSpace = true, UnitsPerTexture = 32 };
-		lineRenderer.Face = SceneLineObject.FaceMode.Cylinder;
+		// the owner's pick came with the create RPC
+		RopeLook.AddLine( go1, go2, Configuration, Radius, Tint, splineInterpolation );
 
 		go2.NetworkSpawn( true, null );
 		go1.NetworkSpawn( true, null );

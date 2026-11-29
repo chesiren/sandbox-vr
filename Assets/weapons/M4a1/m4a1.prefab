@@ -24,7 +24,7 @@
         "AimFovTransitionTime": 0.15,
         "AttackSound": {
           "Id": "f5ae2a24-7e77-45f1-b077-c541e28ec194",
-          "Path": "weapons/m4a1/m4a1_shoot.sound"
+          "Path": "weapons/m4a1/sounds/m4a1_shoot.sound"
         },
         "AutoReload": true,
         "Ballistics": {
@@ -98,7 +98,7 @@
         "FirstShellReloadTime": 0,
         "Handedness": "Both",
         "HoldBone": "hold_r",
-        "HoldType": "Rifle",
+        "HoldType": "rifle",
         "IncrementalReloading": false,
         "IronSightsFireScale": 0.2,
         "Npc": {
@@ -168,7 +168,7 @@
         "IsTrigger": false,
         "Model": {
           "Id": "216f2d3d-31ad-44b4-baea-d0db60071ddf",
-          "Path": "models/weapons/sbox_assault_m4a1/w_m4a1.vmdl"
+          "Path": "weapons/m4a1/w_m4a1.vmdl"
         },
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
@@ -292,7 +292,7 @@
             "Materials": null,
             "Model": {
               "Id": "216f2d3d-31ad-44b4-baea-d0db60071ddf",
-              "Path": "models/weapons/sbox_assault_m4a1/w_m4a1.vmdl"
+              "Path": "weapons/m4a1/w_m4a1.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -424,8 +424,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_m4a1#278949"
-  ],
+  "__references": [],
   "__version": 2
 }

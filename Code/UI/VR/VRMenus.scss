@@ -3,498 +3,787 @@
 // The spawn menu in a headset: one thing at a time, and big. The pages stay what they are on a screen, so anything that
 // adds one gets this too. Loaded on the root of the panel, 37px here is about 1 degree of view.
 
-// The shell
-
-// The spawn menu and the inspector share a button, this bar switches between them. Both menus hang under it on the
-// left, over the hint bar.
-SpawnMenuHost .vr-nav
+// Every VR rule of the menus lives here, the upstream sheets are left as they are. The rules go in a mixin, applied once
+// per palette like the components' own (see Theme/Apply.scss). The root has both .vr and .sandbox-light, so the light
+// ones hang off the two together rather than off an ancestor. A rule overriding an upstream one copies its selector:
+// it then has one class more than upstream's in either palette, and wins.
+@mixin vr-menus
 {
-	@include ui-block;
-	position: absolute;
-	top: 20px;
-	left: 40px;
-	flex-direction: row;
-	gap: 6px;
-	pointer-events: all;
-	z-index: 5;
+	// The shell
 
-	> .tab
+	// The spawn menu and the inspector share a button, this bar switches between them and holds the inspect menu's
+	// settings. Both menus hang under it on the left, over the hint bar. It's the tools menu's tab bar, bigger.
+	SpawnMenuHost .vr-nav
 	{
-		@include ui-button-face;
+		position: absolute;
+		top: 20px;
+		left: 40px;
 		flex-direction: row;
 		align-items: center;
-		gap: 12px;
-		height: $vr-control;
-		padding: 0px 32px;
-		font-family: $body-font;
-		font-size: 28px;
-		font-weight: 600;
+		height: 108px;
+		padding: 0 12px;
+		gap: 8px;
+		background-color: $ui-catalog-surface;
+		border: 1px solid $ui-separator;
+		border-radius: 8px;
+		backdrop-filter: blur( $ui-menu-blur );
+		pointer-events: all;
+		z-index: 5;
 
-		> .icon
+		> .tab
 		{
-			font-size: 34px;
+			@include ui-tab-button;
+			height: $vr-control;
+			padding: 0px 32px;
+			gap: 12px;
+			font-family: $body-font;
+			font-size: 28px;
+
+			> .icon
+			{
+				font-family: $ui-icon;
+				font-size: 40px;
+				font-weight: 400;
+			}
+
+			> *
+			{
+				pointer-events: none;
+			}
+
+			&.active
+			{
+				@include ui-selected( $ui-catalog-selected-bg );
+				pointer-events: none;
+			}
 		}
 
-		> *
+		// The inspect menu's settings bar, so it's there in both menus
+		> .vr-settings
 		{
-			pointer-events: none;
-		}
+			flex-direction: row;
+			margin-left: 16px;
+			padding-left: 16px;
+			border-left: 1px solid $ui-separator;
 
-		&.active
-		{
-			@include ui-selected;
-			background-image: none;
-			pointer-events: none;
+			> .menubar
+			{
+				flex-direction: row;
+				align-items: center;
+				gap: 8px;
+				padding: 0px;
+				background-color: transparent;
+
+				> .menu
+				{
+					@include ui-tab-button;
+					height: $vr-control;
+					padding: 0px 28px;
+					font-family: $body-font;
+					font-size: 28px;
+
+					> .part, > .part *
+					{
+						pointer-events: none;
+					}
+
+					&.active, &.open
+					{
+						@include ui-selected( $ui-catalog-selected-bg );
+					}
+				}
+			}
 		}
 	}
-}
 
-.vr SpawnMenu
-{
-	justify-content: flex-start;
-}
-
-.vr SpawnMenu .container
-{
-	width: 1720px;
-	min-width: 0px;
-	max-width: 100%;
-	margin-left: 40px;
-	padding-top: 136px; // under the bar
-	padding-bottom: 83px; // the hint bar goes under it
-	gap: 10px;
-
-	> .vr-hidden
+	// Anything without a size of its own reads at this rather than the screen's 12px
+	SpawnMenu
 	{
-		display: none;
+		justify-content: flex-start;
+		font-size: $vr-font-small;
 	}
 
-	> .spawnmenuleft, > .spawnmenuright
+	SpawnMenu .container
 	{
-		flex-grow: 1;
-		width: auto;
+		width: 1720px;
+		min-width: 0px;
+		max-width: 100%;
+		margin-left: 40px;
+		padding-top: 144px; // under the bar
+		padding-bottom: 83px; // the hint bar goes under it
+		gap: 10px;
 
-		> .tabs
+		> .vr-hidden
 		{
 			display: none;
 		}
-	}
-}
 
-.vr-rail
-{
-	@include ui-block;
-	flex-direction: column;
-	flex-shrink: 0;
-	width: 180px;
-	gap: 6px;
-
-	> .section
-	{
-		@include ui-button-face;
-		flex-grow: 1;
-		flex-basis: 0px;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 2px;
-		overflow: hidden;
-		font-family: $body-font;
-		font-size: 24px;
-		font-weight: 600;
-
-		> .icon
+		// Only one of the two halves shows, across what the rail leaves
+		> .spawnmenuleft, > .tools-menu-slot
 		{
-			font-size: 34px;
+			flex-grow: 1;
+			flex-shrink: 1;
+			width: auto;
+			min-width: 0px;
 		}
 
-		> *
+		// The rail picks the tab, so each half's own tabs go. Their buttons stay: tile size, search, theme, pin.
+		// Shrunk to nothing rather than hidden, as ToolsMenu sets the Saves tab's display from code every frame
+		> .spawnmenuleft > .tabbar > .tab, > .tools-menu-slot > ToolsMenu > .tabbar > .tab
 		{
+			display: none;
+			position: absolute;
+			width: 0px;
+			height: 0px;
+			padding: 0px;
+			overflow: hidden;
+			opacity: 0;
 			pointer-events: none;
 		}
-
-		&.active
-		{
-			@include ui-selected;
-			background-image: none;
-		}
-	}
-}
-
-// What every page is made of
-
-.vr VirtualGrid, .vr MixedVirtualGrid, .vr .treeview, .vr UIGroupedList .list, .vr UISettingsPane .settings-body
-{
-	scrollbar-width: 20px;
-}
-
-.vr .textentry.menu-input, .vr UIGroupedList .filter.textentry, .vr SaveMenu > .footer TextEntry
-{
-	height: $vr-control;
-	min-height: $vr-control;
-	padding: 0 14px;
-	font-size: $vr-font;
-}
-
-.vr SpawnMenuToolbar
-{
-	height: auto;
-	min-height: $vr-control;
-	gap: 10px;
-
-	> .left, > .right, > .body
-	{
-		gap: 10px;
 	}
 
-	.textentry.menu-input
+	// Every tab of both halves, down the left like the tool list's groups. All ten have to fit the menu's height
+	.vr-rail
 	{
-		width: 420px;
-		min-width: 200px;
-	}
-
-	UIDropdown
-	{
-		width: 300px;
-	}
-}
-
-.vr SpawnMenuContent > .header
-{
-	margin-bottom: 14px;
-}
-
-.vr SpawnlistView .spawnlist-identity
-{
-	.identity-icon
-	{
-		font-size: 44px;
-	}
-
-	.spawnlist-name
-	{
-		font-size: 44px;
-	}
-
-	.meta
-	{
-		font-size: $vr-font-small;
-
-		IconPanel
-		{
-			font-size: 30px;
-		}
-	}
-}
-
-.vr SpawnlistView .edit-bar
-{
-	font-size: $vr-font-small;
-}
-
-// Categories
-
-.vr SpawnMenuPage > .left
-{
-	width: 400px;
-	margin-right: 12px;
-}
-
-.vr SpawnMenuPage .treeview .tree-row
-{
-	font-size: 28px;
-
-	.tree-expander
-	{
-		width: 50px;
-		font-size: 40px;
-	}
-
-	.tree-icon
-	{
-		width: 46px;
-		margin-right: 10px;
-		font-size: 36px;
-	}
-}
-
-.vr SpawnMenuPage .menu-footer UIButton
-{
-	width: 100%;
-}
-
-// Tiles
-
-// The name's always there, nothing can be hovered steadily enough to read it, and the thumbnail stops above it
-.vr SpawnMenuIcon, .vr .size-large SpawnMenuIcon, .vr .size-small SpawnMenuIcon
-{
-	padding: 6px;
-
-	.title
-	{
-		position: relative;
-		left: 0px;
-		right: 0px;
-		bottom: 0px;
+		@include ui-sidebar;
 		flex-shrink: 0;
-		width: 100%;
-		height: 46px;
-		font-size: 24px;
-		opacity: 1;
-	}
+		width: 270px;
+		padding: 8px;
+		gap: 4px;
+		border: 1px solid $ui-separator;
+		border-radius: 8px;
+		backdrop-filter: blur( $ui-menu-blur );
+		overflow-y: scroll;
 
-	.thumb
-	{
-		flex-grow: 1;
-		height: 0px;
-	}
-
-	&:active
-	{
-		transform: none;
-	}
-
-	.more
-	{
-		@include ui-button-face;
-		position: absolute;
-		display: none;
-		top: 6px;
-		right: 6px;
-		width: $vr-control;
-		height: $vr-control;
-		align-items: center;
-		justify-content: center;
-
-		> i
+		> .section
 		{
-			font-family: "Material Icons";
-			font-size: 50px;
-			font-style: normal;
-			pointer-events: none;
-		}
-	}
-
-	&:hover .more
-	{
-		display: flex;
-	}
-}
-
-.vr LocalDupeIcon .footer, .vr WorkshopIcon .footer
-{
-	height: 64px;
-
-	.avatar
-	{
-		width: 48px;
-		height: 48px;
-	}
-
-	.name
-	{
-		font-size: 24px;
-	}
-}
-
-// The tool and utility lists
-
-.vr UIGroupedList
-{
-	width: 420px;
-	gap: 10px;
-
-	.group
-	{
-		margin-bottom: 14px;
-	}
-
-	.group-header
-	{
-		height: 56px;
-		padding: 0 16px;
-		font-size: $vr-font-small;
-	}
-
-	.group-items
-	{
-		margin-top: 2px;
-	}
-
-	.item
-	{
-		height: 72px;
-		padding: 0 16px;
-		font-size: 28px;
-	}
-}
-
-.vr UISettingsPane
-{
-	.title-bar
-	{
-		height: 56px;
-		padding: 0 16px;
-		font-size: $vr-font-small;
-	}
-
-	.settings-body
-	{
-		padding: 16px 16px 12px 16px;
-
-		.note
-		{
+			@include ui-sidebar-row;
+			flex-shrink: 0;
+			flex-direction: row;
+			align-items: center;
+			height: 76px;
+			padding: 0 16px;
+			gap: 14px;
+			overflow: hidden;
+			font-family: $body-font;
 			font-size: $vr-font-small;
-		}
+			font-weight: 600;
+			white-space: nowrap;
 
-		.section-header
+			> .icon
+			{
+				flex-shrink: 0;
+				width: 40px;
+				font-family: $ui-icon;
+				font-size: 40px;
+				font-style: normal;
+				font-weight: 400;
+			}
+
+			> *
+			{
+				pointer-events: none;
+			}
+
+			&.active
+			{
+				@include ui-selected( $ui-catalog-selected-bg );
+			}
+		}
+	}
+
+	// The tab bars left in the menus: the tools menu's in the inspector, the buttons at the end of the others
+	.tabbar
+	{
+		height: 96px;
+		gap: 6px;
+
+		> .tab
 		{
+			height: $vr-control;
+			padding: 0 20px;
+			gap: 10px;
 			font-size: $vr-font-small;
+
+			> .tab-icon
+			{
+				font-size: 34px;
+			}
 		}
 
-		.list-entry
+		> .button
 		{
-			min-height: $vr-control;
-			padding: 8px 14px;
-		}
+			width: $vr-control;
+			height: $vr-control;
 
-		.list-entry-icon
-		{
-			width: 60px;
-			font-size: 40px;
-		}
-
-		.list-entry-avatar
-		{
-			width: 64px;
-			height: 64px;
-		}
-
-		.list-entry-name
-		{
-			font-size: 28px;
-		}
-
-		.list-entry-detail
-		{
-			font-size: 24px;
-		}
-
-		.list-entry-action
-		{
-			width: 68px;
-			height: 68px;
-
-			i
+			> .icon
 			{
 				font-size: 40px;
 			}
 		}
 	}
-}
 
-// The settings section: what's on the inspect menu's screen, its window and its bar
-
-VRSettingsSection
-{
-	flex-direction: column;
-	flex-grow: 1;
-	min-width: 0px;
-	gap: 10px;
-	font-family: $body-font;
-	font-size: $vr-font-small;
-	font-weight: 500;
-	color: $ui-text;
-
-	> .settings-bar
+	// The tool list's shortcuts to Select, Wire, Duplicator and Remover
+	ToolsTab .tool-shortcuts
 	{
-		@include ui-section;
-		flex-shrink: 0;
+		height: 104px;
+		gap: 8px;
+
+		> .tool-shortcut
+		{
+			height: $vr-control;
+
+			> .icon
+			{
+				font-size: 40px;
+			}
+		}
+	}
+
+	// What a page shows with nothing in it, or while it loads
+	SpawnMenuEmptyState
+	{
+		gap: 12px;
+		font-size: $vr-font;
+
+		IconPanel, .iconpanel
+		{
+			font-size: 72px;
+		}
+
+		.title
+		{
+			font-size: $vr-font;
+		}
+
+		.subtitle
+		{
+			font-size: $vr-font-small;
+		}
+	}
+
+	UILoadingState .title
+	{
+		font-size: $vr-font;
+	}
+
+	EffectsProperties .empty-state
+	{
+		IconPanel
+		{
+			font-size: 72px;
+		}
+
+		.title
+		{
+			font-size: $vr-font;
+		}
+
+		.hint
+		{
+			font-size: $vr-font-small;
+		}
+	}
+
+	// What every page is made of
+
+	VirtualGrid, MixedVirtualGrid, .treeview, UIGroupedList .list, UISettingsPane .settings-body
+	{
+		scrollbar-width: 20px;
+	}
+
+	.textentry.menu-input
+	{
 		height: $vr-control;
-		pointer-events: all;
-
-		> .menubar
-		{
-			flex-grow: 1;
-			flex-direction: row;
-			align-items: stretch;
-			gap: 6px;
-			padding: 0px;
-
-			> .menu
-			{
-				@include ui-button-face;
-				flex-grow: 1;
-				align-items: center;
-				justify-content: center;
-				padding: 0px 24px;
-				font-family: $body-font;
-				font-size: 28px;
-				font-weight: 600;
-				sound-in: "sounds/kenney/ui/ui.navigate.forward.sound";
-
-				> .part, > .part *
-				{
-					pointer-events: none;
-				}
-
-				&.active, &.open
-				{
-					@include ui-selected;
-					background-image: none;
-				}
-			}
-		}
+		min-height: $vr-control;
+		padding: 0 14px;
+		font-size: $vr-font;
 	}
 
-	> InspectWindow.top-left
+	// The bar over a page: search, Verified, the sort order, the workshop's Popular / Newest
+	SpawnMenuToolbar
 	{
-		position: relative;
-		top: 0px;
-		left: 0px;
-		flex-grow: 1;
-		min-height: 0px;
-		align-items: stretch;
+		height: auto;
+		min-height: $vr-control;
+		gap: 10px;
 
-		// The spawn menu's own tabs have a look that reaches this far
-		> .tabs
+		> .left, > .right, > .body
 		{
-			align-self: stretch;
-			height: auto;
-			margin-left: 0px;
-			max-width: 100%;
-			gap: 4px;
+			gap: 10px;
+		}
 
-			> .tab
+		.textentry.menu-input
+		{
+			width: 420px;
+			min-width: 200px;
+		}
+
+		UIDropdown
+		{
+			width: 300px;
+		}
+
+		.textentry.menu-input, .menu-control
+		{
+			height: $vr-control;
+		}
+
+		UIButton.button.icon-only
+		{
+			width: $vr-control;
+		}
+
+		.workshop-sort
+		{
+			height: $vr-control;
+
+			> .button
 			{
-				flex-grow: 1;
-				height: 80px;
-				font-size: 28px;
+				height: $vr-control;
+				padding: 0 24px;
+				font-size: $vr-font-small;
+			}
+		}
+	}
 
-				&.active
+	SpawnMenuContent > .header
+	{
+		margin-bottom: 14px;
+	}
+
+	SpawnlistView .spawnlist-identity
+	{
+		.identity-icon
+		{
+			font-size: 44px;
+		}
+
+		.spawnlist-name
+		{
+			font-size: 44px;
+		}
+
+		.meta
+		{
+			font-size: $vr-font-small;
+
+			IconPanel
+			{
+				font-size: 30px;
+			}
+		}
+	}
+
+	SpawnlistView .edit-bar
+	{
+		font-size: $vr-font-small;
+	}
+
+	// Categories
+
+	// Every tab's list down the left. Its rows' heights and indent are set in BaseSpawnMenu, the tree goes by those
+	SpawnMenuPage > .left
+	{
+		width: 400px;
+		max-width: 400px;
+		margin-right: 12px;
+	}
+
+	SpawnMenuPage .treeview .tree-row
+	{
+		padding-right: 12px;
+		font-size: 28px;
+
+		.tree-expander
+		{
+			width: 50px;
+			font-size: 40px;
+		}
+
+		.tree-icon
+		{
+			width: 46px;
+			margin-right: 10px;
+			font-size: 36px;
+		}
+
+		.tree-icon-image
+		{
+			height: 40px;
+		}
+	}
+
+	SpawnMenuPage .treeview .tree-row.section-heading
+	{
+		font-size: $vr-font-small;
+
+		.tree-label
+		{
+			font-size: $vr-font-small;
+		}
+	}
+
+	// The NPCs' weapon, over their list
+	NpcWeaponPicker
+	{
+		padding: 4px 0 14px;
+
+		> .label
+		{
+			font-size: $vr-font-small;
+		}
+
+		> UIDropdown
+		{
+			height: $vr-control;
+		}
+	}
+
+	// Tiles
+
+	// The name's always there, nothing can be hovered steadily enough to read it, and the thumbnail stops above it
+	SpawnMenuIcon, .size-large SpawnMenuIcon, .size-small SpawnMenuIcon
+	{
+		padding: 6px;
+
+		.title
+		{
+			position: relative;
+			left: 0px;
+			right: 0px;
+			bottom: 0px;
+			flex-shrink: 0;
+			width: 100%;
+			height: 46px;
+			font-size: 24px;
+			opacity: 1;
+		}
+
+		.thumb
+		{
+			flex-grow: 1;
+			height: 0px;
+		}
+
+		&:active
+		{
+			transform: none;
+		}
+
+		.more
+		{
+			@include ui-header-button;
+			background-color: $ui-popup-bg-light;
+			border-color: $ui-separator;
+			color: $ui-text-strong;
+			position: absolute;
+			display: none;
+			top: 6px;
+			right: 6px;
+			width: $vr-control;
+			height: $vr-control;
+			align-items: center;
+			justify-content: center;
+
+			> i
+			{
+				font-family: $ui-icon;
+				font-size: 50px;
+				font-style: normal;
+				pointer-events: none;
+			}
+		}
+
+		&:hover .more
+		{
+			display: flex;
+		}
+	}
+
+	// The titles between a grid's sections: a spawnlist's own, and the community items under the cloud lists
+	.section-title, SpawnlistLayoutItem .section-title
+	{
+		font-size: $vr-font;
+	}
+
+	// The cloud grids (Entities, NPCs, Weapons) keep the name under the picture
+	.labeled-grid:not(.size-small) SpawnMenuIcon
+	{
+		padding-bottom: 6px;
+
+		.title
+		{
+			height: 46px;
+			padding: 0 10px;
+			font-size: 24px;
+		}
+
+		&:hover .title
+		{
+			min-height: 46px;
+			padding: 6px 10px;
+		}
+	}
+
+	.size-large SpawnMenuIcon .title
+	{
+		height: 46px;
+		font-size: 24px;
+	}
+
+	// The physical weapons' tag, see SpawnMenuIcon.razor.scss
+	SpawnMenuIcon .vr-only-badge
+	{
+		top: 10px;
+		left: 10px;
+		gap: 6px;
+		padding: 4px 10px;
+		font-size: 22px;
+
+		i
+		{
+			font-size: 26px;
+		}
+	}
+
+	// What slides over a workshop card, read from the hint bar too
+	UICardDescription.description
+	{
+		padding: 8px 12px;
+		font-size: 22px;
+		line-height: 24px;
+	}
+
+	WorkshopIcon .footer
+	{
+		height: 64px;
+
+		.avatar
+		{
+			width: 48px;
+			height: 48px;
+		}
+
+		.name
+		{
+			font-size: 24px;
+		}
+	}
+
+	// The tool and utility lists
+
+	UIGroupedList
+	{
+		width: 420px;
+		max-width: 420px;
+		gap: 10px;
+
+		.list
+		{
+			padding: 8px 10px 10px;
+		}
+
+		.group
+		{
+			margin-bottom: 14px;
+		}
+
+		.group-header
+		{
+			height: 56px;
+			padding: 0 16px;
+			font-size: $vr-font-small;
+
+			> label
+			{
+				font-size: $vr-font-small;
+			}
+		}
+
+		.group-items
+		{
+			margin-top: 2px;
+		}
+
+		.item
+		{
+			height: 72px;
+			padding: 0 16px;
+			font-size: 28px;
+		}
+	}
+
+	// The effects list, made like the grouped lists, with a switch on each row
+	EffectsList
+	{
+		width: 420px;
+		max-width: 420px;
+
+		.list
+		{
+			padding: 8px 10px 10px;
+		}
+
+		.group-header
+		{
+			height: 56px;
+			padding: 0 16px;
+			font-size: $vr-font-small;
+
+			> label
+			{
+				font-size: $vr-font-small;
+			}
+		}
+
+		.item
+		{
+			height: 72px;
+			padding: 0 16px;
+			gap: 12px;
+			font-size: 28px;
+		}
+
+		.item .switchcontrol.compact > .switch-frame
+		{
+			width: 72px;
+			height: 42px;
+			padding: 3px;
+			border-radius: 21px;
+
+			> .switch-inner
+			{
+				width: 34px;
+				height: 34px;
+				border-radius: 17px;
+			}
+		}
+
+		.empty-state
+		{
+			font-size: $vr-font-small;
+		}
+	}
+
+	// The settings pane of the tools menu: its title, the presets button, and the controls of the engine in it
+	// The buttons on a pane's title, the Duplicator's Save
+	UISettingsPane .title-bar > UIButton
+	{
+		height: $vr-control;
+	}
+
+	.menu-panel UISettingsPane
+	{
+		> .title-bar
+		{
+			height: 96px;
+			padding: 0 12px 0 20px;
+			font-size: $vr-font;
+
+			> .preset-toggle
+			{
+				width: $vr-control;
+				height: $vr-control;
+
+				> .icon
 				{
-					height: 80px;
-					pointer-events: none;
+					font-size: 40px;
 				}
 			}
 		}
 
-		> .body
+		> .settings-body
 		{
-			flex-grow: 1;
-			flex-shrink: 1;
-			min-height: 0px;
+			padding: 16px 20px;
 
-			> *
+			// A choice of a few is a row of buttons, the laser's better off with those than with a list to open
+			EnumControl > ButtonGroup
 			{
-				flex-grow: 1;
-				flex-shrink: 1;
-				min-height: 0px;
-				width: 100%;
 				height: auto;
+				min-height: $vr-control;
+				flex-wrap: wrap;
+
+				> .button
+				{
+					height: $vr-control;
+					padding: 0 16px;
+					font-size: $vr-font-small;
+				}
+			}
+
+			.menu-control:not(.inspector-field), EnumControl > .button.popupbutton.dropdown
+			{
+				height: $vr-control;
+				font-size: $vr-font-small;
 			}
 		}
 	}
+
+	UISettingsPane
+	{
+		.title-bar
+		{
+			height: 56px;
+			padding: 0 16px;
+			font-size: $vr-font-small;
+		}
+
+		.settings-body
+		{
+			padding: 16px 16px 12px 16px;
+
+			.note
+			{
+				font-size: $vr-font-small;
+			}
+
+			.section-header
+			{
+				font-size: $vr-font-small;
+			}
+
+			.list-entry
+			{
+				min-height: $vr-control;
+				padding: 8px 14px;
+			}
+
+			.list-entry-icon
+			{
+				width: 60px;
+				font-size: 40px;
+			}
+
+			.list-entry-avatar
+			{
+				width: 64px;
+				height: 64px;
+			}
+
+			.list-entry-name
+			{
+				font-size: 28px;
+			}
+
+			.list-entry-detail
+			{
+				font-size: 24px;
+			}
+
+			.list-entry-action
+			{
+				width: 68px;
+				height: 68px;
+
+				i
+				{
+					font-size: 40px;
+				}
+			}
+		}
+	}
+
+	// Saves, a tab of the tools menu
 
 	SaveMenu
 	{
@@ -507,21 +796,6 @@ VRSettingsSection
 			max-height: 100%;
 			min-height: 0px;
 			gap: 10px;
-		}
-
-		> .footer UIButton
-		{
-			width: 240px;
-		}
-
-		.empty-state
-		{
-			height: 200px;
-
-			IconPanel
-			{
-				font-size: 56px;
-			}
 		}
 
 		.save-card
@@ -547,163 +821,10 @@ VRSettingsSection
 			}
 		}
 	}
-}
 
-// The resource picker: picked with the trigger, then Apply, where a screen has a double click
+	// The resource picker: picked with the trigger, then Apply, where a screen has a double click
 
-.vr ResourceSelectPopup.popup .inner
-{
-	width: 1700px;
-	height: 1000px;
-	max-width: 100%;
-	max-height: 100%;
-	gap: 10px;
-	font-size: $vr-font-small;
-
-	.popup-header
-	{
-		min-height: 96px;
-		padding: 6px 16px;
-		gap: 10px;
-
-		h2
-		{
-			font-size: 28px;
-		}
-
-		.search
-		{
-			width: 420px;
-			min-width: 200px;
-			height: $vr-control;
-			font-size: $vr-font;
-		}
-
-		.sort-dropdown
-		{
-			width: 300px;
-		}
-	}
-
-	.grid
-	{
-		scrollbar-width: 20px;
-		gap: 12px;
-	}
-
-	.grid .item
-	{
-		padding: 12px;
-
-		.title
-		{
-			font-size: $vr-font-small;
-			line-height: 32px;
-		}
-
-		.desc
-		{
-			font-size: 22px;
-			line-height: 28px;
-		}
-	}
-
-	.popup-footer UIButton
-	{
-		width: 300px;
-	}
-
-	.grid .item .preview-status
-	{
-		width: 44px;
-		height: 44px;
-
-		IconPanel
-		{
-			font-size: 32px;
-		}
-	}
-
-	// Rows as tall as ForHeadset makes them, sounds' list
-	.grid.list-view .item
-	{
-		padding: 8px 18px;
-		gap: 18px;
-
-		.icon
-		{
-			width: 64px;
-			height: 64px;
-		}
-
-		.sound-icon i
-		{
-			font-size: 44px;
-		}
-	}
-}
-
-// Tool presets: the bar over a tool's settings, its editor and the name prompt
-
-.vr ToolPresetBar
-{
-	margin-bottom: 16px;
-	padding-bottom: 14px;
-
-	.preset-controls
-	{
-		gap: 10px;
-
-		UIButton
-		{
-			width: $vr-control;
-			height: $vr-control;
-		}
-	}
-}
-
-.vr ToolPresetBar .preset-error, .vr UIModal.tool-preset-prompt .preset-error, .vr ToolPresetEditor .editor-status
-{
-	min-height: 32px;
-	margin-top: 8px;
-	font-size: $vr-font-small;
-}
-
-.vr UIModal
-{
-	width: 900px;
-
-	> .window > .title-bar
-	{
-		height: 56px;
-		font-size: $vr-font-small;
-	}
-
-	> .window > .body
-	{
-		padding: 16px;
-		gap: 10px;
-	}
-
-	.message
-	{
-		font-size: $vr-font-small;
-	}
-
-	&.confirm
-	{
-		width: 1000px;
-
-		.buttons > UIButton
-		{
-			width: 300px;
-		}
-	}
-}
-
-.vr ToolPresetEditor
-{
-	.preset-window
+	ResourceSelectPopup.popup .inner
 	{
 		width: 1700px;
 		height: 1000px;
@@ -711,93 +832,976 @@ VRSettingsSection
 		max-height: 100%;
 		gap: 10px;
 		font-size: $vr-font-small;
+
+		.popup-header
+		{
+			min-height: 96px;
+			padding: 6px 16px;
+			gap: 10px;
+
+			h2
+			{
+				font-size: 28px;
+			}
+
+			.search
+			{
+				width: 420px;
+				min-width: 200px;
+				height: $vr-control;
+				font-size: $vr-font;
+			}
+
+			.sort-dropdown
+			{
+				width: 300px;
+			}
+		}
+
+		.grid
+		{
+			scrollbar-width: 20px;
+			gap: 12px;
+		}
+
+		.grid .item
+		{
+			padding: 12px;
+
+			.title
+			{
+				font-size: $vr-font-small;
+				line-height: 32px;
+			}
+
+			.desc
+			{
+				font-size: 22px;
+				line-height: 28px;
+			}
+		}
+
+		.popup-footer UIButton
+		{
+			width: 300px;
+		}
+
+		.grid .item .preview-status
+		{
+			width: 44px;
+			height: 44px;
+
+			IconPanel
+			{
+				font-size: 32px;
+			}
+		}
+
+		// Rows as tall as ForHeadset makes them, sounds' list
+		.grid.list-view .item
+		{
+			padding: 8px 18px;
+			gap: 18px;
+
+			.icon
+			{
+				width: 64px;
+				height: 64px;
+			}
+
+			.sound-icon i
+			{
+				font-size: 44px;
+			}
+		}
 	}
 
-	.editor-heading
-	{
-		height: 72px;
-		font-size: 28px;
+	// Tool presets: the bar over a tool's settings, its editor and the name prompt
 
-		UIButton
+	ToolPresetBar
+	{
+		margin-bottom: 16px;
+		padding-bottom: 14px;
+
+		.preset-controls
+		{
+			gap: 10px;
+
+			UIButton
+			{
+				width: $vr-control;
+				height: $vr-control;
+			}
+		}
+	}
+
+	// In the tools menu, where upstream sizes them again
+	.menu-panel ToolPresetBar .preset-controls
+	{
+		> *
+		{
+			height: $vr-control;
+		}
+
+		UIButton.button.icon-only
+		{
+			width: $vr-control;
+		}
+	}
+
+	ToolPresetBar .preset-error, UIModal.prompt .preset-error, ToolPresetEditor .editor-status
+	{
+		min-height: 32px;
+		margin-top: 8px;
+		font-size: $vr-font-small;
+	}
+
+	UIModal
+	{
+		width: 900px;
+
+		> .window > .title-bar
+		{
+			height: 56px;
+			font-size: $vr-font-small;
+		}
+
+		> .window > .body
+		{
+			padding: 16px;
+			gap: 10px;
+		}
+
+		.message
+		{
+			font-size: $vr-font-small;
+		}
+
+		&.confirm
+		{
+			width: 1000px;
+
+			.buttons > UIButton
+			{
+				width: 300px;
+			}
+		}
+	}
+
+	ToolPresetEditor
+	{
+		.preset-window
+		{
+			width: 1700px;
+			height: 1000px;
+			max-width: 100%;
+			max-height: 100%;
+			gap: 10px;
+			font-size: $vr-font-small;
+		}
+
+		.editor-heading
+		{
+			height: 72px;
+			font-size: 28px;
+
+			UIButton
+			{
+				width: $vr-control;
+				height: $vr-control;
+			}
+		}
+
+		.preset-list
+		{
+			width: 420px;
+			padding: 8px;
+			gap: 6px;
+			scrollbar-width: 20px;
+		}
+
+		.preset-row
+		{
+			min-height: 72px;
+			padding: 0 16px;
+			align-items: center;
+			font-size: 28px;
+		}
+
+		.preset-details
+		{
+			padding: 16px;
+			gap: 12px;
+		}
+
+		.name-row
+		{
+			gap: 16px;
+
+			.textentry
+			{
+				height: $vr-control;
+				min-height: $vr-control;
+				padding: 0 14px;
+				font-size: $vr-font;
+			}
+		}
+
+		.draft-properties
+		{
+			scrollbar-width: 20px;
+		}
+
+		.button-row
+		{
+			gap: 12px;
+
+			UIButton
+			{
+				min-width: 240px;
+			}
+		}
+
+		.confirmation
+		{
+			width: 1000px;
+			padding: 24px;
+			gap: 20px;
+			font-size: $vr-font-small;
+
+			.confirmation-title
+			{
+				font-size: $vr-font;
+			}
+		}
+	}
+
+	// Binding a contraption's input to a controller button
+
+	ClientInputControl
+	{
+		min-height: $vr-control;
+		padding: 0 20px;
+
+		.bind-label
+		{
+			font-size: $vr-font-small;
+		}
+	}
+
+	// The settings sheets, every tool's and utility page's. Each rule copies the upstream selector it overrides, so it
+	// wins in both palettes: one class more than upstream's, see the top of this file
+
+	// Every name goes on a line above its control, whatever the width of the page
+	UISheet
+	{
+		font-size: $vr-font;
+	}
+
+	UISheet .sheet-group > .header
+	{
+		gap: 12px;
+		margin-bottom: 12px;
+
+		.title
+		{
+			font-size: $vr-font-small;
+		}
+	}
+
+	UISheet .textentry.text-field
+	{
+		height: $vr-control;
+		padding: 0 14px;
+		font-size: $vr-font;
+	}
+
+	UISheet .textentry.text-field.text-area
+	{
+		height: auto;
+		min-height: 168px;
+		padding: 10px 14px;
+	}
+
+	UISheet .sheet-row
+	{
+		flex-direction: column;
+		align-items: stretch;
+		margin-bottom: 14px;
+
+		> .label
+		{
+			width: auto;
+			height: 46px;
+			padding-right: 0px;
+			font-size: $vr-font;
+			justify-content: flex-start;
+		}
+
+		> .control
+		{
+			flex-grow: 0;
+			flex-shrink: 0;
+			margin-top: 0px;
+		}
+	}
+
+	UISheet .sheet-row.wide
+	{
+		> .label
+		{
+			width: auto;
+			height: 46px;
+			padding-right: 0px;
+			font-size: $vr-font;
+		}
+
+		> .control
+		{
+			flex-grow: 0;
+			flex-shrink: 0;
+		}
+	}
+
+	UISheet .sheet-row.buttons > .control
+	{
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+
+	// The whole row is the switch, and says what it's set to (UISheetRow adds the words in VR)
+	UISheet .sheet-row.toggle
+	{
+		@include ui-header-button;
+		position: relative;
+		flex-direction: row;
+		align-items: center;
+		height: $vr-control;
+		padding: 0 120px 0 20px;
+		background-color: $ui-popup-bg-light;
+		border-color: $ui-separator;
+		pointer-events: all;
+
+		> .control
+		{
+			display: none;
+		}
+
+		> .label
+		{
+			width: 0px;
+			height: auto;
+			flex-grow: 1;
+			padding-left: 0px;
+			color: $ui-text;
+			pointer-events: none;
+		}
+
+		> .state
+		{
+			position: absolute;
+			right: 20px;
+			width: 90px;
+			justify-content: flex-end;
+			text-align: right;
+			font-size: $vr-font-small;
+			font-weight: 700;
+			color: $ui-text-muted;
+			pointer-events: none;
+		}
+
+		&.checked
+		{
+			@include ui-selected( $ui-catalog-selected-bg );
+
+			> .label, > .state
+			{
+				color: $ui-selected-text;
+			}
+		}
+
+		&.disabled
+		{
+			pointer-events: none;
+		}
+	}
+
+	UISheet .switchcontrol, .switchcontrol
+	{
+		> .switch-frame
+		{
+			width: 96px;
+			height: 56px;
+			padding: 4px;
+			border-radius: 28px;
+
+			> .switch-inner
+			{
+				width: 46px;
+				height: 46px;
+				border-radius: 23px;
+			}
+		}
+	}
+
+	// Sliders: a thumb the laser can hold, and the stick moves the one it's on, see VRHud
+	UISheet .sheet-row > .control > .slidercontrol.property
+	{
+		height: $vr-control;
+		padding: 0 6px 0 18px;
+
+		> .inner > .track
+		{
+			height: 12px;
+			margin: 30px 20px;
+
+			> .thumb
+			{
+				width: 44px;
+				height: 44px;
+			}
+		}
+
+		> .entry
+		{
+			width: 120px;
+
+			> numberentry
+			{
+				height: 70px;
+				font-size: $vr-font-small;
+			}
+		}
+	}
+
+	.slidercontrol
+	{
+		flex-shrink: 0;
+		min-width: 0px;
+		height: $vr-control;
+
+		> .inner > .track
+		{
+			height: 12px;
+
+			> .thumb
+			{
+				width: 44px;
+				height: 44px;
+			}
+		}
+
+		> .entry
+		{
+			width: 120px;
+
+			.textentry, numberentry
+			{
+				height: 70px;
+				min-height: 70px;
+				font-size: $vr-font-small;
+			}
+		}
+	}
+
+	// A choice of a few is a row of buttons, the laser's better off with those than with a list to open
+	UISheet EnumControl
+	{
+		height: auto;
+		min-height: $vr-control;
+
+		> ButtonGroup
+		{
+			height: auto;
+			flex-wrap: wrap;
+
+			> .button
+			{
+				height: $vr-control;
+				min-height: $vr-control;
+				padding: 0 16px;
+				font-size: $vr-font-small;
+			}
+		}
+
+		> .button.popupbutton.dropdown
+		{
+			height: $vr-control;
+			padding: 0 16px 0 20px;
+			font-size: $vr-font-small;
+
+			.button-text
+			{
+				font-size: $vr-font-small;
+			}
+
+			> .dropdown_indicator
+			{
+				font-size: 40px;
+			}
+		}
+	}
+
+	UISheet .colorcontrol
+	{
+		height: $vr-control;
+		gap: 8px;
+
+		> .colorswatch, > .colortextentry
+		{
+			height: $vr-control;
+		}
+
+		> .colortextentry
+		{
+			width: 200px;
+			font-size: $vr-font-small;
+		}
+	}
+
+	UISheet UIVector > .axis:not(.filler)
+	{
+		height: $vr-control;
+		font-size: $vr-font-small;
+
+		.prefix-label
+		{
+			width: 52px;
+			line-height: $vr-control;
+			font-size: $vr-font-small;
+		}
+
+		.content-label
+		{
+			line-height: 80px;
+		}
+	}
+
+	UIVector
+	{
+		flex-shrink: 0;
+		gap: 8px;
+		margin: 0px;
+	}
+
+	UIFontControl, UISheet UIFontControl
+	{
+		height: $vr-control;
+	}
+
+	// The name of the rope's material under its grid
+	RopeMaterialControl .footer .current
+	{
+		font-size: $vr-font-small;
+	}
+
+	// A sheet's grid of models or materials to pick from
+	UIResourceGrid
+	{
+		max-height: 600px;
+		gap: 4px;
+	}
+
+	UIResourceGrid .resource-cell, .menu-panel UIResourceGrid .resource-cell
+	{
+		width: 112px;
+		height: 112px;
+		padding: 2px;
+	}
+
+	.dropdown, .colorcontrol
+	{
+		height: $vr-control;
+		font-size: $vr-font-small;
+	}
+
+	// The game's own widgets, wherever they are
+
+	UIButton.button
+	{
+		height: $vr-control;
+		padding: 0 20px;
+		gap: 12px;
+		font-size: $vr-font-small;
+
+		IconPanel, .iconpanel
+		{
+			font-size: 40px;
+		}
+	}
+
+	UIButton.button.icon-only
+	{
+		width: $vr-control;
+		padding: 0;
+	}
+
+	UIDropdown
+	{
+		height: $vr-control;
+		padding: 0 12px 0 20px;
+		gap: 10px;
+		font-size: $vr-font;
+		font-weight: 600;
+
+		.chevron
+		{
+			font-size: 44px;
+		}
+	}
+
+	UISheet UIDropdown, UIDropdown.inspector-field
+	{
+		height: $vr-control;
+	}
+
+	// The list a dropdown opens, up where the laser is, see VRHud.KeepPopupsOnPanel
+	.dropdown-popup.popup-panel
+	{
+		@include ui-scroll;
+		min-width: 420px;
+		max-height: 900px;
+		overflow-y: scroll;
+
+		> *
+		{
+			height: $vr-control;
+			padding: 0 20px;
+			font-size: $vr-font;
+		}
+	}
+
+	.dropdown-popup.popup-panel.big > .option
+	{
+		height: $vr-control;
+		font-size: $vr-font;
+	}
+
+	// Context menus, and the menus of the settings bar
+	menulist.menulist
+	{
+		opacity: 1;
+		min-width: 560px;
+		padding: 6px;
+		gap: 4px;
+		font-size: $vr-font;
+
+		> .menu
+		{
+			height: $vr-control;
+			padding: 0px 16px;
+			gap: 16px;
+
+			> .gutter
+			{
+				width: 44px;
+				height: 44px;
+
+				> .iconpanel, > .icon, > .check
+				{
+					font-size: 44px;
+				}
+			}
+
+			> .chevron
+			{
+				font-size: 44px;
+			}
+		}
+
+		> .menu.separator
+		{
+			height: 2px;
+			min-height: 2px;
+			margin: 6px 8px;
+			padding: 0px;
+		}
+	}
+
+	// The engine's button for choosing a resource, which any sheet can have
+	ResourcePickerButton
+	{
+		flex-shrink: 0;
+		min-height: $vr-control;
+		padding: 8px 14px;
+		gap: 14px;
+		align-items: center;
+
+		> .preview
+		{
+			flex-shrink: 0;
+			width: 68px;
+			height: 68px;
+		}
+
+		> .content
+		{
+			flex-grow: 1;
+			min-width: 0px;
+
+			> .title
+			{
+				font-size: $vr-font-small;
+			}
+
+			> .subtitle
+			{
+				font-size: 22px;
+			}
+		}
+	}
+
+	// The laser shakes too much to keep one up, and it would open under the screen's mouse: see VRHintBar
+	panel.tooltip, UIHintPanel
+	{
+		display: none;
+	}
+
+	// The colour picker a colour field opens
+	Popup.popup-panel.color-popup
+	{
+		width: 760px;
+	}
+
+	Popup.popup-panel .colorpickercontrol
+	{
+		padding: 18px;
+		gap: 18px;
+
+		> .body
+		{
+			gap: 18px;
+
+			> .colorsquare
+			{
+				height: 300px;
+			}
+
+			> .colorstrip.vertical
+			{
+				width: 64px;
+
+				> .color-handle
+				{
+					width: 72px;
+					height: 16px;
+				}
+			}
+		}
+
+		.slider-row
+		{
+			gap: 12px;
+
+			> .label
+			{
+				width: 170px;
+				font-size: $vr-font-small;
+			}
+
+			> .entry
+			{
+				width: 110px;
+
+				.textentry
+				{
+					height: 64px;
+					min-height: 64px;
+					font-size: $vr-font-small;
+				}
+			}
+
+			> .slidercontrol > .inner > .track
+			{
+				height: 12px;
+			}
+		}
+
+		> .section
+		{
+			gap: 12px;
+
+			> .title
+			{
+				font-size: $vr-font-small;
+			}
+
+			> .swatches
+			{
+				gap: 8px;
+
+				> *
+				{
+					height: 64px;
+				}
+
+				> .add
+				{
+					font-size: 40px;
+				}
+			}
+		}
+	}
+
+	// The inspected object, in the inspect menu's Tools tab with Select
+	GameObjectInspector
+	{
+		.object-info, .empty-state, .group-header
+		{
+			font-size: $vr-font-small;
+		}
+	}
+
+	GameObjectInspector > .body > .material-row
+	{
+		flex-wrap: wrap;
+		padding: 0px 0px 14px 0px;
+
+		> .label
+		{
+			width: 100%;
+			height: 46px;
+			padding-right: 0px;
+			font-size: $vr-font;
+		}
+
+		.material-picker
+		{
+			flex-grow: 1;
+			flex-basis: 400px;
+		}
+
+		.material-revert
 		{
 			width: $vr-control;
 			height: $vr-control;
+			margin-left: 8px;
 		}
 	}
 
-	.preset-list
+	// The Face Poser's face: handles and expressions big enough to grab with a laser
+	FacePoseEditor FacePosePreview
 	{
-		width: 420px;
-		padding: 8px;
-		gap: 6px;
-		scrollbar-width: 20px;
+		height: 420px;
+
+		.face-handle
+		{
+			width: 48px;
+			height: 48px;
+			margin: -24px 0 0 -24px;
+
+			.dot
+			{
+				width: 20px;
+				height: 20px;
+			}
+		}
+
+		.expressions
+		{
+			gap: 6px;
+			padding: 6px;
+
+			.expression
+			{
+				width: 104px;
+				height: $vr-control;
+				font-size: 44px;
+			}
+		}
 	}
 
-	.preset-row
+	FacePoseEditor .morph-columns
 	{
-		min-height: 72px;
-		padding: 0 16px;
-		align-items: center;
-		font-size: 28px;
+		font-size: 22px;
 	}
 
-	.preset-details
+	FacePoseEditor .group-header
 	{
-		padding: 16px;
-		gap: 12px;
+		font-size: $vr-font-small;
 	}
 
-	.name-row
+	FacePoseMorphRow > .label
 	{
-		gap: 16px;
+		font-size: $vr-font-small;
+	}
 
-		.textentry
+	FacePoseMorphRow > .sliders > .slidercontrol.property
+	{
+		height: $vr-control;
+
+		> .entry
+		{
+			width: 110px;
+		}
+	}
+
+	// The workshop's spawnlists, and the handle that drags a spawnlist's entries about while editing it
+	SpawnlistWorkshop
+	{
+		.preview-item .preview-title
+		{
+			font-size: 18px;
+		}
+
+		.likes
+		{
+			font-size: 22px;
+
+			i
+			{
+				font-size: 26px;
+			}
+		}
+
+		.info .title
+		{
+			font-size: $vr-font-small;
+		}
+
+		.info .meta
+		{
+			font-size: 22px;
+		}
+
+		.install .install-button
 		{
 			height: $vr-control;
-			min-height: $vr-control;
-			padding: 0 14px;
-			font-size: $vr-font;
+
+			i
+			{
+				font-size: 36px;
+			}
+
+			label
+			{
+				font-size: $vr-font-small;
+			}
 		}
 	}
 
-	.draft-properties
+	SpawnlistLayoutItem SpawnlistDragHandle
 	{
-		scrollbar-width: 20px;
-	}
+		width: $vr-control;
+		height: $vr-control;
 
-	.editor-footer, .confirmation-buttons
-	{
-		gap: 12px;
-
-		UIButton
+		IconPanel
 		{
-			min-width: 240px;
-		}
-	}
-
-	.confirmation
-	{
-		width: 1000px;
-		padding: 24px;
-		gap: 20px;
-		font-size: $vr-font-small;
-
-		.confirmation-title
-		{
-			font-size: $vr-font;
+			font-size: 40px;
 		}
 	}
 }
 
-// Binding a contraption's input to a controller button
+@import "/UI/Theme/Light.scss";
 
-.vr ClientInputControl
+.sandbox-light.vr
 {
-	min-height: $vr-control;
-	padding: 0 20px;
+	@include vr-menus;
+}
 
-	.bind-label
-	{
-		font-size: $vr-font-small;
-	}
+@import "/UI/Theme/Dark.scss";
+
+.vr
+{
+	@include vr-menus;
 }

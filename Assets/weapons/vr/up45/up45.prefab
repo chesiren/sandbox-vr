@@ -48,7 +48,7 @@
         },
         "Automatic": false,
         "RPM": 600,
-        "ShootSound": "weapons/glock/glock_shoot.sound",
+        "ShootSound": "weapons/usp/sounds/glock_shoot.sound",
         "SlideReleaseSystem": {
           "_type": "component",
           "component_id": "0c0e770c-4f36-4391-9628-34984fb4e946",
@@ -1253,6 +1253,7 @@
   "__references": [
     "facepunch.v_usp_magazine#144162",
     "facepunch.v_usp#439934",
-    "facepunch.w_usp#278999"
+    "facepunch.w_usp#278999",
+    "facepunch.hand_human_right#441533"
   ]
 }

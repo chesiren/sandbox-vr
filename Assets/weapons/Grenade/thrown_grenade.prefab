@@ -24,7 +24,7 @@
         "Elasticity": null,
         "Friction": null,
         "IsTrigger": false,
-        "Model": "models/weapons/sbox_grenade_explosive/w_he_grenade.vmdl",
+        "Model": "weapons/grenade/w_he_grenade.vmdl",
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
         "OnComponentEnabled": null,
@@ -106,7 +106,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/weapons/sbox_grenade_explosive/w_he_grenade.vmdl",
+            "Model": "weapons/grenade/w_he_grenade.vmdl",
             "Morphs": {},
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -166,8 +166,6 @@
   "MenuPath": "Deathmatch/Items/Grenade",
   "MenuIcon": null,
   "DontBreakAsTemplate": true,
-  "__references": [
-    "facepunch.w_he_grenade#144895"
-  ],
+  "__references": [],
   "__version": 2
 }

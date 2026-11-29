@@ -98,7 +98,7 @@
         "FirstShellReloadTime": 0,
         "Handedness": "Both",
         "HoldBone": "hold_r",
-        "HoldType": "Shotgun",
+        "HoldType": "shotgun",
         "IncrementalReloading": true,
         "IronSightsFireScale": 0.2,
         "Npc": {
@@ -166,7 +166,7 @@
         "IsTrigger": false,
         "Model": {
           "Id": "1845addc-274c-419f-8578-1caea114c871",
-          "Path": "models/weapons/sbox_shotgun_spaghellim4/w_spaghellim4.vmdl"
+          "Path": "weapons/shotgun/w_spaghellim4.vmdl"
         },
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
@@ -289,7 +289,7 @@
             "Materials": null,
             "Model": {
               "Id": "1845addc-274c-419f-8578-1caea114c871",
-              "Path": "models/weapons/sbox_shotgun_spaghellim4/w_spaghellim4.vmdl"
+              "Path": "weapons/shotgun/w_spaghellim4.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -421,8 +421,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_spaghellim4#279114"
-  ],
+  "__references": [],
   "__version": 2
 }

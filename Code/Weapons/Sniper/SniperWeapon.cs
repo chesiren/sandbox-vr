@@ -14,6 +14,14 @@ public sealed class SniperWeapon : BaseBulletWeapon
 
 	public bool IsScoped => _isScoped;
 
+	/// <summary>
+	/// The scope is something you look through with your own eyes: only in first person, and not while the screen
+	/// shows a camera entity instead (its view goes through the same main camera, so the overlay would cover it).
+	/// </summary>
+	private bool CanLookThroughScope => HasOwner
+		&& Owner.Controller.IsValid() && !Owner.Controller.ThirdPerson
+		&& CameraViewSystem.Get( Scene )?.ActiveCamera.IsValid() != true;
+
 	protected override bool WantsPrimaryAttack()
 	{
 		return Input.Pressed( "attack1" );
@@ -40,10 +48,7 @@ public sealed class SniperWeapon : BaseBulletWeapon
 		_isScoped = scoped;
 
 		// Trigger ironsights animation
-		ViewModel?.RunEvent<ViewModel>( x =>
-		{
-			x.Renderer?.Set( "ironsights", _isScoped ? 1 : 0 );
-		} );
+		ViewModel?.RunEvent<ViewModel>( x => x.Renderer?.Animation.Parameters.TrySet( "ironsights", _isScoped ) );
 
 		if ( _isScoped )
 		{
@@ -105,12 +110,22 @@ public sealed class SniperWeapon : BaseBulletWeapon
 
 		// Hide viewmodel once ADS animation has finished, then enable scope overlay. Not in VR: the
 		// overlay and the zoom would be stuck to the eyes, the picture's in the glass, see VRScope
-		if ( _isScoped && !_viewModelHidden && _timeUntilHideViewModel && !VRMode.IsActive )
+		var canLookThrough = CanLookThroughScope;
+		if ( _isScoped && canLookThrough && !_viewModelHidden && _timeUntilHideViewModel && !VRMode.IsActive )
 		{
 			HideViewModel();
 
 			_scopeEffect = Scene.Camera.Components.GetOrCreate<SniperScopeEffect>();
 			_scopeEffect.Flags |= ComponentFlags.NotNetworked;
+		}
+		// Switched to third person or a camera view while scoped: drop the overlay and zoom, keep holding scope so
+		// it comes straight back
+		else if ( _viewModelHidden && !canLookThrough )
+		{
+			ShowViewModel();
+
+			_scopeEffect?.Destroy();
+			_scopeEffect = default;
 		}
 
 		if ( _hasFired && Input.Released( "attack1" ) )
@@ -120,11 +135,7 @@ public sealed class SniperWeapon : BaseBulletWeapon
 			if ( BoltPullSound is not null )
 				Sound.Play( BoltPullSound, WorldPosition );
 
-			ViewModel?.RunEvent<ViewModel>( x =>
-			{
-				x.Renderer?.Set( "speed_reload", 1 );
-				x.Renderer?.Set( "b_reload_bolt", true );
-			} );
+			ViewModel?.RunEvent<ViewModel>( x => x.TriggerAnimation( "b_reload_bolt" ) );
 		}
 	}
 

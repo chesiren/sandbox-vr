@@ -99,7 +99,7 @@
             "MaterialGroup": "orange",
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/sbox_props/park_bin/park_bin.vmdl",
+            "Model": "models/sbox/park/park_bin/park_bin.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -299,7 +299,7 @@
                 "ReflectionOverride": false,
                 "Reflections": false,
                 "Repeat": false,
-                "SoundEvent": "sounds/electric_loop.sound",
+                "SoundEvent": "entities/thruster/sounds/thruster_loop_default.sound",
                 "SoundOverride": false,
                 "StopOnNew": false,
                 "TargetMixer": {
@@ -340,9 +340,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "exorealms.76fccc8db731288a#41169",
-    "facepunch.park_bin#281598"
-  ],
+  "__references": [],
   "__version": 2
 }

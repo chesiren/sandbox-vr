@@ -36,7 +36,7 @@
         "Damage": 35,
         "DryFireSound": {
           "Id": "01ec47c6-5033-4591-a341-9e9aa27bbf38",
-          "Path": "weapons/revolver/revolver_dry.sound"
+          "Path": "weapons/magnum/sounds/revolver_dry.sound"
         },
         "EjectionPort": null,
         "Force": 500,
@@ -75,7 +75,7 @@
         "RPM": 200,
         "ShootSound": {
           "Id": "6d4b3a2e-1d60-4654-998b-3feaf30b180c",
-          "Path": "weapons/revolver/revolver_shoot.sound"
+          "Path": "weapons/magnum/sounds/revolver_shoot.sound"
         },
         "SlideReleaseSystem": null,
         "Spread": 0,
@@ -1896,14 +1896,14 @@
             "Chambers": 6,
             "CloseSound": {
               "Id": "e690cfb7-d4d5-46cb-a4ae-94d238eaca08",
-              "Path": "weapons/revolver/revolver_cylinder_close.sound"
+              "Path": "weapons/magnum/sounds/revolver_cylinder_close.sound"
             },
             "CraneBone": "cylinder_crane",
             "CylinderBone": "cylinder",
             "DefaultRounds": 6,
             "EmptySound": {
               "Id": "9ae4675a-7ada-461a-9a7d-84e2dc6b5ae0",
-              "Path": "weapons/revolver/revolver_cylinder_empty.sound"
+              "Path": "weapons/magnum/sounds/revolver_cylinder_empty.sound"
             },
             "Gun": {
               "_type": "component",
@@ -1913,7 +1913,7 @@
             },
             "InsertSound": {
               "Id": "182175c1-ac0c-40d9-b3fd-e9e9ab6118bd",
-              "Path": "weapons/revolver/revolver_cylinder_insert.sound"
+              "Path": "weapons/magnum/sounds/revolver_cylinder_insert.sound"
             },
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
@@ -1923,7 +1923,7 @@
             "OnComponentUpdate": null,
             "OpenSound": {
               "Id": "0ad27fd5-66b0-4d39-9e6b-4dcbe0e39a02",
-              "Path": "weapons/revolver/revolver_cylinder_open.sound"
+              "Path": "weapons/magnum/sounds/revolver_cylinder_open.sound"
             },
             "Renderer": {
               "_type": "component",
@@ -1944,5 +1944,8 @@
   "MenuIcon": null,
   "ResourceVersion": 1,
   "__version": 1,
-  "__references": []
+  "__references": [
+    "facepunch.v_magnum#442814",
+    "facepunch.hand_human_right#441533"
+  ]
 }

@@ -93,7 +93,7 @@
             "CreateAttachments": false,
             "MaterialGroup": null,
             "MaterialOverride": null,
-            "Model": "models/weapons/sbox_ammo/9mm_bullet/9mm_bullet.vmdl",
+            "Model": "weapons/ammo/pistolshell/pistolshell.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -142,8 +142,6 @@
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
   "ResourceVersion": 1,
-  "__references": [
-    "facepunch.9mm_bullet#278344"
-  ],
+  "__references": [],
   "__version": 1
 }

@@ -80,7 +80,7 @@
             "Materials": null,
             "Model": {
               "Id": "3851eb6c-6a52-47e5-9252-d1ee61814710",
-              "Path": "models/weapons/sbox_grenade_explosive/w_he_grenade.vmdl"
+              "Path": "weapons/grenade/w_he_grenade.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -104,7 +104,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": [
@@ -193,8 +193,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_he_grenade#144895"
-  ],
+  "__references": [],
   "__version": 2
 }

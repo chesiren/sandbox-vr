@@ -8,6 +8,9 @@ public sealed class CameraWeapon : BaseSandboxWeapon
 	{
 		// The camera doesn't use ammo (the engine default is on, which would show an ammo indicator).
 		UsesAmmo = false;
+
+		// Not a gun: nothing it does is a bullet.
+		AttackDamageTags = [];
 	}
 
 	float fov = 50;
@@ -18,17 +21,10 @@ public sealed class CameraWeapon : BaseSandboxWeapon
 	Vector3 focusPoint;
 
 	[RequireComponent, Hide] public CameraFeed Feed { get; set; }
+	/// <summary>Upper-body hold graph, connected to the player graph's "hold_pose" slot.</summary>
+	[Property, Feature( "WorldModel" )] public Sandbox.Animation.Graph HoldGraph { get; set; }
 
-	// The hold pose needs Sandbox.Animation, which the engine we build with doesn't have yet: define
-	// CAMERA_HOLD_ANIMATION once it does. Don't save camera.prefab until then, it would lose its HoldAnimation
-#if CAMERA_HOLD_ANIMATION
-	[Property, Feature( "WorldModel" )] public Sandbox.Animation.Clip HoldAnimation { get; set; }
-
-	Model _poseModel;
-	Sandbox.Animation.Clip _poseClip;
-	(BoneCollection.Bone Bone, Sandbox.Animation.Skeleton.Bone Track)[] _poseBones;
-	Transform[] _poseTransforms;
-#endif
+	SkinnedModelRenderer _holdBody;
 
 	public override bool WantsHideHud => true;
 
@@ -36,6 +32,7 @@ public sealed class CameraWeapon : BaseSandboxWeapon
 
 	protected override void OnDisabled()
 	{
+		ReleaseHold();
 		base.OnDisabled();
 
 		DestroyDepthOfField();
@@ -43,6 +40,7 @@ public sealed class CameraWeapon : BaseSandboxWeapon
 
 	protected override void OnDestroy()
 	{
+		ReleaseHold();
 		DestroyDepthOfField();
 	}
 
@@ -161,81 +159,30 @@ public sealed class CameraWeapon : BaseSandboxWeapon
 		// nothing!
 	}
 
-#if CAMERA_HOLD_ANIMATION
-	internal void UpdateHoldAnimation( bool prepare )
+	protected override void OnHolstered()
 	{
-		var controller = Owner?.Controller;
-		if ( !IsActive || !controller.IsValid() || !controller.Renderer.IsValid() || !WorldModel.IsValid() || HoldAnimation?.IsBound != true ) return;
-		// A VR body is posed from the headset and the hands, see VRBodySystem: the clip would put the arms and head elsewhere
+		ReleaseHold();
+		base.OnHolstered();
+	}
+
+	protected override void UpdateBodyAnimations( SkinnedModelRenderer body )
+	{
+		base.UpdateBodyAnimations( body );
+
+		// A VR body is posed from the headset and the hands, see VRBodySystem: the hold pose would put the arms and head elsewhere
 		if ( VRPlayer.Get( Owner ) is not null ) return;
-		var body = controller.Renderer;
-		var model = body.SceneModel;
-		if ( !model.IsValid() ) return;
-		if ( prepare )
-		{
-			// The clip supplies pitch; suppress the base graph's extra aiming bend.
-			if ( body.Animation.Graph is not null ) body.Animation.Parameters.TrySet( "aim_body_weight", 0f );
-#pragma warning disable CS0618
-			else body.Set( "aim_body_weight", 0f );
-#pragma warning restore CS0618
-			return;
-		}
-		if ( _poseModel != body.Model || _poseClip != HoldAnimation || _poseBones is null )
-		{
-			var bones = new List<(BoneCollection.Bone Bone, Sandbox.Animation.Skeleton.Bone Track)>();
-			// Clip bones are parent-first. Including descendants here also establishes
-			// evaluation order, without sorting or walking ancestors each frame.
-			foreach ( var track in HoldAnimation.Skeleton.Bones )
-				if ( track.Name == "spine_0" || bones.Any( b => b.Track.Index == track.ParentIndex ) )
-					if ( body.Model.Bones.GetBone( track.Name ) is { } bone ) bones.Add( (bone, track) );
-			_poseBones = bones.ToArray();
-			_poseTransforms = new Transform[HoldAnimation.Skeleton.BoneCount];
-			_poseModel = body.Model;
-			_poseClip = HoldAnimation;
-		}
 
-		// The baked clip is an aim strip: -85 degrees at the start, neutral in the
-		// middle, +85 at the end. Leave pelvis/legs on the normal locomotion graph.
-		var aim = (body.WorldRotation.Inverse * controller.EyeTransform.Rotation).Angles();
-		var cycle = (aim.pitch.Clamp( -85f, 85f ) + 85f) / 170f;
-		var yaw = Rotation.FromAxis( body.WorldRotation.Up, aim.yaw );
-		foreach ( var (bone, track) in _poseBones )
-		{
-			bool root = track.Name == "spine_0";
-			var parentWorld = root ? model.GetBoneWorldTransform( bone.Parent.Index ) : _poseTransforms[track.ParentIndex];
-			var world = parentWorld.ToWorld( HoldAnimation.GetLocalTransform( cycle, track.Index ) );
-			if ( root ) world.Rotation = yaw * world.Rotation;
-			_poseTransforms[track.Index] = world;
-			model.SetBoneWorldTransform( bone.Index, world );
-			var go = body.GetBoneObject( bone.Index );
-			if ( go.IsValid() ) go.WorldTransform = world;
-		}
-		foreach ( var clothing in body.GameObject.Components.GetAll<SkinnedModelRenderer>( FindMode.InDescendants ) )
-			if ( clothing.BoneMergeTarget.IsValid() && clothing.SceneModel.IsValid() && clothing.BoneMergeTarget.SceneModel.IsValid() )
-				clothing.SceneModel.MergeBones( clothing.BoneMergeTarget.SceneModel );
-	}
-#endif
-}
-
-#if CAMERA_HOLD_ANIMATION
-public sealed class CameraHoldAnimationSystem : GameObjectSystem<CameraHoldAnimationSystem>
-{
-	public CameraHoldAnimationSystem( Scene scene ) : base( scene )
-	{
-		Listen( Stage.UpdateBones, -500, PreparePoses, nameof( PreparePoses ) );
-		Listen( Stage.UpdateBones, 10, UpdatePoses, nameof( UpdatePoses ) );
+		// Connect only while the slot is empty, so this doesn't restart the pose every frame.
+		var slots = body.Animation.ExternalGraphs;
+		if ( !IsActive || HoldGraph is null || !slots.Contains( "hold_pose" ) || slots.IsConnected( "hold_pose" ) ) return;
+		slots.Connect( "hold_pose", HoldGraph );
+		_holdBody = body;
 	}
 
-	void PreparePoses()
+	void ReleaseHold()
 	{
-		if ( Scene.IsEditor ) return;
-		foreach ( var camera in Scene.GetAll<CameraWeapon>() ) camera.UpdateHoldAnimation( prepare: true );
-	}
-
-	void UpdatePoses()
-	{
-		if ( Scene.IsEditor ) return;
-		foreach ( var camera in Scene.GetAll<CameraWeapon>() ) camera.UpdateHoldAnimation( prepare: false );
+		if ( _holdBody.IsValid() && _holdBody.Animation.ExternalGraphs.IsConnected( "hold_pose" ) )
+			_holdBody.Animation.ExternalGraphs.Disconnect( "hold_pose" );
+		_holdBody = null;
 	}
 }
-#endif

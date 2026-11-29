@@ -182,7 +182,7 @@
 
     void OpenSizeMenu()
     {
-        SpawnMenuIconSizeExtensions.OpenMenu( this, size =>
+        SpawnMenuIconSizeExtensions.OpenMenu( this, ListView ? null : IconSize, size =>
         {
             IconSize = size;
             ListView = false;
@@ -445,7 +445,7 @@
     {
         SoundPreviewState.Loading => "sync",
         SoundPreviewState.Playing => "volume_up",
-        _ => "error_outline"
+        _ => "error"
     };
 
     static string PreviewTooltip( SoundPreviewState state ) => state switch

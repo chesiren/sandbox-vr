@@ -3,10 +3,11 @@ namespace Sandbox;
 
 public partial class BaseSpawnMenu : Panel
 {
-	/// <summary>
-	/// How tall the tree's rows are in a headset, it goes by this rather than by the stylesheet.
-	/// </summary>
-	const int VRRowHeight = 72;
+	// The tree goes by these rather than by the stylesheet. In a headset every row is a target, headers included
+	const float VRRowHeight = 72;
+	const float VRHeaderHeight = 60;
+	const float VRHeadingGap = 20;
+	const float VRIndentWidth = 32;
 
 	SpawnMenuOption activeOption;
 	PanelSwitcher Switcher = default;
@@ -18,7 +19,7 @@ public partial class BaseSpawnMenu : Panel
 	bool _addedFooter;
 
 	Panel TreeContainer;
-	readonly TreeView<SpawnMenuOption> Tree = new();
+	readonly TreeView<SpawnMenuOption> Tree = new() { RowHeight = 30, IndentWidth = 12 };
 
 	/// <summary>
 	/// Top level options and headers.
@@ -42,6 +43,7 @@ public partial class BaseSpawnMenu : Panel
 		Tree.GetChildren = o => o.Children;
 		Tree.GetParent = o => o.Parent;
 		Tree.CanExpand = o => o.Enabled && o.HasChildren;
+		Tree.GetHeight = RowHeight;
 		Tree.OnRow = BindRow;
 		Tree.OnSelect = OnTreeSelect;
 		Tree.OnContextMenu = o => o.OnRightClick?.Invoke();
@@ -62,7 +64,11 @@ public partial class BaseSpawnMenu : Panel
 	{
 		base.OnAfterTreeRender( firstTime );
 
-		if ( VRMode.IsActive ) Tree.RowHeight = VRRowHeight;
+		if ( VRMode.IsActive )
+		{
+			Tree.RowHeight = VRRowHeight;
+			Tree.IndentWidth = VRIndentWidth;
+		}
 
 		if ( !_addedHeader && MenuHeader.IsValid() )
 		{
@@ -86,6 +92,7 @@ public partial class BaseSpawnMenu : Panel
 
 	protected bool _firstViewed;
 	readonly RealTimeSince _created = 0;
+	internal Tab MenuTab { get; set; }
 
 	public override void Tick()
 	{
@@ -93,7 +100,7 @@ public partial class BaseSpawnMenu : Panel
 
 		if ( _firstViewed ) return;
 
-		var prewarm = !HasClass( "hidden" ) && _created > 2f;
+		var prewarm = MenuTab?.Selected == true && _created > 2f;
 		if ( !IsVisible && !prewarm ) return;
 		if ( roots.Count == 0 ) return;
 		if ( !Switcher.IsValid() ) return;
@@ -119,11 +126,71 @@ public partial class BaseSpawnMenu : Panel
 	}
 
 	/// <summary>
+	/// A section with an option for each mounted game that has prefabs tagged <paramref name="tag"/> (see <see cref="MountedPrefabs"/>),
+	/// or scripted entities made from its art that <paramref name="where"/> accepts, filed under the game by the second level
+	/// of their category - "Half-Life 2" for "Npc/Half-Life 2". An installed game that isn't mounted gets an option
+	/// that mounts it for the session, unless it's been seen mounted with nothing for this tab.
+	/// </summary>
+	protected void AddMountedSections( string tag, Func<ScriptedEntity, bool> where )
+	{
+		MountedPrefabs.Learn();
+
+		var sections = new Dictionary<string, string>( StringComparer.OrdinalIgnoreCase );
+
+		foreach ( var prefab in MountedPrefabs.WithTag( tag ) )
+			if ( MountedPrefabs.GameTitle( prefab.Path ) is { Length: > 0 } title && Sandbox.Mounting.MountUtility.TryParse( prefab.Path, out string ident ) )
+				sections.TryAdd( title, ident );
+
+		foreach ( var entity in ResourceLibrary.GetAll<ScriptedEntity>().Where( e => !string.IsNullOrEmpty( e.RequiredMount ) && !e.IsRemote && e.IsMountAvailable && where( e ) ) )
+			if ( SpawnMenuCategory.Section( entity.Category ) is { Length: > 0 } title )
+				sections.TryAdd( title, entity.RequiredMount );
+
+		foreach ( var mount in MountedPrefabs.Unmounted( tag ) )
+			sections.TryAdd( mount.Title, mount.Ident );
+
+		if ( sections.Count == 0 ) return;
+
+		AddHeader( "#spawnmenu.tab.games" );
+
+		foreach ( var (section, ident) in sections.OrderBy( x => x.Key, StringComparer.CurrentCultureIgnoreCase ) )
+		{
+			var mounted = Sandbox.Mounting.Directory.Get( ident )?.IsMounted == true;
+			var option = mounted
+				? AddOption( "extension", section, () => new MountedEntityList { Game = section, Tag = tag, Where = where } )
+				: AddOption( "extension", section, () => new MountGamePanel { Ident = ident, Mounted = RebuildOptions } );
+
+			option.Key = $"mounted:{section}";
+			option.Tokenize = false;
+		}
+	}
+
+	/// <summary>
+	/// Make the options again, after what they list changed, such as a game being mounted. The open one stays open.
+	/// </summary>
+	protected void RebuildOptions()
+	{
+		var key = activeOption?.Key;
+		var previous = activeOption?.Panel;
+		activeOption = null;
+		previous?.Delete();
+
+		roots.Clear();
+		currentHeader = null;
+		Rebuild();
+		Tree.Refresh();
+
+		if ( AllOptions().FirstOrDefault( x => x.Key == key && (x.PanelCreator != null || x.Panel != null) ) is { } again )
+			SwitchOption( again );
+
+		StateHasChanged();
+	}
+
+	/// <summary>
 	/// Start a collapsible section. Options added after this go inside it.
 	/// </summary>
 	public SpawnMenuOption AddHeader( string name, string icon = null )
 	{
-		currentHeader = new SpawnMenuOption { Name = name, Icon = icon };
+		currentHeader = new SpawnMenuOption { Name = name, Icon = icon, IsHeader = true };
 		roots.Add( currentHeader );
 
 		if ( knownHeaders.Add( name ) ) Tree.Open( currentHeader );
@@ -226,14 +293,46 @@ public partial class BaseSpawnMenu : Panel
 		SwitchOption( o );
 	}
 
+	float HeadingGap( SpawnMenuOption o ) => o.IsHeader && o != roots.FirstOrDefault() ? (VRMode.IsActive ? VRHeadingGap : 10f) : 0f;
+
+	float RowHeight( SpawnMenuOption o )
+	{
+		if ( o.IsHeader ) return (VRMode.IsActive ? VRHeaderHeight : 34f) + HeadingGap( o );
+		if ( o.Parent is null || VRMode.IsActive ) return Tree.RowHeight;
+
+		return 26f;
+	}
+
 	void BindRow( TreeRow row, SpawnMenuOption o )
 	{
 		row.SetClass( "active", activeOption is not null && Tree.Comparer.Equals( o, activeOption ) );
 		row.SetClass( "disabled", !o.Enabled );
+		row.SetClass( "section-heading", o.IsHeader );
+		row.Style.PaddingTop = HeadingGap( o );
 
-		row.IconName = o.Icon;
+		BindIcon( row, o );
 		row.Label.Tokenize = o.Tokenize;
 		row.Text = o.Name;
+	}
+
+	static void BindIcon( TreeRow row, SpawnMenuOption option )
+	{
+		var texture = option.IconTexture;
+		row.IconName = texture is null ? option.Icon : null;
+
+		// The tree reuses rows as it scrolls. Keep the image panel with its row.
+		var image = row.UserData as Image;
+		if ( image is null )
+		{
+			if ( texture is null ) return;
+
+			image = row.AddChild<Image>( "tree-icon tree-icon-image" );
+			row.SetChildIndex( image, row.GetChildIndex( row.Label ) );
+			row.UserData = image;
+		}
+
+		image.Texture = texture;
+		image.Style.Display = texture is null ? DisplayMode.None : DisplayMode.Flex;
 	}
 
 	protected void SwitchOption( SpawnMenuOption o )
@@ -271,6 +370,8 @@ public partial class BaseSpawnMenu : Panel
 
 	public class SpawnMenuOption
 	{
+		internal bool IsHeader { get; init; }
+
 		public string Name { get; set; }
 
 		/// <summary>
@@ -280,6 +381,12 @@ public partial class BaseSpawnMenu : Panel
 		public bool Tokenize { get; set; } = true;
 
 		public string Icon { get; set; }
+
+		/// <summary>
+		/// Optional image shown in place of the icon glyph.
+		/// </summary>
+		public Texture IconTexture { get; set; }
+
 		public bool Enabled { get; set; } = true;
 
 		public Func<Panel> PanelCreator { get; set; }

@@ -26,7 +26,7 @@
         "IsTrigger": false,
         "Model": {
           "Id": "5efbf39d-7353-43ab-b0fd-8bef48835986",
-          "Path": "models/weapons/sbox_rpg_recoillessrifle/w_recoillessrifle.vmdl"
+          "Path": "weapons/rpg/w_recoillessrifle.vmdl"
         },
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
@@ -152,7 +152,7 @@
         "FirstShellReloadTime": 0,
         "Handedness": "Both",
         "HoldBone": "hold_r",
-        "HoldType": "RPG",
+        "HoldType": "shoulder",
         "IncrementalReloading": false,
         "IsTrackedAim": true,
         "Npc": {
@@ -280,7 +280,7 @@
             "Materials": null,
             "Model": {
               "Id": "5efbf39d-7353-43ab-b0fd-8bef48835986",
-              "Path": "models/weapons/sbox_rpg_recoillessrifle/w_recoillessrifle.vmdl"
+              "Path": "weapons/rpg/w_recoillessrifle.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -431,8 +431,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.wrecoillessrifle#279093"
-  ],
+  "__references": [],
   "__version": 2
 }

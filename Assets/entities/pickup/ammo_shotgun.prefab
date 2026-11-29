@@ -85,7 +85,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/weapons/sbox_ammo/12g_ammobox/ammobox_12g.vmdl",
+            "Model": "weapons/ammo/ammobox_shotgun/ammobox_shotgun.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -131,7 +131,7 @@
             "MaterialGroup": null,
             "MaterialOverride": null,
             "Materials": null,
-            "Model": "models/weapons/sbox_ammo/12g_ammobox/ammobox_12g.vmdl",
+            "Model": "weapons/ammo/ammobox_shotgun/ammobox_shotgun.vmdl",
             "OnComponentDestroy": null,
             "OnComponentDisabled": null,
             "OnComponentEnabled": null,
@@ -178,8 +178,6 @@
   "MenuPath": "Deathmatch/Ammo/9mm",
   "MenuIcon": null,
   "DontBreakAsTemplate": true,
-  "__references": [
-    "facepunch.ammobox12g#278495"
-  ],
+  "__references": [],
   "__version": 2
 }

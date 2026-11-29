@@ -77,7 +77,7 @@
         "RPM": 600,
         "ShootSound": {
           "Id": "d975fca1-696e-4a95-bfb6-367875d8b2ae",
-          "Path": "weapons/glock/glock_shoot.sound"
+          "Path": "weapons/usp/sounds/glock_shoot.sound"
         },
         "SlideReleaseSystem": {
           "_type": "component",
@@ -2247,5 +2247,10 @@
   "MenuIcon": null,
   "ResourceVersion": 1,
   "__version": 1,
-  "__references": []
+  "__references": [
+    "facepunch.v_1911#439941",
+    "facepunch.w_1911#158879",
+    "facepunch.v_usp_magazine#144162",
+    "facepunch.hand_human_right#441533"
+  ]
 }

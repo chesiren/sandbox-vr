@@ -89,7 +89,7 @@
             "Materials": null,
             "Model": {
               "Id": "16ead69d-0a61-44f2-9b18-2906fd23615d",
-              "Path": "models/weapons/sbox_smg_mp5/w_mp5.vmdl"
+              "Path": "weapons/mp5/w_mp5.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -113,7 +113,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": [
@@ -221,8 +221,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_mp5#279124"
-  ],
+  "__references": [],
   "__version": 2
 }

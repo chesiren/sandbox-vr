@@ -409,7 +409,7 @@ public sealed partial class Player
 		if ( !Input.MouseWheel.IsNearZeroLength )
 		{
 			_driveDistance = (_driveDistance * (1f - Input.MouseWheel.y * 0.1f)).Clamp( 16f, 2048f );
-			Input.MouseWheel = default;
+			Inventory.ConsumeMouseWheel();
 		}
 	}
 
@@ -497,6 +497,44 @@ public sealed partial class Player
 		_driveDistance = 64f + (bounds.Size * go.WorldScale).Length;
 
 		SetDriveMode( DrivesWithPhysics );
+	}
+
+	/// <summary>
+	/// When the first-person body is visible, show the seated player's hands on the controls.
+	/// </summary>
+	private void UpdateSeatedBodyVisibility()
+	{
+		if ( !Controller.IsValid() ) return;
+
+		if ( IsSeated && !Controller.HideBodyInFirstPerson )
+		{
+			if ( _showArmsBeforeSeat is null )
+			{
+				_showArmsBeforeSeat = Controller.ShowArmsInFirstPerson;
+				_firstPersonAnimBeforeSeat = Controller.UseFirstPersonAnimation;
+			}
+
+			Controller.ShowArmsInFirstPerson = true;
+			Controller.UseFirstPersonAnimation = false;
+		}
+		else if ( _showArmsBeforeSeat is { } showArms )
+		{
+			Controller.ShowArmsInFirstPerson = showArms;
+			Controller.UseFirstPersonAnimation = _firstPersonAnimBeforeSeat;
+			_showArmsBeforeSeat = null;
+		}
+	}
+
+	/// <summary>
+	/// Vehicles lean the driver's body over the wheel. Lean the first person camera with it so it stays in the head.
+	/// </summary>
+	private void ApplySeatedFirstPersonLean( ref CameraView view )
+	{
+		if ( Controller.ThirdPerson || _cachedSeat is not Component seat ) return;
+
+		var vehicle = seat.GetComponentInParent<FourWheelVehicle>();
+		if ( vehicle.IsValid() )
+			view.Position = vehicle.LeanEyePosition( this, view.Position );
 	}
 
 	private void ApplyDriveCamera( CameraComponent camera, ref CameraView view )

@@ -89,7 +89,7 @@
             "Materials": null,
             "Model": {
               "Id": "77668501-6ec5-464c-8621-8c959d254510",
-              "Path": "models/weapons/sbox_assault_m4a1/w_m4a1.vmdl"
+              "Path": "weapons/m4a1/w_m4a1.vmdl"
             },
             "Morphs": {},
             "OnComponentDestroy": null,
@@ -113,7 +113,7 @@
               "Blending": false
             },
             "Tint": "1,1,1,1",
-            "UseAnimGraph": true
+            "UseAnimGraph": false
           }
         ],
         "Children": [
@@ -221,8 +221,6 @@
   "MenuPath": null,
   "MenuIcon": null,
   "DontBreakAsTemplate": false,
-  "__references": [
-    "facepunch.w_m4a1#278949"
-  ],
+  "__references": [],
   "__version": 2
 }

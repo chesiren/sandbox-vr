@@ -68,16 +68,16 @@ public sealed class PlayerDamageIndicators : Component, Local.IPlayerEvents
 
 	void Local.IPlayerEvents.OnDamage( PlayerDamageParams args )
 	{
-		if ( !args.Attacker.IsValid() ) return;
-
+		if ( args.Origin == Vector3.Zero && !args.Instigator.IsValid() ) return;
+		
 		if ( VRMode.IsActive )
 		{
 			if ( Player.IsLocalPlayer && RadialDamageIcon is not null )
-				Scene.Get<VRDamagePanel>()?.Add( args.Attacker.WorldPosition, RadialDamageIcon );
+				Scene.Get<VRDamagePanel>()?.Add( args.Origin, RadialDamageIcon );
 
 			return;
 		}
 
-		radialIndicators.Add( (args.Attacker.WorldPosition, 0f) );
+		radialIndicators.Add( (args.Origin, 0f) );
 	}
 }

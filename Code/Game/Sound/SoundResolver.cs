@@ -58,7 +58,7 @@ public static class SoundResolver
 		return System.IO.Path.GetFileNameWithoutExtension( path );
 	}
 
-	public static bool IsPackageIdent( string path ) => !string.IsNullOrWhiteSpace( path ) && !path.Contains( '/' ) && Package.TryParseIdent( path, out _ );
+	public static bool IsPackageIdent( string path ) => !string.IsNullOrWhiteSpace( path ) && !path.Contains( '/' ) && Package.TryParseIdentParts( path, out _ );
 
 	private static async Task Download( string ident )
 	{
