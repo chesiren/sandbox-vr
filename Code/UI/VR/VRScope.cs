@@ -149,9 +149,10 @@ public sealed class VRScope : VRHudPanel
 		if ( GameObject.Parent != parent )
 			GameObject.SetParent( parent );
 
-		// The weapon's hidden for these, see VRPlayer's body. A physical gun stays in the hand.
+		// The weapon's hidden for these, see VRPlayer's body, and the sniper's scope with it while it's in its pouch. A
+		// physical gun stays in the hand, it's only hidden for the weapon wheel.
 		var menus = vr is null || SpawnMenuHost.IsOpen || vr.WheelOpen || VRKeyboard.IsOpen;
-		_showing = _anchor.IsValid() || (sniper.IsValid() && !menus);
+		_showing = (_anchor.IsValid() && !(vr?.WheelOpen ?? false)) || (sniper.IsValid() && !menus && !vr.WeaponStowed);
 		_camera.Enabled = _showing;
 
 		if ( _showing )

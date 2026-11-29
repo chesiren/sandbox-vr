@@ -253,6 +253,46 @@ public sealed partial class VRPlayer
 		}
 
 		PlaceHeldWeapon();
+		HideGunForWheel();
+	}
+
+	readonly List<Renderer> _hiddenForWheel = new();
+
+	/// <summary>
+	/// The physical weapon in the dominant hand is in the way of the weapon wheel's pointer: hidden on our side while the
+	/// wheel's open, with the magazine in it.
+	/// </summary>
+	void HideGunForWheel()
+	{
+		var held = IsLocalVR && WheelOpen ? DominantGunplayHand?.CurrentGrabbable?.Interactable : null;
+		if ( held.IsValid() )
+		{
+			if ( _hiddenForWheel.Count > 0 ) return;
+
+			var root = held.GameObject.Root;
+			var parts = root.GetComponentsInChildren<Renderer>().ToList();
+			foreach ( var point in root.GetComponentsInChildren<AttachmentPoint>() )
+			{
+				if ( point.CurrentAttachable?.GameObject is { } attached && attached.IsValid() )
+					parts.AddRange( attached.GetComponentsInChildren<Renderer>() );
+			}
+
+			// Only what we hide comes back, parts already off stay off
+			foreach ( var part in parts.Where( x => x.Enabled ) )
+			{
+				part.Enabled = false;
+				_hiddenForWheel.Add( part );
+			}
+
+			return;
+		}
+
+		foreach ( var part in _hiddenForWheel )
+		{
+			if ( part.IsValid() ) part.Enabled = true;
+		}
+
+		_hiddenForWheel.Clear();
 	}
 
 	/// <summary>

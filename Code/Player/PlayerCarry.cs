@@ -145,8 +145,9 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 			return;
 		}
 
+		// A weapon coming out drops what's carried - not in VR, where the weapon stays out and the other hand carries
 		var active = Player.GetComponent<PlayerInventory>()?.ActiveWeapon;
-		if ( active.IsValid() && (active != _weaponBeforeCarry || _timeSincePickup > HolsterTimeout) )
+		if ( active.IsValid() && VRPlayer.Get( Player ) is null && (active != _weaponBeforeCarry || _timeSincePickup > HolsterTimeout) )
 		{
 			_weaponBeforeCarry = null;
 			Drop();
