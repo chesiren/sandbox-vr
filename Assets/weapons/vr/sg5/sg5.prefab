@@ -96,12 +96,24 @@
           {
             "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "bbb00bff-d73b-4299-86b5-ee5f585f7bc5",
-            "AnimationGraph": "weapons/vr/empty.vanmgrph",
+            "AnimationGraph": null,
             "BodyGroups": 233,
             "CreateBoneObjects": true,
             "Model": "models/weapons/sbox_smg_mp5/v_mp5.vmdl",
             "RenderType": "On",
             "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "RestPose",
+            "__guid": "89e47361-fd1d-41b4-8859-2523bc1cb017",
+            "__enabled": true,
+            "Flags": 0,
+            "OnComponentDestroy": null,
+            "OnComponentDisabled": null,
+            "OnComponentEnabled": null,
+            "OnComponentFixedUpdate": null,
+            "OnComponentStart": null,
+            "OnComponentUpdate": null
           }
         ],
         "Children": [

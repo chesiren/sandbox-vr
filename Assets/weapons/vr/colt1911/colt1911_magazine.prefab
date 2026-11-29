@@ -201,10 +201,7 @@
               "Graph": null,
               "Parameters": {}
             },
-            "AnimationGraph": {
-              "Id": "cac56fc9-32ba-4781-93f2-b5138bfae5e1",
-              "Path": "weapons/vr/empty.vanmgrph"
-            },
+            "AnimationGraph": null,
             "BodyGroups": 4,
             "BoneMergeTarget": null,
             "CreateAttachments": false,
@@ -242,6 +239,18 @@
             },
             "Tint": "1,1,1,1",
             "UseAnimGraph": true
+          },
+          {
+            "__type": "RestPose",
+            "__guid": "552ec400-89ab-4a83-aa80-eba09dbad5f1",
+            "__enabled": true,
+            "Flags": 0,
+            "OnComponentDestroy": null,
+            "OnComponentDisabled": null,
+            "OnComponentEnabled": null,
+            "OnComponentFixedUpdate": null,
+            "OnComponentStart": null,
+            "OnComponentUpdate": null
           }
         ],
         "Children": [

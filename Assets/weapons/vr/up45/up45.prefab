@@ -96,12 +96,24 @@
           {
             "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "1adcbdfa-e782-4a89-ae24-1a99c665686e",
-            "AnimationGraph": "weapons/vr/empty.vanmgrph",
+            "AnimationGraph": null,
             "BodyGroups": 4389,
             "CreateBoneObjects": true,
             "Model": "models/weapons/sbox_pistol_usp/v_usp.vmdl",
             "RenderType": "On",
             "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "RestPose",
+            "__guid": "d5a88bdd-991d-4f4e-9d62-2e4d66baff1a",
+            "__enabled": true,
+            "Flags": 0,
+            "OnComponentDestroy": null,
+            "OnComponentDisabled": null,
+            "OnComponentEnabled": null,
+            "OnComponentFixedUpdate": null,
+            "OnComponentStart": null,
+            "OnComponentUpdate": null
           }
         ],
         "Children": [
