@@ -172,8 +172,22 @@ public sealed class PointInteractable : BaseGunplayInteractable
 		return pos + direction * (DistanceBetweenStartAndEnd * MathF.Min( 1f, completionValue + CycleAmount() ));
 	}
 
+	/// <summary>
+	/// The model can make its bone objects again, leaving <see cref="BoneGameObject"/> behind: moving that one showed
+	/// nothing. Takes the model's own bone of that name instead.
+	/// </summary>
+	void FollowLiveBone()
+	{
+		if ( !Renderer.IsValid() || !BoneGameObject.IsValid() ) return;
+		if ( Renderer.GetBoneObject( BoneGameObject.Name ) is not { } live || !live.IsValid() || live == BoneGameObject ) return;
+
+		live.Flags |= GameObjectFlags.ProceduralBone;
+		BoneGameObject = live;
+	}
+
 	protected override void OnPreRender()
 	{
+		FollowLiveBone();
 		if ( !BoneGameObject.IsValid() || !Start.IsValid() || !End.IsValid() ) return;
 
 		if ( IsProxy )
