@@ -36,12 +36,30 @@ public class BaseGunplayInteractable : Component, ICarryEvent, IPhysgunEvent, IT
 	[Sync] public bool HeldByOwner { get; private set; }
 
 	/// <summary>
-	/// Is a hand holding this, or any other part of the same object, like the gun a slide's on? On every machine.
+	/// Kept in a <see cref="VRHolster"/> on its owner's hip. Synced, so nobody else takes it from there.
+	/// </summary>
+	[Sync] public bool Holstered { get; private set; }
+
+	/// <summary>
+	/// Is a hand holding this, or any other part of the same object, like the gun a slide's on? Or is it in a holster?
+	/// On every machine.
 	/// </summary>
 	public bool IsHeldByAnyone()
 	{
 		var root = GameObject.Network.RootGameObject ?? GameObject.Root;
-		return root.IsValid() && root.GetComponentsInChildren<BaseGunplayInteractable>().Any( x => x.HeldByOwner );
+		return root.IsValid() && root.GetComponentsInChildren<BaseGunplayInteractable>().Any( x => x.HeldByOwner || x.Holstered );
+	}
+
+	/// <summary>
+	/// Marks this as kept in a holster or not, on its owner's machine. A holstered object moves through everything
+	/// but the hands, so it doesn't shove props about at the hip.
+	/// </summary>
+	public void SetHolstered( bool holstered )
+	{
+		if ( IsProxy ) return;
+
+		Holstered = holstered;
+		Tags.Set( "holstered", holstered );
 	}
 
 	/// <summary>
@@ -143,7 +161,18 @@ public class BaseGunplayInteractable : Component, ICarryEvent, IPhysgunEvent, IT
 
 	protected override void OnFixedUpdate()
 	{
-		if ( IsProxy ) return;
+		if ( IsProxy )
+		{
+			Tags.Set( "holstered", Holstered );
+			return;
+		}
+
+		// Still marked holstered, but no holster here keeps it: its owner died, left, or took the headset off
+		if ( Holstered && !IsHeld && !VRHolster.Claims( this ) )
+		{
+			SetHolstered( false );
+			FreezeMotion( false );
+		}
 
 		// Ours now and still marked held, but by nobody here: whoever held it left, or something else took it from them
 		if ( HeldByOwner && !IsHeld )

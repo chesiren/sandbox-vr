@@ -138,6 +138,9 @@ public sealed partial class VRPlayer
 		SetHandIk( renderer, "hand_right", GripIkTarget( false ) ?? HandTarget( RightHand, RightHandIkOffset, RightHandIkPositionOffset ) );
 		UpdateFingers( renderer );
 		_ikApplied = true;
+
+		if ( IsLocalVR )
+			PlaceHolsters( renderer );
 	}
 
 	/// <summary>

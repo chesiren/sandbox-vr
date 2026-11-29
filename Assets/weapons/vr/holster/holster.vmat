@@ -1,0 +1,12 @@
+// THIS FILE IS AUTO-GENERATED
+
+Layer0
+{
+	shader "shaders/vr/holster_rim.shader"
+
+	//---- Z-Buffering ----
+	F_DISABLE_Z_PREPASS 1
+
+	//---- Fog ----
+	g_bFogEnabled "1"
+}
