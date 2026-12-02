@@ -592,6 +592,11 @@ public sealed class PhysicalGun : GunplayInteractable
 		}
 
 		projectile.Instigator = shooter;
+
+		// The rocket leaves the barrel slowly before it ignites, and would hit the launcher still in the hand
+		if ( Rigidbody.IsValid() )
+			go.AddComponent<PhysicsFilter>().Body = Rigidbody.GameObject;
+
 		projectile.LaunchFromHand( ray.Forward, ProjectileSpeed );
 		go.NetworkSpawn();
 		Projectile = projectile;
