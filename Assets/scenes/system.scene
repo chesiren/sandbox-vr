@@ -96,37 +96,6 @@
           "Children": []
         },
         {
-          "__guid": "17c8a43e-aac4-4dc4-9c48-94ef2f67e6e8",
-          "__version": 2,
-          "Flags": 0,
-          "Name": "World Overlay",
-          "Position": "0,0,0",
-          "Rotation": "0,0,0,1",
-          "Scale": "1,1,1",
-          "Tags": "",
-          "Enabled": true,
-          "NetworkMode": 2,
-          "NetworkFlags": 0,
-          "NetworkOrphaned": 0,
-          "NetworkTransmit": true,
-          "OwnerTransfer": 1,
-          "Components": [
-            {
-              "__type": "Sandbox.SignalsOverlay",
-              "__guid": "438db9ac-d3b1-44cb-a852-d92929e9cf1f",
-              "__enabled": true,
-              "Flags": 0,
-              "OnComponentDestroy": null,
-              "OnComponentDisabled": null,
-              "OnComponentEnabled": null,
-              "OnComponentFixedUpdate": null,
-              "OnComponentStart": null,
-              "OnComponentUpdate": null
-            }
-          ],
-          "Children": []
-        },
-        {
           "__guid": "3a12d847-d64c-4b33-9e65-2d3e0e30b2cd",
           "__version": 2,
           "Flags": 0,
@@ -207,37 +176,6 @@
             {
               "__type": "Sandbox.UI.Notices",
               "__guid": "733df95c-3c8c-470f-b405-fec409305782",
-              "__enabled": true,
-              "Flags": 0,
-              "OnComponentDestroy": null,
-              "OnComponentDisabled": null,
-              "OnComponentEnabled": null,
-              "OnComponentFixedUpdate": null,
-              "OnComponentStart": null,
-              "OnComponentUpdate": null
-            }
-          ],
-          "Children": []
-        },
-        {
-          "__guid": "5c1f0e7a-3b24-4d8e-9a61-7e2d4b8f0c93",
-          "__version": 2,
-          "Flags": 0,
-          "Name": "Chat",
-          "Position": "0,0,0",
-          "Rotation": "0,0,0,1",
-          "Scale": "1,1,1",
-          "Tags": "",
-          "Enabled": true,
-          "NetworkMode": 2,
-          "NetworkFlags": 0,
-          "NetworkOrphaned": 0,
-          "NetworkTransmit": true,
-          "OwnerTransfer": 1,
-          "Components": [
-            {
-              "__type": "Sandbox.ChatBox",
-              "__guid": "a84d2e19-6f03-4c5b-8d7a-1b9e3f60c2d4",
               "__enabled": true,
               "Flags": 0,
               "OnComponentDestroy": null,

@@ -59,7 +59,7 @@
         },
         "BodyCollisionTags": "playercontroller",
         "BodyHeight": 72,
-        "BodyMass": 500,
+        "BodyMass": 90,
         "BodyRadius": 16,
         "BrakePower": 1.25,
         "CameraCollisionIgnore": "",
@@ -443,7 +443,7 @@
                 }
               }
             },
-            "BodyGroups": 147713,
+            "BodyGroups": 2363393,
             "BoneMergeTarget": null,
             "CreateAttachments": true,
             "CreateBoneObjects": true,

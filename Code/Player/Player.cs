@@ -270,8 +270,9 @@ public sealed partial class Player : Component, Component.IDamageable, PlayerCon
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Reliable )]
-	void CreateRagdoll( Vector3 velocity, Vector3 origin, float propMass )
+	void CreateRagdoll( RagdollPush.Motion motion )
 	{
+		// Each peer builds the player corpse locally using the motion selected by the host.
 		if ( !Controller.Renderer.IsValid() || Controller.Renderer.Model is null )
 			return;
 
@@ -314,7 +315,7 @@ public sealed partial class Player : Component, Component.IDamageable, PlayerCon
 
 		CopyBoneScalesToRagdoll( go );
 
-		RagdollPush.Apply( physics, velocity, origin, propMass );
+		motion.ApplyTo( physics );
 	}
 
 	void CreateRagdollAndGhost()
@@ -378,10 +379,7 @@ public sealed partial class Player : Component, Component.IDamageable, PlayerCon
 		}
 
 		if ( createRagdoll )
-		{
-			var velocity = RagdollPush.GetVelocity( d, GameObject, 1024, 2048, out var propMass );
-			CreateRagdoll( velocity, d.Origin, propMass );
-		}
+			CreateRagdoll( RagdollPush.FromDamage( d, GameObject, 1024, 2048 ) );
 
 		//
 		// Ghost and say goodbye to the player

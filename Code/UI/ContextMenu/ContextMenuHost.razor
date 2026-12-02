@@ -1,4 +1,4 @@
-﻿@using Sandbox;
+@using Sandbox;
 @using Sandbox.UI;
 @inherits Panel
 @namespace Sandbox
@@ -36,12 +36,17 @@
 
     public GameObject Hovered => Inspector?.Hovered;
 
+    /// <summary>
+    /// The outline shared by the context menu and the Select tool's hover preview.
+    /// </summary>
     public HighlightOutline HoveredOutline;
 
     protected override void OnAfterTreeRender(bool firstTime)
     {
         base.OnAfterTreeRender(firstTime);
-        Scene?.Get<SpawnMenuHost>()?.MoveToolsMenu();
+        var host = Scene?.Get<SpawnMenuHost>();
+        host?.MoveToolsMenu();
+        HoveredOutline = host?.HoverOutline;
 
         // built here rather than on first render so it comes back after a hotload
         if ( SettingsBar.IsValid() && !SettingsBar.Children.Any() )
@@ -49,7 +54,6 @@
             SettingsBar.AddChild( CreateMenuBar( Scene ) );
         }
 
-        HoveredOutline ??= ObjectHighlight.Create( GameObject );
     }
 
     /// <summary>
@@ -151,66 +155,27 @@
             InspectCursor.Release();
     }
 
-    Dictionary<Component, Panel> _handles = [];
-
+    /// <summary>
+    /// Pips sit where things are on the screen, which a headset doesn't have: their names hang in the world instead, and
+    /// the laser picks them by going near, see Inspector.PipAlong.
+    /// </summary>
     void DrawHandles()
     {
-		if ( Scene?.Camera is not { IsValid: true } )
-			return;
+        if ( !VRMode.IsActive || !InspectCursor.IsOpen || InspectCursor.ActiveSelectTool is null ) return;
+        if ( Scene?.Camera is not { IsValid: true } ) return;
 
-        if ( !InspectCursor.IsOpen || InspectCursor.ActiveSelectTool is null )
+        foreach ( var component in PipRegistry.GetVisible( Scene ) )
         {
-            foreach ( var handle in _handles.Values )
-                handle.Delete( true );
+            if ( component.WorldPosition.Distance( Scene.Camera.WorldPosition ) > PipPanel.MaxDistance ) continue;
 
-            _handles.Clear();
-            return;
+            var target = component.GameObject;
+            var color = Inspector?.Selected.Contains( target ) == true ? Color.Cyan
+                : Inspector?.Hovered == target ? Color.White
+                : Color.White.WithAlpha( 0.6f );
+
+            Scene.DebugOverlay.Sphere( new Sphere( component.WorldPosition, 2f ), color, duration: 0f, overlay: true );
+            Scene.DebugOverlay.Text( component.WorldPosition + Vector3.Up * 4f, SignalSystem.GetComponentTitle( component ), color: color, duration: 0f );
         }
-
-        // Give registered components a clickable icon at their world position.
-        foreach ( var component in InspectHandles.GetVisible( Scene ) )
-        {
-            // The icon goes where the thing is on the screen, which a headset doesn't have: its name hangs there in the
-            // world instead, and the laser picks it by going near it, see Inspector.HandleAlong
-            if ( VRMode.IsActive )
-            {
-                DrawVRHandle( component );
-                continue;
-            }
-
-            if ( _handles.TryGetValue( component, out var existing ) && existing.IsValid() )
-                continue;
-
-            if ( component.WorldPosition.Distance( Scene.Camera.WorldPosition ) > ComponentHandle.MaxDistance )
-                continue;
-
-            _handles[component] = new ComponentHandle( this, component, Inspector );
-        }
-
-        // forget handles that have gone
-        _goneHandles.Clear();
-        foreach ( var (component, handle) in _handles )
-        {
-            if ( !handle.IsValid() ) _goneHandles.Add( component );
-        }
-
-        foreach ( var component in _goneHandles )
-            _handles.Remove( component );
-    }
-
-    readonly List<Component> _goneHandles = new();
-
-    void DrawVRHandle( Component component )
-    {
-        if ( component.WorldPosition.Distance( Scene.Camera.WorldPosition ) > ComponentHandle.MaxDistance ) return;
-
-        var target = component.GameObject;
-        var color = Inspector?.Selected.Contains( target ) == true ? Color.Cyan
-            : Inspector?.Hovered == target ? Color.White
-            : Color.White.WithAlpha( 0.6f );
-
-        Scene.DebugOverlay.Sphere( new Sphere( component.WorldPosition, 2f ), color, duration: 0f, overlay: true );
-        Scene.DebugOverlay.Text( component.WorldPosition + Vector3.Up * 4f, SignalSystem.GetComponentTitle( component ), color: color, duration: 0f );
     }
 
 }

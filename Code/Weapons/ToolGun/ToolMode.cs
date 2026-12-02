@@ -1,7 +1,11 @@
 ﻿public abstract partial class ToolMode : Component, IToolInfo
 {
 	public Toolgun Toolgun => GetComponent<Toolgun>();
-	public Player Player => GetComponentInParent<Player>();
+
+	/// <summary>
+	/// The player carrying this toolgun, including while the gun is holstered.
+	/// </summary>
+	public Player Player => GetComponentInParent<Player>( true );
 
 	/// <summary>
 	/// The mode should set this true or false in OnControl to indicate if the current state is valid for performing actions.
@@ -207,7 +211,7 @@
 
 	protected static bool CanTarget( SelectionPoint point ) => CanTarget( point.GameObject );
 
-	protected bool FireToolAction( ToolInput input )
+	protected bool FireToolAction( ToolInput input, bool updatingExisting = false )
 	{
 		_createdObjects.Clear();
 
@@ -215,6 +219,7 @@
 		{
 			Tool = this,
 			Input = input,
+			UpdatingExisting = updatingExisting,
 			Player = Player?.Network.Owner
 		};
 
@@ -353,14 +358,21 @@
 	[Rpc.Owner]
 	protected void CheckContraptionStats( GameObject anchor )
 	{
-		var builder = new LinkedGameObjectBuilder();
+		var builder = new LinkedGameObjectBuilder { ComponentSnapshot = new() };
 		builder.AddConnected( anchor );
 
-		var wheels = builder.Objects.Sum( o => o.GetComponentsInChildren<WheelEntity>().Count() );
-		var thrusters = builder.Objects.Sum( o => o.GetComponentsInChildren<ThrusterEntity>().Count() );
-		var hoverballs = builder.Objects.Sum( o => o.GetComponentsInChildren<HoverballEntity>().Count() );
-		var constraints = builder.Objects.Sum( o => o.GetComponentsInChildren<ConstraintCleanup>().Count() );
-		var chairs = builder.Objects.Sum( o => o.GetComponentsInChildren<BaseChair>().Count() );
+		int wheels = 0, thrusters = 0, hoverballs = 0, constraints = 0, chairs = 0;
+		foreach ( var component in builder.ComponentSnapshot )
+		{
+			switch ( component )
+			{
+				case WheelEntity: wheels++; break;
+				case ThrusterEntity: thrusters++; break;
+				case HoverballEntity: hoverballs++; break;
+				case ConstraintCleanup: constraints++; break;
+				case BaseChair: chairs++; break;
+			}
+		}
 
 		Sandbox.Services.Stats.Increment( "tool.constraint.create", 1 );
 		Sandbox.Services.Stats.SetValue( "tool.contraption.wheel", wheels );

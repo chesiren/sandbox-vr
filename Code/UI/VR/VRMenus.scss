@@ -949,43 +949,11 @@
 		}
 	}
 
-	ToolPresetBar .preset-error, UIModal.prompt .preset-error, ToolPresetEditor .editor-status
+	ToolPresetBar .preset-error, ToolPresetEditor .editor-status
 	{
 		min-height: 32px;
 		margin-top: 8px;
 		font-size: $vr-font-small;
-	}
-
-	UIModal
-	{
-		width: 900px;
-
-		> .window > .title-bar
-		{
-			height: 56px;
-			font-size: $vr-font-small;
-		}
-
-		> .window > .body
-		{
-			padding: 16px;
-			gap: 10px;
-		}
-
-		.message
-		{
-			font-size: $vr-font-small;
-		}
-
-		&.confirm
-		{
-			width: 1000px;
-
-			.buttons > UIButton
-			{
-				width: 300px;
-			}
-		}
 	}
 
 	ToolPresetEditor
@@ -1736,50 +1704,7 @@
 		}
 	}
 
-	// The workshop's spawnlists, and the handle that drags a spawnlist's entries about while editing it
-	SpawnlistWorkshop
-	{
-		.preview-item .preview-title
-		{
-			font-size: 18px;
-		}
-
-		.likes
-		{
-			font-size: 22px;
-
-			i
-			{
-				font-size: 26px;
-			}
-		}
-
-		.info .title
-		{
-			font-size: $vr-font-small;
-		}
-
-		.info .meta
-		{
-			font-size: 22px;
-		}
-
-		.install .install-button
-		{
-			height: $vr-control;
-
-			i
-			{
-				font-size: 36px;
-			}
-
-			label
-			{
-				font-size: $vr-font-small;
-			}
-		}
-	}
-
+	// The handle that drags a spawnlist's entries about while editing it
 	SpawnlistLayoutItem SpawnlistDragHandle
 	{
 		width: $vr-control;

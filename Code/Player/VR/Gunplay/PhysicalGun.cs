@@ -592,8 +592,8 @@ public sealed class PhysicalGun : GunplayInteractable
 		}
 
 		projectile.Instigator = shooter;
+		projectile.LaunchFromHand( ray.Forward, ProjectileSpeed );
 		go.NetworkSpawn();
-		projectile.UpdateDirection( ray.Forward, ProjectileSpeed );
 		Projectile = projectile;
 	}
 
@@ -619,7 +619,7 @@ public sealed class PhysicalGun : GunplayInteractable
 			.WithoutTags( "trigger", "projectile" )
 			.Run();
 
-		Projectile.UpdateWithTarget( tr.Hit ? tr.HitPosition : ray.Position + ray.Forward * 16384f, ProjectileSpeed );
+		Projectile.UpdateWithTarget( tr.Hit ? tr.HitPosition : ray.Position + ray.Forward * 16384f );
 	}
 
 	/// <summary>

@@ -161,13 +161,9 @@ public sealed class VRHud : Component
 		var watchBack = VRHudPanel.Create<VRWatchBack>( "VR Watch Back" );
 		foreach ( var feed in hud.GetComponentsInChildren<Feed>( true ) ) feed.GameObject.SetParent( watchBack.GameObject );
 		foreach ( var voices in hud.GetComponentsInChildren<Facepunch.UI.Voices>( true ) ) voices.GameObject.SetParent( watchBack.GameObject );
-		foreach ( var chat in hud.GetComponentsInChildren<ChatBox>( true ) ) chat.GameObject.SetParent( watchBack.GameObject );
 
 		var ownerPlate = VRHudPanel.Create<VROwnerPlate>( "VR Owner Plate" );
 		foreach ( var label in hud.GetComponentsInChildren<OwnerLabel>( true ) ) label.GameObject.SetParent( ownerPlate.GameObject );
-
-		var signals = VRHudPanel.Create<VRSignals>( "VR Signals" );
-		foreach ( var overlay in hud.GetComponentsInChildren<SignalsOverlay>( true ) ) overlay.GameObject.SetParent( signals.GameObject );
 
 		var loadRing = VRHudPanel.Create<VRLoadRing>( "VR Load Ring" );
 		foreach ( var ring in hud.GetComponentsInChildren<CloudLoadRing>( true ) ) ring.GameObject.SetParent( loadRing.GameObject );
@@ -194,7 +190,6 @@ public sealed class VRHud : Component
 		vrHud._parts.Add( watchBack.GameObject );
 		vrHud._parts.Add( ownerPlate.GameObject );
 		vrHud._parts.Add( loadRing.GameObject );
-		vrHud._parts.Add( signals.GameObject );
 	}
 
 	protected override void OnStart()

@@ -4,7 +4,6 @@
 public sealed class EntitySpawner : ISpawner
 {
 	public string DisplayName { get; private set; }
-	public string FullIdent => ListedPrefab is null && Path is not null && !Path.EndsWith( ".sent" ) ? Path : null;
 	public string Icon => Path;
 	public string Data => Path;
 	public BBox Bounds { get; private set; }
@@ -12,6 +11,8 @@ public sealed class EntitySpawner : ISpawner
 		&& (string.IsNullOrEmpty( Entity.RequiredMount ) || Sandbox.Mounting.Directory.Get( Entity.RequiredMount )?.IsMounted == true);
 	public Task<bool> Loading { get; }
 	public GameObject Prefab => PrefabFile is not null ? GameObject.GetPrefab( PrefabFile.ResourcePath ) : null;
+
+	EntityPreview _preview;
 
 	internal PrefabFile ListedPrefab { get; }
 	PrefabFile PrefabFile => ListedPrefab ?? Entity?.Prefab;
@@ -24,7 +25,7 @@ public sealed class EntitySpawner : ISpawner
 		ListedPrefab = entry.Prefab;
 		Path = ListedPrefab.ResourcePath;
 		DisplayName = entry.Title ?? ListedPrefab.ResourceName;
-		Bounds = ListedPrefab.GetScene().GetLocalBounds();
+		SetPreview( ListedPrefab.GetScene() );
 		Loading = Task.FromResult( true );
 	}
 
@@ -45,7 +46,7 @@ public sealed class EntitySpawner : ISpawner
 		DisplayName = entity.Title ?? System.IO.Path.GetFileNameWithoutExtension( Path );
 		if ( string.IsNullOrEmpty( entity.RequiredMount ) )
 		{
-			Bounds = SceneUtility.GetPrefabScene( entity.Prefab ).GetLocalBounds();
+			SetPreview( SceneUtility.GetPrefabScene( entity.Prefab ) );
 			Loading = Task.FromResult( true );
 		}
 		else
@@ -56,10 +57,12 @@ public sealed class EntitySpawner : ISpawner
 
 	private async Task<bool> LoadAsync()
 	{
-		Entity = await ResourceLibrary.LoadAsync<ScriptedEntity>( Path );
-		Entity ??= await Cloud.Load<ScriptedEntity>( Path, true );
+		var entity = await ResourceLibrary.LoadAsync<ScriptedEntity>( Path );
+		if ( entity is not { IsRemote: false } ) return false;
 
-		if ( Entity is not null && !string.IsNullOrEmpty( Entity.RequiredMount ) )
+		Entity = entity;
+
+		if ( !string.IsNullOrEmpty( Entity.RequiredMount ) )
 		{
 			var mount = await Sandbox.Mounting.Directory.Mount( Entity.RequiredMount );
 			if ( mount?.IsMounted != true )
@@ -70,28 +73,17 @@ public sealed class EntitySpawner : ISpawner
 			}
 		}
 
-		if ( Entity is not null )
-		{
-			DisplayName = Entity.Title ?? DisplayName;
-			var prefabScene = SceneUtility.GetPrefabScene( Entity.Prefab );
-			Bounds = prefabScene.GetLocalBounds();
-
-			if ( await Entity.LoadPreviewModelAsync() is { } model )
-				Bounds = MountedBounds( prefabScene, model );
-		}
+		DisplayName = Entity.Title ?? DisplayName;
+		var prefabScene = SceneUtility.GetPrefabScene( Entity.Prefab );
+		SetPreview( prefabScene, await Entity.LoadPreviewModelAsync() );
 
 		return IsReady;
 	}
 
-	/// <summary>
-	/// A mounted entity's prefab has an empty renderer the mount fills in at runtime - its bounds are the model's, wherever
-	/// that renderer sits in the prefab.
-	/// </summary>
-	internal static BBox MountedBounds( GameObject prefab, Model model )
+	private void SetPreview( GameObject prefab, Model mountedModel = null )
 	{
-		var renderer = prefab.GetComponentsInChildren<ModelRenderer>( true ).FirstOrDefault( x => x.Model is null );
-		var local = renderer.IsValid() ? prefab.WorldTransform.ToLocal( renderer.WorldTransform ) : global::Transform.Zero;
-		return model.Bounds.Transform( local );
+		_preview = new EntityPreview( prefab, mountedModel );
+		Bounds = _preview.Bounds;
 	}
 
 	/// <summary>
@@ -116,24 +108,60 @@ public sealed class EntitySpawner : ISpawner
 	public void DrawPreview( Transform transform, Material overrideMaterial )
 	{
 		if ( !IsReady ) return;
-		DrawBounds( Bounds, transform, overrideMaterial );
+		_preview?.Draw( transform, overrideMaterial );
 	}
 
-	/// <summary>
-	/// Draw a bounding box cube as a placeholder preview, upright and turned like <see cref="SpawnPrefab"/> places it.
-	/// </summary>
-	internal static void DrawBounds( BBox bounds, Transform transform, Material overrideMaterial )
+	internal sealed class EntityPreview
+	{
+		readonly List<(Model Model, Transform Local)> _models = new();
+		public BBox Bounds { get; }
+
+		public EntityPreview( GameObject prefab, Model mountedModel = null )
+		{
+			Bounds = prefab.GetLocalBounds();
+			foreach ( var renderer in prefab.GetComponentsInChildren<ModelRenderer>() )
+			{
+				var local = prefab.WorldTransform.ToLocal( renderer.WorldTransform );
+				var model = renderer.Model;
+				if ( model is null && mountedModel is not null )
+				{
+					model = mountedModel;
+					mountedModel = null;
+					Bounds = model.Bounds.Transform( local );
+				}
+
+				if ( model is { IsError: false } )
+					_models.Add( (model, local) );
+			}
+
+			if ( mountedModel is not null )
+			{
+				_models.Add( (mountedModel, Transform.Zero) );
+				Bounds = mountedModel.Bounds;
+			}
+		}
+
+		public void Draw( Transform transform, Material material )
+		{
+			transform = GetPrefabTransform( Bounds, transform );
+			var overlay = Game.ActiveScene.DebugOverlay;
+			foreach ( var (model, local) in _models )
+				overlay.Model( model, transform: transform.ToWorld( local ), materialOveride: material );
+
+			if ( _models.Count == 0 && !Bounds.Size.IsNearlyZero() )
+			{
+				var box = new Transform( Bounds.Center, Rotation.Identity, Bounds.Size / 50 );
+				overlay.Model( Model.Cube, transform: transform.ToWorld( box ), materialOveride: material );
+			}
+		}
+	}
+
+	private static Transform GetPrefabTransform( BBox bounds, Transform transform )
 	{
 		transform = AlignUpright( transform );
-
-		var size = bounds.Size;
-		if ( size.IsNearlyZero() ) return;
-
+		transform.Position += transform.Up * -bounds.Mins.z;
 		transform.Rotation *= Rotation.FromYaw( GetYawCorrection( bounds ) );
-
-		var center = transform.PointToWorld( bounds.Center );
-		var previewTransform = new Transform( center, transform.Rotation, transform.Scale * (size / 50) );
-		Game.ActiveScene.DebugOverlay.Model( Model.Cube, transform: previewTransform, overlay: false, materialOveride: overrideMaterial );
+		return transform;
 	}
 
 	public Task<List<GameObject>> Spawn( Transform transform, Player player ) => Task.FromResult( SpawnPrefab( PrefabFile, Bounds, transform, player ) );
@@ -144,10 +172,7 @@ public sealed class EntitySpawner : ISpawner
 	/// </summary>
 	internal static List<GameObject> SpawnPrefab( PrefabFile prefab, BBox bounds, Transform transform, Player player )
 	{
-		transform = AlignUpright( transform );
-		var depth = -bounds.Mins.z;
-		transform.Position += transform.Up * depth;
-		transform.Rotation *= Rotation.FromYaw( GetYawCorrection( bounds ) );
+		transform = GetPrefabTransform( bounds, transform );
 
 		// Nudge to a nearby clear spot so entities don't spawn on top of each other.
 		transform = SpawnPlacement.FindSpawnPosition( new[] { transform }, bounds,

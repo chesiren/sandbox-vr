@@ -95,10 +95,19 @@ public class ScriptedEntity : GameResource, IDefinitionResource
 
 	public override Bitmap RenderThumbnail( ThumbnailOptions options )
 	{
-		// No prefab - can't make a thumbnail. Mounted art isn't loaded here, and mustn't be baked into one.
-		if ( Prefab is null || !string.IsNullOrEmpty( RequiredMount ) ) return default;
+		if ( string.IsNullOrEmpty( RequiredMount ) ) return Prefab?.RenderThumbnail( options );
+		if ( !options.IsRuntime || Sandbox.Mounting.Directory.Get( RequiredMount )?.IsMounted != true ) return null;
 
-		return Prefab.RenderThumbnail( options );
+		if ( !options.IsRebuild && !string.IsNullOrEmpty( PreviewIcon ) )
+		{
+			var icon = Texture.Load( $"mount://{RequiredMount}/{PreviewIcon}.vtex" );
+			return icon.IsValid() && !icon.IsError ? icon.GetBitmap() : null;
+		}
+
+		if ( Prefab is null || string.IsNullOrEmpty( PreviewModel ) ) return Prefab?.RenderThumbnail( options );
+
+		var model = Model.Load( PreviewModelPath );
+		return model.IsValid() && !model.IsError ? Prefab.RenderThumbnail( options, model ) : null;
 	}
 
 	protected override Bitmap CreateAssetTypeIcon( int width, int height )
@@ -106,9 +115,9 @@ public class ScriptedEntity : GameResource, IDefinitionResource
 		return CreateSimpleAssetTypeIcon( "📦", width, height, "#f54248" );
 	}
 
+	/// <inheritdoc/>
 	public override void ConfigurePublishing( ResourcePublishContext context )
 	{
-		if ( Prefab is null )
-			context.SetPublishingDisabled( "Invalid: missing a prefab" );
+		context.SetPublishingDisabled( "Scripted entities must be included in a game or addon." );
 	}
 }
