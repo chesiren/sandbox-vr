@@ -61,7 +61,7 @@ internal sealed class PipOverlay : Panel
 		}
 
 		_visible.Clear();
-		var viewport = camera.ScreenRect.Size * ScaleFromScreen;
+		var viewport = (VRPips.Current?.Size ?? camera.ScreenRect.Size) * ScaleFromScreen;
 		foreach ( var pip in _pips.Values )
 		{
 			var connected = _wireTargets.Contains( pip );
@@ -71,7 +71,7 @@ internal sealed class PipOverlay : Panel
 		}
 
 		var step = 1f - MathF.Exp( -12f * RealTime.Delta );
-		var crosshair = InspectCursor.ActiveSelectTool?.CrosshairPosition ?? camera.ScreenRect.Size * 0.5f;
+		var crosshair = VRPips.Current?.Pointer ?? InspectCursor.ActiveSelectTool?.CrosshairPosition ?? camera.ScreenRect.Size * 0.5f;
 		// While a button is held, the UI still sends mouse-over events but suppresses :hover on new panels.
 		var canPick = context is null || (_draggedOutput is null ? HasHovered : _cursorPanel.IsValid());
 		var pointer = context is null ? crosshair : MousePosition;
@@ -335,7 +335,7 @@ internal sealed class PipOverlay : Panel
 	{
 		foreach ( var pip in _pips.Values ) pip.Nearby = false;
 		_targets.Clear();
-		var area = new Sphere( camera.WorldPosition, PipPanel.MaxDistance );
+		var area = new Sphere( VRPips.Current?.Eye ?? camera.WorldPosition, PipPanel.MaxDistance );
 		var player = Player.FindLocalPlayer();
 		if ( player.IsValid() )
 		{

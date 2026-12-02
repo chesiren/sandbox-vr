@@ -37,64 +37,7 @@
             return;
         }
 
-        // Pips are picked on the screen, which a headset doesn't have: the laser picks what it hits, or a pip near it
-        if ( VRMode.IsActive )
-        {
-            UpdateLaserHovered();
-            return;
-        }
-
         UpdateHovered( Scene.Get<SpawnMenuHost>()?.HoveredPip );
-    }
-
-    void UpdateLaserHovered()
-    {
-        if ( InspectCursor.ActiveSelectTool is not { } select )
-        {
-            hovered = null;
-            return;
-        }
-
-        var hit = select.TraceSelect();
-        var go = GetSelectableRoot( hit.GameObject );
-
-        if ( PipAlong( InspectCursor.Ray, go.IsValid() ? hit.WorldPosition().Distance( InspectCursor.Ray.Position ) : float.MaxValue ) is { } pip )
-        {
-            // Its own object, not its network root, like picking its pip on the screen
-            UpdateHovered( pip.GameObject );
-            return;
-        }
-
-        UpdateHovered( go );
-    }
-
-    /// <summary>
-    /// How far off the laser, in degrees, an <see cref="IPip"/> still counts as aimed at.
-    /// </summary>
-    const float PipAngle = 3f;
-
-    /// <summary>
-    /// The registered pip nearest the laser, in front of what it hits.
-    /// </summary>
-    Component PipAlong( Ray ray, float hitDistance )
-    {
-        Component best = null;
-        var bestAngle = PipAngle;
-
-        foreach ( var component in PipRegistry.GetVisible( Scene ) )
-        {
-            var offset = component.WorldPosition - ray.Position;
-            var distance = offset.Length;
-            if ( distance > PipPanel.MaxDistance || distance > hitDistance ) continue;
-
-            var angle = Vector3.GetAngle( ray.Forward, offset );
-            if ( angle >= bestAngle ) continue;
-
-            best = component;
-            bestAngle = angle;
-        }
-
-        return best;
     }
 
     internal static GameObject GetSelectableRoot( GameObject hit )

@@ -156,11 +156,15 @@ public class PipPanel : Panel
 		{
 			Radius = Box.Rect.Width * ScaleFromScreen * 0.5f;
 			var anchor = GetVisualCenter();
-			var pixels = camera.PointToScreenPixels( anchor, out var behind );
+			var vr = VRPips.Current;
+			bool behind;
+			var pixels = vr is not null ? vr.ToPixels( anchor, out behind ) : camera.PointToScreenPixels( anchor, out behind );
+			var eye = vr?.Eye ?? camera.WorldPosition;
+			var view = vr?.View ?? camera.WorldRotation;
 			_anchor = pixels * ScaleFromScreen;
 			var onScreen = !behind && new Rect( Vector2.Zero, viewport ).IsInside( _anchor );
 			visible = Target.Active && (_component is null || _component.IsValid() && _component is not IPip { ShowPip: false })
-				&& onScreen && anchor.DistanceSquared( camera.WorldPosition ) < MaxDistance * MaxDistance;
+				&& onScreen && anchor.DistanceSquared( eye ) < MaxDistance * MaxDistance;
 			PreviewOnly = pinToScreen && (!Nearby || !visible);
 			visible |= pinToScreen;
 			if ( pinToScreen && !onScreen )
@@ -170,8 +174,8 @@ public class PipPanel : Panel
 				var direction = _anchor - half;
 				if ( behind )
 				{
-					var delta = anchor - camera.WorldPosition;
-					direction = new Vector2( Vector3.Dot( delta, camera.WorldRotation.Right ), -Vector3.Dot( delta, camera.WorldRotation.Up ) );
+					var delta = anchor - eye;
+					direction = new Vector2( Vector3.Dot( delta, view.Right ), -Vector3.Dot( delta, view.Up ) );
 				}
 
 				var extent = MathF.Max( MathF.Abs( direction.x ) / MathF.Max( half.x, 1f ), MathF.Abs( direction.y ) / MathF.Max( half.y, 1f ) );

@@ -224,6 +224,7 @@ public sealed class VRHud : Component
 		_parts.Add( VRHudPanel.Create<VRPrompt>( "VR Prompt" ).GameObject );
 		_parts.Add( VRHudPanel.Create<VRAmmoPickups>( "VR Ammo Pickups" ).GameObject );
 		_parts.Add( VRHudPanel.Create<VRKeyboard>( "VR Keyboard" ).GameObject );
+		_parts.Add( VRHudPanel.Create<VRPips>( "VR Pips" ).GameObject );
 		_parts.Add( VRHudPanel.Create<VRScope>( "VR Scope" ).GameObject );
 
 		var aim = new GameObject( true, "VR Aim" );

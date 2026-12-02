@@ -85,7 +85,6 @@
         base.Tick();
 
         UpdateCursor();
-        DrawHandles();
 
         SetClass( "vr", VRMode.IsActive );
         if ( VRMode.IsActive )
@@ -112,10 +111,19 @@
         if ( pressed && InspectCursor.IsOpen && !VRHud.IsPointing )
         {
             Sandbox.UI.InputFocus.Clear();
-            Inspector?.SelectObject( Inspector.Hovered );
 
-            if ( Inspector?.Hovered.IsValid() == true )
-                InspectCursor.Press();
+            // A pip's switch or wire port, see VRPips
+            if ( Scene.Get<SpawnMenuHost>()?.HoveredOption is { } option )
+            {
+                option.Activate();
+            }
+            else
+            {
+                Inspector?.SelectObject( Inspector.Hovered );
+
+                if ( Inspector?.Hovered.IsValid() == true )
+                    InspectCursor.Press();
+            }
         }
 
         InspectCursor.Update( down );
@@ -154,28 +162,4 @@
         if ( e.MouseButton == MouseButtons.Left )
             InspectCursor.Release();
     }
-
-    /// <summary>
-    /// Pips sit where things are on the screen, which a headset doesn't have: their names hang in the world instead, and
-    /// the laser picks them by going near, see Inspector.PipAlong.
-    /// </summary>
-    void DrawHandles()
-    {
-        if ( !VRMode.IsActive || !InspectCursor.IsOpen || InspectCursor.ActiveSelectTool is null ) return;
-        if ( Scene?.Camera is not { IsValid: true } ) return;
-
-        foreach ( var component in PipRegistry.GetVisible( Scene ) )
-        {
-            if ( component.WorldPosition.Distance( Scene.Camera.WorldPosition ) > PipPanel.MaxDistance ) continue;
-
-            var target = component.GameObject;
-            var color = Inspector?.Selected.Contains( target ) == true ? Color.Cyan
-                : Inspector?.Hovered == target ? Color.White
-                : Color.White.WithAlpha( 0.6f );
-
-            Scene.DebugOverlay.Sphere( new Sphere( component.WorldPosition, 2f ), color, duration: 0f, overlay: true );
-            Scene.DebugOverlay.Text( component.WorldPosition + Vector3.Up * 4f, SignalSystem.GetComponentTitle( component ), color: color, duration: 0f );
-        }
-    }
-
 }

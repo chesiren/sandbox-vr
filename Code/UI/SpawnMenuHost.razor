@@ -176,20 +176,13 @@
             return;
         }
 
-        // Pips are placed on the screen, which a headset doesn't have, see Inspector.UpdateLaserHovered
-        if ( VRMode.IsActive )
-        {
-            _pipOverlay?.Delete( true );
-            _pipOverlay = null;
-        }
-        else
-        {
-            _pipOverlay ??= new PipOverlay( this );
-            _pipOverlay.Parent = context?.Inspector ?? Panel;
-            _pipOverlay.UpdatePips( context );
-        }
+        // In VR the inspect menu is on the hand: the pips go in front of the eyes and the laser picks them, as with the Select tool
+        var vrPips = VRPips.Current;
+        _pipOverlay ??= new PipOverlay( this );
+        _pipOverlay.Parent = vrPips?.Panel ?? context?.Inspector ?? Panel;
+        _pipOverlay.UpdatePips( vrPips is null ? context : null );
 
-        var hovered = VRMode.IsActive ? context?.Inspector?.Hovered : HoveredPip;
+        var hovered = HoveredPip;
         if ( !hovered.IsValid() || _selectedObjects.Contains( hovered ) )
         {
             _hoverOutline.Hide();
