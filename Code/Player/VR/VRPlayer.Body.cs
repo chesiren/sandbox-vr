@@ -111,8 +111,14 @@ public sealed partial class VRPlayer
 
 		renderer.LocalScale = BodyScale;
 
-		if ( IsLocalVR && !_headHidden )
-			HideOwnHead( renderer );
+		if ( IsLocalVR )
+		{
+			if ( !_headHidden ) HideOwnHead( renderer );
+		}
+		else
+		{
+			ShowSyncedHead( renderer );
+		}
 
 		// The weapon's on the controller, see PlaceHeldWeapon - a hold pose only pulls the arms away from the hands
 		var parameters = renderer.Animation.Parameters;
@@ -377,8 +383,24 @@ public sealed partial class VRPlayer
 		if ( !head.IsValid() ) return;
 
 		head.Flags |= GameObjectFlags.ProceduralBone;
-		head.LocalScale = 0.01f;
+		head.LocalScale = HiddenHeadScale;
 		_headHidden = true;
+	}
+
+	const float HiddenHeadScale = 0.01f;
+
+	/// <summary>
+	/// A procedural bone's transform goes out over the network, so the shrunk head reaches everyone else when they join or
+	/// the player refreshes. Give it back to the animation on their side.
+	/// </summary>
+	void ShowSyncedHead( SkinnedModelRenderer renderer )
+	{
+		var head = renderer.GetBoneObject( "head" );
+		if ( !head.IsValid() || !head.Flags.Contains( GameObjectFlags.ProceduralBone ) ) return;
+		if ( head.LocalScale.x > HiddenHeadScale * 2f ) return;
+
+		head.LocalScale = 1f;
+		head.Flags &= ~GameObjectFlags.ProceduralBone;
 	}
 
 	/// <summary>
