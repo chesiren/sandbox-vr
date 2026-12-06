@@ -116,10 +116,17 @@ public sealed class VRHud : Component
 	/// </summary>
 	public static async System.Threading.Tasks.Task Enable( Scene scene )
 	{
+		// A VR host's snapshot has no HUD, a VR client gets it back before taking it over
+		VRHudRestore.Restore( scene );
+
 		var layer = scene.GetAllComponents<HudLayer>().FirstOrDefault();
 		if ( !layer.IsValid() || layer.GetComponent<VRHud>().IsValid() ) return;
 
 		var hud = layer.GameObject;
+
+		// Joining clients would get this HUD as a world panel in front of our head, missing whatever moves onto the VR panels.
+		// They rebuild theirs from the system scene instead, see VRHudRestore.
+		hud.Flags |= GameObjectFlags.NotNetworked;
 
 		// Off while it has no panel to build against, or everything under it updates without one
 		hud.Enabled = false;
