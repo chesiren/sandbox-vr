@@ -15,6 +15,9 @@ public sealed class VRToolHints : VRHudPanel
 
 	protected override Vector2 PanelPixels => new( 1680, 600 );
 
+	// The buttons it lists do nothing while the tool's in the pouch
+	protected override float Visibility => VRPlayer.Local is { WeaponStowed: true } ? 0f : 1f;
+
 	protected override void Place( Transform head )
 	{
 		var hand = VRMode.DominantHand.AimTransform;

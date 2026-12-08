@@ -55,6 +55,8 @@
 
 	protected override void OnControl()
 	{
+		if ( UpdateVRStow() ) return;
+
 		var currentMode = GetCurrentMode();
 		if ( currentMode == null )
 			return;
