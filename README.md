@@ -1,19 +1,17 @@
 <div align="center">
-  <a href="https://github.com/Facepunch/sbox-public/tree/master/game/addons/sandbox">
-    <img src="https://cdn.sbox.game/org/facepunch/sandbox/thumb/8d0a5169-0ce3-4520-b9e7-23bcafddf7fc.png" alt="Logo" width="450">
+  <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3833868585">
+    <img src="splash_screen.png" alt="Sandbox VR" width="450">
   </a>
 
-  <h3 align="center">Sandbox</h3>
+  <h3 align="center">Sandbox VR</h3>
 
   <p align="center">
-    Our multiplayer sandbox built with the tools provided by <a href="https://sbox.facepunch.com">s&box</a>.
+    Facepunch's <a href="https://github.com/Facepunch/sbox-public/tree/master/game/addons/sandbox">Sandbox</a>, but playable in VR, on <a href="https://sbox.facepunch.com">s&box</a>.
     <br />
-    <a href="https://sbox.game/facepunch/sandbox"><strong>Play now »</strong></a>
+    <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3833868585"><strong>Play now »</strong></a>
   </p>
 </div>
 <br/>
-
-https://github.com/user-attachments/assets/f68c7011-6560-49c3-9d3a-ce2411885d08
 
 ## License
 
@@ -27,4 +25,4 @@ We accept pull requests, but ensure that you're using the same coding style and 
 
 ## Issues
 
-If you encounter any bugs, feel free to make an issue. Make sure that the issue doesn't already exist before making one.
+If you encounter any bugs, feel free to make an [issue](https://github.com/chesiren/sandbox-vr/issues). Make sure that the issue doesn't already exist before making one.
