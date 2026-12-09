@@ -37,6 +37,11 @@ public partial class Toolgun
 		_stowedMode = null;
 	}
 
+	/// <summary>
+	/// Called every frame in place of the tool gun's control while a VR menu has the trigger, see <see cref="ToolMode.OnVRMenuPause"/>.
+	/// </summary>
+	internal void PauseForVRMenu() => GetCurrentMode()?.OnVRMenuPause();
+
 	/// <inheritdoc />
 	protected override void OnHolstered()
 	{

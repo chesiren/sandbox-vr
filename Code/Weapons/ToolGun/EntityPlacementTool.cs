@@ -71,6 +71,17 @@ public abstract class EntityPlacementTool<T> : ToolMode where T : Component
 		if ( point.IsValid() && !target.IsValid() ) DrawPlacementPreview( point );
 	}
 
+	/// <inheritdoc />
+	protected internal override void OnVRMenuPause()
+	{
+		base.OnVRMenuPause();
+		if ( !_hovered.IsValid() ) return;
+
+		// Cleared so OnControl outlines it again when control comes back
+		_hovered = null;
+		if ( _outline.IsValid() ) _outline.Hide();
+	}
+
 	protected abstract void CopyPlacementSettings( T entity );
 
 	protected static string FindDefinition<TDefinition>( T entity, Func<TDefinition, PrefabFile> prefabOf, bool checkModel = false )

@@ -324,8 +324,7 @@ public sealed partial class VRPlayer
 			Scene.Get<VRScope>()?.PlaceNow();
 		}
 
-		// With a menu up the gun in the hand is just in the way of the laser, or of the wheel - hide it on our side only
-		var hide = IsLocalVR && WeaponDrawn && (SpawnMenuHost.IsOpen || WheelOpen || VRKeyboard.IsOpen);
+		var hide = WeaponDrawn && MenuHidesWeapon;
 		if ( hide && _hiddenWeaponParts.Count == 0 )
 		{
 			// Models, but also glows, particles and lights (the physgun's glow)
@@ -342,6 +341,12 @@ public sealed partial class VRPlayer
 			ShowHiddenWeaponParts();
 		}
 	}
+
+	/// <summary>
+	/// A menu is up (spawn menu, weapon wheel or keyboard), so the weapon in the hand is hidden on our side: it's just in
+	/// the way of the laser, or of the wheel.
+	/// </summary>
+	public bool MenuHidesWeapon => IsLocalVR && (SpawnMenuHost.IsOpen || WheelOpen || VRKeyboard.IsOpen);
 
 	// Only what we hid comes back - some weapons keep parts of their model switched off on purpose
 	readonly List<Component> _hiddenWeaponParts = new();

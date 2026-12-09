@@ -129,6 +129,11 @@ public sealed partial class VRPlayer : Component, ICameraModifier, PlayerControl
 		UpdateEyes();
 		UpdateGunplayHands();
 
+		// With the trigger on a menu the weapon gets no control at all (see Player.OnControl), which left the tool's grid
+		// frozen in the world
+		if ( PointingAtUI && Player.GetComponent<PlayerInventory>()?.ActiveWeapon is Toolgun toolgun )
+			toolgun.PauseForVRMenu();
+
 		// VRInputSystem maps the controllers at the start of the frame; a scene loaded before it existed
 		// (hotloading it in) doesn't have one, so map here instead
 		if ( Scene.GetSystem<VRInputSystem>() is null )

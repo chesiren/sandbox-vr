@@ -402,6 +402,14 @@ public sealed class BuilderTool : ToolMode
 
 	internal void HideGrid() => _grid?.Hide();
 
+	/// <inheritdoc />
+	protected internal override void OnVRMenuPause()
+	{
+		base.OnVRMenuPause();
+		HideGrid();
+		_markers?.Hide();
+	}
+
 	void DrawPreview()
 	{
 		var flow = _drawingFlow;
