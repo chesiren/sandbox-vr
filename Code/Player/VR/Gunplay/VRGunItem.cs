@@ -56,22 +56,6 @@ public sealed class VRGunItem : BaseSandboxWeapon
 		ItemPathFor( weaponPrefabPath ) is { } path ? GameObject.GetPrefab( path ) : null;
 
 	/// <summary>
-	/// A saved loadout without the physical weapons when we're not in VR: a player who takes the headset off loses them.
-	/// </summary>
-	public static string FilterLoadout( string json )
-	{
-		if ( string.IsNullOrEmpty( json ) || VRMode.IsActive ) return json;
-
-		var entries = Json.Deserialize<List<PlayerLoadout.LoadoutEntry>>( json );
-		if ( entries is null ) return json;
-
-		entries.RemoveAll( x => ResourceLibrary.TryGet<PrefabFile>( x.PrefabPath, out var file )
-			&& GameObject.GetPrefab( file.ResourcePath )?.GetComponent<VRGunItem>( true ) is not null );
-
-		return entries.Count > 0 ? Json.Serialize( entries ) : null;
-	}
-
-	/// <summary>
 	/// The item whose physical weapon <paramref name="instance"/> is, if any.
 	/// </summary>
 	public static VRGunItem FindFor( GameObject instance )

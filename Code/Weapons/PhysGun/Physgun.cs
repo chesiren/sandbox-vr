@@ -1,4 +1,3 @@
-using Sandbox.Movement;
 using Sandbox.Physics;
 using Sandbox.Rendering;
 
@@ -99,9 +98,10 @@ public partial class Physgun : Local.IPlayerEvents
 	}
 
 	[Rpc.Broadcast]
-	void PlayGravityLaunchSound()
+	void PlayGravityLaunch( GameObject target, Vector3 localOffset )
 	{
 		GameObject.PlaySound( GravityLaunchSound );
+		PlayPuntEffect( target, localOffset );
 	}
 
 	[Rpc.Broadcast]
@@ -203,8 +203,20 @@ public partial class Physgun : Local.IPlayerEvents
 	[Sync( SyncFlags.Interpolate )] private Transform MountedAim { get; set; }
 
 	// The holder's aim: their hand in VR, otherwise their eyes
-	Transform EyeTransform => HasOwner ? Owner.AimTransform : MountedAim;
-	Transform CurrentAimTransform => CursorRay is { } ray ? new Transform( ray.Position, Rotation.LookAt( ray.Forward ) ) : EyeTransform;
+	Transform EyeTransform
+	{
+		get
+		{
+			if ( !HasOwner ) return MountedAim;
+			if ( VRPlayer.Get( Owner ) is not null ) return Owner.AimTransform;
+
+			var eye = Owner.EyeTransform;
+			return Owner.Network.Owner?.AimAngles is { } angles ? eye.WithRotation( angles.ToRotation() ) : eye;
+		}
+	}
+
+	Transform? CursorAim => CursorRay is { } ray ? new Transform( ray.Position, Rotation.LookAt( ray.Forward ) ) : null;
+	Transform CurrentAimTransform => CursorAim ?? EyeTransform;
 
 	bool _preventReselect = false;
 
@@ -368,7 +380,8 @@ public partial class Physgun : Local.IPlayerEvents
 				{
 					var force = player.AimTransform.Rotation.Forward * LaunchForce;
 					Launch( _state.Body, force );
-					PlayGravityLaunchSound();
+					PlayGravityLaunch( _state.GameObject, _state.LocalOffset );
+					PostPhysgunEvent( PhysgunAction.Launch, _state.GameObject );
 
 					_state = default;
 					_isSpinning = false;
@@ -387,7 +400,11 @@ public partial class Physgun : Local.IPlayerEvents
 				var freeze = primaryDown && (Input.Down( "attack2" ) || cursorFreeze);
 				if ( !primaryDown || freeze )
 				{
-					if ( freeze ) Freeze( _state.Body );
+					if ( freeze )
+					{
+						Freeze( _state.Body );
+						PostPhysgunEvent( PhysgunAction.Freeze, _state.GameObject );
+					}
 
 					_state = default;
 					_preventReselect = true;
@@ -466,7 +483,8 @@ public partial class Physgun : Local.IPlayerEvents
 
 		var force = AimTransform.Rotation.Forward * LaunchForce;
 		Launch( _state.Body, force );
-		PlayGravityLaunchSound();
+		PlayGravityLaunch( _state.GameObject, _state.LocalOffset );
+		PostPhysgunEvent( PhysgunAction.Launch, _state.GameObject );
 		_state = default;
 		_preventReselect = true;
 	}
@@ -615,8 +633,19 @@ public partial class Physgun : Local.IPlayerEvents
 
 		var go = _state.GameObject;
 		go.Root.RunEvent<IPhysgunEvent>( x => x.OnPhysgunPickup() );
+		PostPhysgunEvent( PhysgunAction.Grab, go );
 
 		if ( _state.IsValid() ) Unfreeze( _state.Body );
+	}
+
+	void PostPhysgunEvent( PhysgunAction action, GameObject target )
+	{
+		var player = Owner;
+		if ( !player.IsValid() ) return;
+
+		var e = new PlayerPhysgunEvent { Player = player, Target = target, Action = action };
+		Local.IPlayerEvents.PostToGameObject( player.GameObject, x => x.OnPhysgun( e ) );
+		Global.IPlayerEvents.Post( x => x.OnPlayerPhysgun( e ) );
 	}
 
 	Action<ViewModel> _updateViewModel;
@@ -717,7 +746,13 @@ public partial class Physgun : Local.IPlayerEvents
 		}
 
 		DamageBlame.Blame( _held, Owner );
-		_hold.Hold( _state.Body, _state.EndPoint );
+
+		if ( !_hold.IsHolding )
+		{
+			var beam = !_state.Pulling;
+			_hold.Hold( _state.Body, _state.EndPoint, damping: beam ? 1f : 4f, beam: beam );
+		}
+
 		_hold.Move( GetHoldTarget() );
 	}
 
@@ -730,13 +765,7 @@ public partial class Physgun : Local.IPlayerEvents
 	Transform GetHoldTarget()
 	{
 		var eye = EyeTransform;
-		var aim = CurrentAimTransform;
-		if ( IsProxy && !CursorRay.HasValue && !_state.Pulling && Owner?.Network.Owner?.AimAngles is { } angles
-			&& Owner.Controller?.Mode is not SitMoveMode )
-		{
-			eye.Rotation = angles.ToRotation();
-			aim = eye;
-		}
+		var aim = CursorAim ?? eye;
 
 		var distance = PhysicsHold.ClampGrabDistance( _state.Body, _state.EndPoint, aim, _state.GrabDistance );
 		var position = aim.Position + aim.Forward * distance;
@@ -945,10 +974,17 @@ public partial class Physgun : Local.IPlayerEvents
 		_hold.Release();
 		DamageBlame.Blame( body.GameObject, Owner );
 
+		_launched = true;
+
+		// We only hold a ragdoll's root, launch every body or the rest just drags it back.
+		if ( GetRagdoll( body ) is { } ragdoll )
+		{
+			RagdollPush.Apply( ragdoll, force, Vector3.Zero );
+			return;
+		}
+
 		var mass = body.Mass;
 		body.ApplyImpulse( force.Normal * (mass * force.Length) );
 		body.PhysicsBody?.ApplyAngularImpulse( Vector3.Random * (mass * force.Length) );
-
-		_launched = true;
 	}
 }

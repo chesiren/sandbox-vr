@@ -1,7 +1,7 @@
 using Sandbox.UI;
 
 /// <summary>
-/// The screen HUD's <see cref="AmmoPickupFeed"/>, just above the held weapon's ammo, see <see cref="VRWeaponAmmo"/>.
+/// The screen HUD's <see cref="PickupFeed"/>, just above the held weapon's ammo, see <see cref="VRWeaponAmmo"/>.
 /// </summary>
 public sealed class VRAmmoPickups : VRHudPanel
 {
@@ -23,7 +23,7 @@ public sealed class VRAmmoPickups : VRHudPanel
 
 		if ( Panel is null || Panel.ChildrenCount > 0 ) return;
 
-		Panel.AddChild<AmmoPickupFeed>().AddClass( "vr" );
+		Panel.AddChild<PickupFeed>().AddClass( "vr" );
 	}
 
 	protected override void Place( Transform head )

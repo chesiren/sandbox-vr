@@ -65,6 +65,9 @@ public sealed class VitalsSection : HudSection
 	const float ReserveBottom = 8;
 	const float ReserveSpace = 62;
 	const float SecondaryLineSpacing = 28;
+	const float ReserveTrailing = 6;
+
+	const int MaxShownValue = 999;
 
 	const int MaxClipSegments = 12;
 	const float ClipBarWidth = 16;
@@ -91,7 +94,7 @@ public sealed class VitalsSection : HudSection
 
 	readonly DigitCounter _health = new();
 	readonly DigitCounter _armour = new();
-	readonly DigitCounter _ammo = new();
+	readonly DigitCounter _ammo = new() { Max = MaxShownValue };
 
 	IntText _reserveText, _secondaryText;
 
@@ -184,10 +187,24 @@ public sealed class VitalsSection : HudSection
 			painter.Translate( HideDistance * scale * hide, 0 );
 
 			var value = data.UsesClips ? data.Clip : data.Reserve;
-			var slots = data.UsesClips ? DigitCount( data.ClipMaxSize ) : 2;
+			var slots = data.UsesClips ? ShownLength( data.ClipMaxSize ) : 2;
 			var hasReserve = data.UsesClips || data.HasSecondary;
-			var digitsRight = MathF.Floor( bounds.Width - deadzone - sidePad - (hasReserve ? ReserveSpace * scale : 0) );
-			var statX = digitsRight - slots * SlotSize( scale ).x;
+
+			var reserveText = data.UsesClips ? _reserveText.Get( data.Reserve ) : null;
+			var secondaryText = data.HasSecondary ? _secondaryText.Get( data.Secondary ) : null;
+			var slashWidth = 0f;
+			var reserveSpace = 0f;
+			if ( hasReserve )
+			{
+				SetReserveStyle( painter );
+				slashWidth = painter.MeasureText( "/" ).x;
+				var textWidth = MathF.Max( reserveText is null ? 0 : painter.MeasureText( reserveText ).x, secondaryText is null ? 0 : painter.MeasureText( secondaryText ).x );
+				reserveSpace = MathF.Max( ReserveSpace * scale, MathF.Ceiling( ReserveGap * scale + slashWidth + textWidth + ReserveTrailing * scale ) );
+			}
+
+			_ammo.Update( value, slots );
+			var digitsRight = MathF.Floor( bounds.Width - deadzone - sidePad - reserveSpace );
+			var statX = digitsRight - _ammo.Length * SlotSize( scale ).x;
 
 			// one box around the whole counter: clip bar, digits and the reserve beside them
 			var contentLeft = data.UsesClips ? statX - MathF.Round( ClipBarGap * scale ) - MathF.Round( ClipBarWidth * scale ) : statX;
@@ -197,22 +214,21 @@ public sealed class VitalsSection : HudSection
 
 			DrawStat( painter, "AMMO", _ammo, value, slots, statX, textBottom, scale );
 
-			if ( data.UsesClips || data.HasSecondary )
+			if ( hasReserve )
 			{
-				painter.TextStyle = new TextStyle( HudStyle.Font, ReserveFontSize * ScaleToScreen, HudStyle.Brightened( Tinted( ReserveColor ), TextGain ) ) { FontWeight = 700, Alignment = TextFlag.LeftBottom };
+				SetReserveStyle( painter );
 
-				var slashWidth = painter.MeasureText( "/" ).x;
 				var columnX = digitsRight + MathF.Round( ReserveGap * scale ) + slashWidth;
 				var reserveBottom = textBottom - MathF.Round( ReserveBottom * scale );
 
-				if ( data.UsesClips )
+				if ( reserveText is not null )
 				{
 					painter.Text( "/", new Rect( columnX - slashWidth, 0, bounds.Width, reserveBottom ) );
-					painter.Text( _reserveText.Get( data.Reserve ), new Rect( columnX, 0, bounds.Width, reserveBottom ) );
+					painter.Text( reserveText, new Rect( columnX, 0, bounds.Width, reserveBottom ) );
 				}
 
-				if ( data.HasSecondary )
-					painter.Text( _secondaryText.Get( data.Secondary ), new Rect( columnX, 0, bounds.Width, reserveBottom - MathF.Round( SecondaryLineSpacing * scale ) ) );
+				if ( secondaryText is not null )
+					painter.Text( secondaryText, new Rect( columnX, 0, bounds.Width, reserveBottom - MathF.Round( SecondaryLineSpacing * scale ) ) );
 			}
 
 			if ( data.UsesClips )
@@ -226,6 +242,11 @@ public sealed class VitalsSection : HudSection
 	}
 
 	static Vector2 SlotSize( float scale ) => new( MathF.Ceiling( DigitWidth * scale ), MathF.Ceiling( DigitHeight * scale ) );
+
+	void SetReserveStyle( Painter painter )
+	{
+		painter.TextStyle = new TextStyle( HudStyle.Font, ReserveFontSize * ScaleToScreen, HudStyle.Brightened( Tinted( ReserveColor ), TextGain ) ) { FontWeight = 700, Alignment = TextFlag.LeftBottom };
+	}
 
 	void SetTitleStyle( Painter painter )
 	{
@@ -306,7 +327,7 @@ public sealed class VitalsSection : HudSection
 
 		var filled = clipMaxSize <= MaxClipSegments
 			? Math.Min( clip, slots )
-			: (int)MathF.Ceiling( slots * clip / (float)clipMaxSize );
+			: (int)Math.Ceiling( slots * (double)clip / clipMaxSize );
 
 		var gap = ClipSegmentGap * scale;
 		var height = (bar.Height - gap * (slots - 1)) / slots;
@@ -365,6 +386,8 @@ public sealed class VitalsSection : HudSection
 		return digits;
 	}
 
+	static int ShownLength( int value, int max = MaxShownValue ) => value > max ? DigitCount( max ) + 1 : DigitCount( Math.Max( value, 0 ) );
+
 	/// <summary>
 	/// Digit slots for one counter, each with one of the background variants picked randomly per digit
 	/// </summary>
@@ -377,6 +400,8 @@ public sealed class VitalsSection : HudSection
 		int[] _variants = Array.Empty<int>();
 		int _value = -1;
 		int _slots = -1;
+
+		public int Max { get; init; } = int.MaxValue;
 
 		public int Length => _glyphs.Length;
 		public int Variant( int i ) => _variants[i];
@@ -391,12 +416,14 @@ public sealed class VitalsSection : HudSection
 		public void Update( int value, int slots )
 		{
 			value = Math.Max( value, 0 );
+			if ( value > Max ) value = Max + 1;
 			if ( value == _value && slots == _slots ) return;
 
 			_value = value;
 			_slots = slots;
 
-			var length = Math.Max( slots, DigitCount( value ) );
+			var overflow = value > Max;
+			var length = Math.Max( slots, ShownLength( value, Max ) );
 			if ( length != _glyphs.Length )
 			{
 				_glyphs = new string[length];
@@ -405,11 +432,20 @@ public sealed class VitalsSection : HudSection
 					_variants[i] = RandomVariant();
 			}
 
-			var rest = value;
+			var rest = overflow ? Max : value;
+			var lastDigit = overflow ? length - 2 : length - 1;
 			for ( int i = length - 1; i >= 0; i-- )
 			{
-				var glyph = rest > 0 || i == length - 1 ? DigitStrings[rest % 10] : null;
-				rest /= 10;
+				string glyph;
+				if ( i > lastDigit )
+				{
+					glyph = "+";
+				}
+				else
+				{
+					glyph = rest > 0 || i == lastDigit ? DigitStrings[rest % 10] : null;
+					rest /= 10;
+				}
 
 				if ( _glyphs[i] == glyph ) continue;
 
@@ -424,6 +460,8 @@ public sealed class VitalsSection : HudSection
 	/// </summary>
 	struct IntText
 	{
+		static readonly string Overflow = $"{MaxShownValue}+";
+
 		int _value;
 		string _text;
 
@@ -432,7 +470,7 @@ public sealed class VitalsSection : HudSection
 			if ( _text is null || value != _value )
 			{
 				_value = value;
-				_text = value.ToString();
+				_text = value > MaxShownValue ? Overflow : value.ToString();
 			}
 
 			return _text;

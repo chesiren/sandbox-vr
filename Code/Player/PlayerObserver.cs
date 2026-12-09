@@ -128,7 +128,7 @@ internal sealed class PlayerObserver : Component
 	/// </summary>
 	static Vector3 CorpseCenter( Component target )
 	{
-		if ( target.Components.Get<SkinnedModelRenderer>().TryGetBoneTransform( "pelvis", out var tx ) )
+		if ( target.Components.TryGet( out SkinnedModelRenderer renderer ) && renderer.TryGetBoneTransform( "pelvis", out var tx ) )
 			return tx.Position + Vector3.Up * 25;
 
 		return target.WorldPosition;
@@ -136,6 +136,8 @@ internal sealed class PlayerObserver : Component
 
 	private void RotateAround( Component target )
 	{
+		if ( !target.Components.TryGet( out SkinnedModelRenderer _ ) )
+			return;
 
 		var e = EyeAngles;
 		e += Input.AnalogLook;
