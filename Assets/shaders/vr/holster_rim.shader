@@ -1,87 +1,26 @@
-HEADER
+// The VR holsters' bubble: see-through in the middle, glowing towards the rim. Its tint sets the glow colour, its alpha how strong it is.
+// HEADER: Description = "See-through bubble with a glowing rim, for the VR holsters. Its tint sets the glow colour, its alpha how strong it is.";
+
+import sbox.pass.v1;
+
+[Group( "Rim", 0 ), Order( 0 ), Range( 1.0, 12.0 )] float RimPower = 5.0;
+
+[shader( "vertex" )]
+PixelInput MainVs( VertexInput i )
 {
-	Description = "See-through bubble with a glowing rim, for the VR holsters. Its tint sets the glow colour, its alpha how strong it is.";
+	return FinalizeVertex( ProcessVertex( i ) );
 }
 
-FEATURES
+// Translucent and casts no shadows, so the holster never hides what's slotted in it
+[Blend( BlendMode.Alpha ), NoDepthWrite, Translucent, ShaderFlag( "DoNotCastShadows" )]
+[shader( "pixel" )]
+float4 MainPs( PixelInput i ) : SV_Target0
 {
-	#include "common/features.hlsl"
-}
+	float3 position = i.vPositionWithOffsetWs + g_vHighPrecisionLightingOffsetWs.xyz;
+	float3 view = CalculatePositionToCameraDirWs( position );
+	float rim = pow( 1.0 - saturate( dot( normalize( i.vNormalWs ), view ) ), RimPower );
 
-MODES
-{
-	Forward();
-	Depth();
-	ToolsShadingComplexity( "tools_shading_complexity.shader" );
-}
-
-COMMON
-{
-	#ifndef S_ALPHA_TEST
-	#define S_ALPHA_TEST 0
-	#endif
-	#ifndef S_TRANSLUCENT
-	#define S_TRANSLUCENT 1
-	#endif
-
-	#include "common/shared.hlsl"
-}
-
-struct VertexInput
-{
-	#include "common/vertexinput.hlsl"
-};
-
-struct PixelInput
-{
-	#include "common/pixelinput.hlsl"
-	float4 vTintColor : COLOR1;
-	#if ( PROGRAM == VFX_PROGRAM_PS )
-		bool vFrontFacing : SV_IsFrontFace;
-	#endif
-};
-
-VS
-{
-	#include "common/vertex.hlsl"
-
-	PixelInput MainVs( VertexInput v )
-	{
-		PixelInput i = ProcessVertex( v );
-
-		ExtraShaderData_t extraShaderData = GetExtraPerInstanceShaderData( v.nInstanceTransformID );
-		i.vTintColor = extraShaderData.vTint;
-
-		return FinalizeVertex( i );
-	}
-}
-
-PS
-{
-	#include "common/pixel.hlsl"
-	RenderState( CullMode, F_RENDER_BACKFACES ? NONE : DEFAULT );
-
-	float4 MainPs( PixelInput i ) : SV_Target0
-	{
-		Material m = Material::Init( i );
-
-		// Fresnel: clear in the middle, white towards the edge
-		float3 toCamera = CalculatePositionToCameraDirWs( i.vPositionWithOffsetWs.xyz + g_vHighPrecisionLightingOffsetWs.xyz );
-		float rim = pow( 1.0 - saturate( dot( normalize( i.vNormalWs ), normalize( toCamera ) ) ), 5 );
-
-		m.Albedo = i.vTintColor.rgb;
-		m.Normal = TransformNormal( float3( 0, 0, 1 ), i.vNormalWs, i.vTangentUWs, i.vTangentVWs );
-		m.Roughness = 1;
-		m.Metalness = 0;
-		m.AmbientOcclusion = 1;
-		m.TintMask = 0;
-		m.Emission = i.vTintColor.rgb * rim;
-		m.Opacity = saturate( rim * i.vTintColor.a );
-
-		m.WorldTangentU = i.vTangentUWs;
-		m.WorldTangentV = i.vTangentVWs;
-		m.TextureCoords = i.vTextureCoords.xy;
-
-		return ShadingModelStandard::Shade( m );
-	}
+	// The object's tint
+	float4 tint = i.vVertexColor;
+	return float4( tint.rgb, saturate( rim * tint.a ) );
 }
