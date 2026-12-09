@@ -1,5 +1,32 @@
 # Changelog
 
+## 10 December 2026
+
+### s&box 26.12.08
+
+Merged in from Facepunch. What they added:
+
+- **Context menu**: rebuilt for Sandbox, with a breakability option on props. The old signal menus are gone, since pips do their job now.
+- **More pips**: mid pips that delay or invert a signal, and an object's children grouped under its pip.
+- You spawn with a pistol, and no longer keep the weapons from your last game.
+- **Vehicles**: tyre slip and a rear-wheel handbrake, wheels driven in the air, less snagging on obstacles, and getting out of a seat no longer launches or kills you in multiplayer.
+- NPCs patrol by default instead of standing at their post, and no longer walk at a crawl.
+- A tintable alien player model and new clothing items.
+- The physgun handles ragdolls better, the gravity gun punts with an effect, weapons ease from deploy into aim, and the Face Poser works on players.
+- Free cam handles like Garry's Mod, with roll and a reset key.
+- Mute any other player from their player card.
+- New depth of field and bloom, a refreshed damage indicator, new props, an updated Flatgrass, and lights that reach up to 10000 units.
+- Fixes: noclipping players no longer bump props for everyone else or take fall damage, the material and colour tools no longer paint a vehicle's driver, and a physgun holding you no longer lets you sit down.
+- Network updates go out at 60 Hz, and scripts, addons and the game load faster.
+
+### VR
+
+- **Tools step aside**: with the tool gun in its pouch or a menu open, its grids, placement previews and outlines leave the world, and the tool info above your hand hides.
+- A weapon in its pouch no longer shows an aim line or dot.
+- The menu lasers no longer draw over the spawn menu when they pass behind it.
+- Other players no longer see you without a head.
+- Players joining a VR host no longer get the host's HUD floating in front of its head.
+
 ## 3 December 2026
 
 ### s&box 26.12.01
