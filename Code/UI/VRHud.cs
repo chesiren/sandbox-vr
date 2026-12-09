@@ -208,19 +208,19 @@ public sealed class VRHud : Component
 		_input.RightMouseAction = "attack2";
 		_input.VRHandSource = VRMode.LeftHanded ? VRHand.HandSources.Left : VRHand.HandSources.Right;
 
+		// Opaque, so the menu panel hides whatever part of a laser passes behind it. Translucent, they were sorted against the
+		// panel by their centres and could draw over the menu from behind it
 		_laser = _pointer.AddComponent<LineRenderer>();
 		_laser.UseVectorPoints = true;
 		_laser.Width = 0.25f;
-		_laser.Color = Color.White.WithAlpha( 0.6f );
+		_laser.Color = Color.White;
 		_laser.CastShadows = false;
-		_laser.Opaque = false;
 
 		_spawnLaser = _pointer.AddComponent<LineRenderer>();
 		_spawnLaser.UseVectorPoints = true;
 		_spawnLaser.Width = 0.25f;
-		_spawnLaser.Color = Color.Cyan.WithAlpha( 0.6f );
+		_spawnLaser.Color = Color.Cyan;
 		_spawnLaser.CastShadows = false;
-		_spawnLaser.Opaque = false;
 
 		_yaw = float.NaN;
 
