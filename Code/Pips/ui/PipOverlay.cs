@@ -38,7 +38,7 @@ internal sealed class PipOverlay : Panel
 	internal bool IsScrubbing => _draggedScrub.IsValid();
 
 	internal GameObject HoveredTarget { get; private set; }
-	PipOption HoveredOption { get; set; }
+	internal PipOption HoveredOption { get; private set; }
 	PipWireMarker HoveredMarker { get; set; }
 	internal bool HasPip( GameObject target ) => _pips.ContainsKey( target );
 

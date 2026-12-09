@@ -173,6 +173,7 @@
 
     PipOverlay _pipOverlay;
     internal GameObject HoveredPip => _pipOverlay?.HoveredTarget;
+    internal PipOption HoveredOption => _pipOverlay?.HoveredOption;
     internal bool TryActivateHoveredPip() => _pipOverlay?.TryActivateHovered() == true;
     internal bool IsScrubbing => _pipOverlay?.IsScrubbing == true;
     internal Guid PendingMidPipId { get; set; }
