@@ -259,6 +259,7 @@ public sealed partial class VRPlayer
 		}
 
 		PlaceHeldWeapon();
+		UpdateForeignViewModel();
 		HideGunForWheel();
 	}
 
@@ -303,8 +304,8 @@ public sealed partial class VRPlayer
 
 	/// <summary>
 	/// The world model hangs off the hand's hold bone, which the animation moves around per hold type - so with the
-	/// hand on the controller it pointed anywhere. Put it straight on the controller instead: grip in the palm,
-	/// barrel along where the controller aims, which is also where it shoots.
+	/// hand on the controller it pointed anywhere. Hang it off the controller instead, as if that were the bone: grip
+	/// in the palm, barrel along where the controller aims, which is also where it shoots.
 	/// </summary>
 	void PlaceHeldWeapon()
 	{
@@ -315,7 +316,7 @@ public sealed partial class VRPlayer
 			return;
 		}
 
-		weapon.WorldModel.WorldTransform = HeldWeaponTransform;
+		PlaceWorldModel( weapon.WorldModel, HeldWeaponTransform );
 
 		// What sits on the weapon goes with it, from the same pose at the same moment, or it trails behind
 		if ( IsLocalVR )

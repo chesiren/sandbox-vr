@@ -107,11 +107,18 @@ public sealed partial class VRPlayer : Component, ICameraModifier, PlayerControl
 	protected override void OnDestroy()
 	{
 		DestroyGunplayHands();
+		DestroyViewModelEye();
 
 		if ( !IsLocalVR ) return;
 
 		if ( Controller.IsValid() )
 			Controller.EyeDistanceFromTop = _defaultEyeDistance;
+
+		if ( Scene.Camera.IsValid() )
+		{
+			Scene.Camera.RenderExcludeTags.Remove( "viewmodel" );
+			Scene.Camera.RenderExcludeTags.Remove( "ui" );
+		}
 	}
 
 	/// <summary>
@@ -299,7 +306,7 @@ public sealed partial class VRPlayer : Component, ICameraModifier, PlayerControl
 		var head = Head;
 
 		var angles = head.Rotation.Angles();
-		Controller.EyeAngles = angles.WithRoll( 0 );
+		Controller.EyeAngles = ForeignWeaponEyeAngles() ?? angles.WithRoll( 0 );
 
 		// Put the engine's eye height on the real head
 		var headHeight = head.Position.z - WorldPosition.z;
@@ -325,8 +332,24 @@ public sealed partial class VRPlayer : Component, ICameraModifier, PlayerControl
 		camera.TargetEye = StereoTargetEye.Both;
 		camera.RenderExcludeTags.Remove( "firstperson" );
 
+		// View models and the weapon HUD painted on the screen would be stuck in front of the eyes (see
+		// VRPlayer.ForeignWeapons.cs), our own weapons already skip both
+		camera.RenderExcludeTags.Add( "viewmodel" );
+		camera.RenderExcludeTags.Add( "ui" );
+
 		// Shakes and punches make people sick in a headset
 		if ( CameraEffectSystem.Get( Scene ) is { } effects )
 			effects.Scale = 0;
+
+		if ( HeldViewModelFov( view.FieldOfView ) is { } fov )
+			view.FieldOfView = fov;
+	}
+
+	// After every weapon placed its view model
+	void ICameraModifier.PostCameraSetup( CameraComponent camera, in CameraView view )
+	{
+		if ( !IsLocalVR || Scene.Camera != camera ) return;
+
+		PlaceHeldViewModel();
 	}
 }
