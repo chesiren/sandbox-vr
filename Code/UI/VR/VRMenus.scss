@@ -262,6 +262,19 @@
 		}
 	}
 
+	// Upstream's empty state fills the whole page, which pushes the mount button below it and squashes it. Sized to
+	// its content, the two are centred together
+	MountGamePanel SpawnMenuEmptyState
+	{
+		height: auto;
+		flex-shrink: 0;
+	}
+
+	MountGamePanel UIButton.button
+	{
+		flex-shrink: 0;
+	}
+
 	UILoadingState .title
 	{
 		font-size: $vr-font;
