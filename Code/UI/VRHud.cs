@@ -463,8 +463,8 @@ public sealed class VRHud : Component
 		KeepPopupsOnPanel();
 		UpdateMenuPanel();
 
-		// The tool gun has its own aim line in the inspect menu, the laser only shows on the menu
-		var toolgun = VRPlayer.Local?.ToolgunInInspect == true;
+		// The tool gun has its own aim line in the menus, the laser only shows on them
+		var toolgun = VRPlayer.Local?.ToolgunInMenu == true;
 		var showLaser = (menuOpen && !toolgun) || IsPointing || VRKeyboard.IsOpen;
 		_laser.Enabled = showLaser;
 

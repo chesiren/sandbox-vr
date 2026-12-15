@@ -61,7 +61,7 @@ public sealed class VRAimDot : Component
 		foreach ( var dot in _dots ) dot.Enabled = false;
 
 		var vr = VRPlayer.Local;
-		if ( vr is null || !Hud.IsVisible( HudElement.Crosshair ) || vr.PointingAtUI || (SpawnMenuHost.IsOpen && !vr.ToolgunInInspect) || vr.WheelOpen ) return;
+		if ( vr is null || !Hud.IsVisible( HudElement.Crosshair ) || vr.PointingAtUI || (SpawnMenuHost.IsOpen && !vr.ToolgunInMenu) || vr.WheelOpen ) return;
 
 		var tint = Scene.Get<HudLayer>()?.CurrentTint ?? HudLayer.DefaultTint;
 		var weapon = vr.Player.GetComponent<PlayerInventory>()?.ActiveWeapon;

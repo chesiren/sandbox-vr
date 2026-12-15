@@ -4,15 +4,15 @@ public sealed partial class VRPlayer
 {
 	/// <summary>
 	/// While true, the dominant trigger clicks UI instead of firing: a menu is open or the laser is on the HUD. With
-	/// <see cref="ToolgunInInspect"/>, only while the laser is on the menu.
+	/// <see cref="ToolgunInMenu"/>, only while the laser is on the menu.
 	/// </summary>
-	public bool PointingAtUI => IsLocalVR && (VRHud.IsPointing || (SpawnMenuHost.IsOpen && !ToolgunInInspect) || VRKeyboard.IsOpen);
+	public bool PointingAtUI => IsLocalVR && (VRHud.IsPointing || (SpawnMenuHost.IsOpen && !ToolgunInMenu) || VRKeyboard.IsOpen);
 
 	/// <summary>
-	/// The inspect menu is up with the tool gun out. As on a screen, the tool gun then works on the world around the
-	/// menu, and stays in the hand.
+	/// The spawn or inspect menu is up with the tool gun out. The tool gun then works on the world around the menu, and
+	/// stays in the hand, so a tool can be picked and used without closing the menu.
 	/// </summary>
-	public bool ToolgunInInspect => IsLocalVR && InspectCursor.IsOpen && InspectCursor.ActiveWeapon is Toolgun;
+	public bool ToolgunInMenu => IsLocalVR && SpawnMenuHost.IsOpen && InspectCursor.ActiveWeapon is Toolgun;
 
 	/// <summary>
 	/// The weapon wheel is open, see <see cref="VRWeaponWheel"/>. The stick neither turns nor jumps while the hand picks.
