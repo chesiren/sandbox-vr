@@ -167,7 +167,9 @@ public sealed class VRHud : Component
 
 		var watchBack = VRHudPanel.Create<VRWatchBack>( "VR Watch Back" );
 		foreach ( var feed in hud.GetComponentsInChildren<Feed>( true ) ) feed.GameObject.SetParent( watchBack.GameObject );
-		foreach ( var voices in hud.GetComponentsInChildren<Facepunch.UI.Voices>( true ) ) voices.GameObject.SetParent( watchBack.GameObject );
+		var voices = new GameObject( watchBack.GameObject, true, "VR Voices" );
+		voices.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+		voices.AddComponent<VRVoices>();
 
 		var ownerPlate = VRHudPanel.Create<VROwnerPlate>( "VR Owner Plate" );
 		foreach ( var label in hud.GetComponentsInChildren<OwnerLabel>( true ) ) label.GameObject.SetParent( ownerPlate.GameObject );

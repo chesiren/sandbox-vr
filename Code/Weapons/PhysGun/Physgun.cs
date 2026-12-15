@@ -167,11 +167,6 @@ public partial class Physgun : Local.IPlayerEvents
 		/// </summary>
 		public Vector3 PullApex { get; set; }
 
-		/// <summary>
-		/// Gravity pulls only: how strongly the object is pulled, depending on how well we aim at it.
-		/// </summary>
-		public float PullStrength { get; set; }
-
 		public readonly Vector3 EndPoint
 		{
 			get
@@ -197,7 +192,41 @@ public partial class Physgun : Local.IPlayerEvents
 
 	[Sync] public GrabState _state { get; set; } = default;
 
-	[Sync] public GrabState _stateHovered { get; set; } = default;
+	/// <summary>
+	/// What we're aiming at. Whoever controls the physgun works it out in full every frame, everyone else
+	/// gets <see cref="HoveredSync"/>.
+	/// </summary>
+	public GrabState _stateHovered
+	{
+		get => IsProxy ? HoveredSync : _hovered;
+		set
+		{
+			_hovered = value;
+			HoveredSync = ToHoveredSync( value );
+		}
+	}
+
+	GrabState _hovered;
+
+	/// <summary>
+	/// The parts of <see cref="_stateHovered"/> other machines use. It leaves out everything that follows
+	/// the aim, so it only changes with the target and they aren't sent it on every camera move.
+	/// </summary>
+	[Sync] private GrabState HoveredSync { get; set; }
+
+	static GrabState ToHoveredSync( in GrabState hovered )
+	{
+		var sync = new GrabState { GameObject = hovered.GameObject, Pulling = hovered.Pulling };
+
+		// The pull force needs to know where it pulls from and to, which stay put while we're locked on.
+		if ( IsPullLock( hovered ) )
+		{
+			sync.LocalOffset = hovered.LocalOffset;
+			sync.PullApex = hovered.PullApex;
+		}
+
+		return sync;
+	}
 
 	[Sync] private Ray? CursorRay { get; set; }
 	[Sync( SyncFlags.Interpolate )] private Transform MountedAim { get; set; }
@@ -296,7 +325,7 @@ public partial class Physgun : Local.IPlayerEvents
 		{
 			var muzzle = HasOwner ? GetMuzzleTransform() : CurrentAimTransform;
 			var end = _state.EndPoint;
-			var endNormal = _stateHovered.EndNormal;
+			var endNormal = _state.EndNormal;
 
 			if ( !_state.IsValid() && HasOwner && !IsProxy )
 			{
@@ -616,7 +645,7 @@ public partial class Physgun : Local.IPlayerEvents
 	{
 		_state = default;
 		var pullLock = _stateHovered;
-		_stateHovered = default;
+		_hovered = default; // not the synced one, clearing and setting it again would send it every frame
 		var found = FindGrabbedBody( aim, pulling );
 		_stateHovered = pulling ? UpdatePullLock( pullLock, found, aim ) : found;
 
@@ -746,6 +775,15 @@ public partial class Physgun : Local.IPlayerEvents
 		}
 
 		DamageBlame.Blame( _held, Owner );
+
+		// Walking resolves static contacts from the velocity before physics, discarding joint impulses near the floor.
+		if ( _held.GetComponent<PlayerController>() is { } controller )
+		{
+			controller.PreventGrounding( 0.1f );
+			var delta = GetHoldTarget().Position - _state.EndPoint;
+			controller.Body.Velocity = (delta / MathF.Max( 0.05f, Time.Delta )).ClampLength( LaunchForce );
+			return;
+		}
 
 		if ( !_hold.IsHolding )
 		{
@@ -892,7 +930,7 @@ public partial class Physgun : Local.IPlayerEvents
 		if ( go.Tags.Has( "npc" ) )
 			return;
 
-		FreezeEffect.Play( go, true, IsProxy ? null : [go] );
+		FreezeEffect.Play( go, true, BeamColor, IsProxy ? null : [go] );
 
 		if ( body.IsProxy ) return;
 
@@ -923,7 +961,7 @@ public partial class Physgun : Local.IPlayerEvents
 		if ( !IsProxy || !body.IsProxy )
 			PhysicsHold.GetConnectedBodies( body.GameObject, bodies );
 
-		FreezeEffect.Play( body.GameObject, false, IsProxy ? null : bodies.Select( x => x.GameObject ) );
+		FreezeEffect.Play( body.GameObject, false, BeamColor, IsProxy ? null : bodies.Select( x => x.GameObject ) );
 
 		if ( IsProxy && body.IsProxy ) return;
 
@@ -961,11 +999,19 @@ public partial class Physgun : Local.IPlayerEvents
 		modelPhysics.MotionEnabled = true;
 	}
 
-	[Rpc.Host( NetFlags.OwnerOnly )]
 	void Launch( Rigidbody body, Vector3 force )
 	{
 		if ( !body.IsValid() ) return;
-		if ( body.IsProxy ) return;
+
+		// Release and launch on the same machine that moves the held body.
+		using ( Rpc.FilterInclude( body.Network?.Owner ?? Connection.Host ) )
+			LaunchOnOwner( body, force );
+	}
+
+	[Rpc.Broadcast( NetFlags.OwnerOnly )]
+	void LaunchOnOwner( Rigidbody body, Vector3 force )
+	{
+		if ( !body.IsValid() || body.IsProxy ) return;
 		if ( !AllowsGrab( body.GameObject ) ) return;
 
 		// We already launched.
@@ -975,6 +1021,13 @@ public partial class Physgun : Local.IPlayerEvents
 		DamageBlame.Blame( body.GameObject, Owner );
 
 		_launched = true;
+
+		if ( body.GetComponent<PlayerController>() is { } controller )
+		{
+			controller.PreventGrounding( 0.3f );
+			body.Velocity = force.Normal * LaunchForce;
+			return;
+		}
 
 		// We only hold a ragdoll's root, launch every body or the rest just drags it back.
 		if ( GetRagdoll( body ) is { } ragdoll )

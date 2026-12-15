@@ -92,6 +92,7 @@ public sealed class WeldTool : BaseConstraintToolMode
 
 		if ( Input.Pressed( "attack1" ) )
 		{
+			if ( !LimitsSystem.CanPlace( this ) ) return;
 			CreateRotatedWeld( Point1, Point2, _easyModeAngle );
 			ShootEffects( Point2 );
 			OnConstraintSubmitted( Point1, Point2 );
@@ -215,6 +216,11 @@ public sealed class WeldTool : BaseConstraintToolMode
 		foreach ( var joint in linked.GetComponentsInChildren<FixedJoint>( true ) )
 			if ( linked == target || joint.Body?.Root == target )
 				yield return joint.GameObject;
+
+		// Wheels hang off their body by a wheel joint. Removing it takes the wheel off.
+		foreach ( var joint in linked.GetComponentsInChildren<WheelJoint>( true ) )
+			if ( linked == target || joint.Body?.Root == target )
+				yield return joint.GameObject;
 	}
 
 
@@ -240,6 +246,7 @@ public sealed class WeldTool : BaseConstraintToolMode
 		joint.AngularFrequency = Rigid ? 0 : 10;
 		joint.LinearFrequency = Rigid ? 0 : 10;
 
+		SetOwner( go2, go1 );
 		go2.NetworkSpawn();
 		go1.NetworkSpawn();
 

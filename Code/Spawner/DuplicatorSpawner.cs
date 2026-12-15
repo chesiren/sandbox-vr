@@ -28,6 +28,7 @@ public sealed class DuplicatorSpawner : ISpawner
 	private BuilderDupe.Contents _builderBlocks;
 	private (BuilderShapeKey Key, BBox Bounds)?[] _previewBlocks;
 	private ObjectInspection _inspection;
+	internal LimitsSystem.DupeLimitCounts LimitCounts { get; set; }
 
 	internal IDisposable InspectSerializedObjects()
 	{
@@ -314,8 +315,8 @@ public sealed class DuplicatorSpawner : ISpawner
 		}
 
 		// Only the objects are copied: that shares their parsed text until something reads them
-		var objects = Dupe.Objects.DeepClone().AsArray();
-		SceneUtility.MakeIdGuidsUnique( new JsonObject { [nameof( DuplicationData.Objects )] = objects } );
+		var objects = Dupe?.Objects?.DeepClone().AsArray();
+		if ( !DuplicationData.PreparePaste( objects, scene ) ) return [];
 
 		var results = new List<GameObject>();
 		var completed = false;
@@ -340,12 +341,17 @@ public sealed class DuplicatorSpawner : ISpawner
 
 					var go = new GameObject( scene, false );
 					results.Add( go );
-					go.Deserialize( obj, new GameObject.DeserializeOptions { TransformOverride = world } );
+					go.Deserialize( obj, new GameObject.DeserializeOptions { TransformOverride = world, DisableScripts = true } );
 
 					if ( !IsSpawnContextValid( scene, player, owner ) ) return new List<GameObject>();
 					if ( !go.IsValid() || go.IsDestroyed ) continue;
 
 					Ownable.Set( go, owner );
+
+					// Constraints can have their own owner, which takes priority over the root.
+					foreach ( var child in go.GetComponentsInChildren<Ownable>( includeDisabled: true, includeSelf: false ) )
+						child.Owner = owner;
+
 					go.NetworkSpawn( true, null );
 				}
 			}

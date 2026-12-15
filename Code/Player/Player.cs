@@ -73,14 +73,14 @@ public sealed partial class Player : Component, Component.IDamageable, PlayerCon
 	}
 
 	/// <summary>
-	/// The HUD elements the player wants hidden right now: everything in freecam, otherwise whatever the held weapon hides
+	/// The HUD elements the player wants hidden right now: everything in Photo Mode, otherwise whatever the held weapon hides.
 	/// </summary>
 	public HudElement HiddenHud
 	{
 		get
 		{
-			var freeCam = Scene.Get<FreeCamGameObjectSystem>();
-			if ( freeCam.IsActive )
+			var photoMode = Scene.Get<PhotoModeSystem>();
+			if ( photoMode.IsActive )
 				return HudElement.All;
 
 			var weapon = GetComponent<PlayerInventory>()?.ActiveWeapon;
@@ -118,7 +118,7 @@ public sealed partial class Player : Component, Component.IDamageable, PlayerCon
 	}
 
 	/// <summary>
-	/// Feeds <see cref="HiddenHud"/> into the HUD visibility event, so the camera weapon and freecam
+	/// Feeds <see cref="HiddenHud"/> into the HUD visibility event, so the camera weapon and Photo Mode
 	/// hide the HUD through the same path addons use. Panels ask through <see cref="Hud.IsVisible"/>.
 	/// </summary>
 	void IHudEvents.OnHudVisibility( ref HudElement hidden )
@@ -401,7 +401,7 @@ public sealed partial class Player : Component, Component.IDamageable, PlayerCon
 		}
 
 		if ( createRagdoll )
-			CreateRagdoll( RagdollPush.FromDamage( d, GameObject, 1024, 2048 ) );
+			CreateRagdoll( RagdollPush.FromDamage( d, GameObject ) );
 
 		//
 		// Ghost and say goodbye to the player
@@ -518,7 +518,7 @@ public sealed partial class Player : Component, Component.IDamageable, PlayerCon
 	/// </summary>
 	private void PressAnalog( string action, float value, float deadzone )
 	{
-		var amount = ((value - deadzone) / (1.0f - deadzone)).Clamp( 0.0f, 1.0f );
+		var amount = value.LerpInverse( deadzone, 1.0f );
 		if ( Input.Down( action ) )
 			amount = 1.0f;
 		else if ( amount > 0.0f )
@@ -630,7 +630,7 @@ public sealed partial class Player : Component, Component.IDamageable, PlayerCon
 		if ( !PlayerData.IsValid() ) return;
 		if ( IsSpawnProtected ) return;
 
-		var blamed = DamageBlame.Find( dmg );
+		var blamed = DamageBlame.Find( dmg, GameObject );
 
 		// with PvP off, other players can't hurt us or push us with explosions, unless a damage listener allows it
 		var pvpBlocked = !ServerSettings.AllowPvp && blamed.IsValid() && blamed != this;

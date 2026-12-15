@@ -40,7 +40,7 @@ public sealed class PressableSection : HudSection
 	const float GlowAmount = 0.75f;
 
 	static readonly Color KeyTextColor = new( 0.07f, 0.07f, 0.07f );
-	static readonly Color DimContent = Color.White.WithAlpha( 0.51f ); // a hint that can't be pressed right now
+	static readonly Color DisabledContent = new Color( 0.6f, 0.6f, 0.6f, 0.75f ); // a hint that can't be pressed right now
 
 	Component.IPressable.Tooltip _shown;
 	float _fade;
@@ -166,13 +166,13 @@ public sealed class PressableSection : HudSection
 		painter.Translate( -center );
 
 		var enabled = _shown.Enabled;
-		var color = enabled ? HudStyle.Brightened( Tinted( Color.White ), DigitGain * GlowAmount ) : Tinted( DimContent );
+		var color = enabled ? HudStyle.Brightened( Tinted( Color.White ), DigitGain * GlowAmount ) : DisabledContent;
 
 		if ( _keyGlyph is { } glyph )
 		{
 			// Streaming only hears of what the engine draws itself
 			glyph.MarkUsed( (int)_key.Width );
-			painter.Texture( glyph, _key, enabled ? Color.White : DimContent );
+			painter.Texture( glyph, _key, enabled ? Color.White : DisabledContent );
 		}
 		else if ( _key.Width > 0 )
 		{

@@ -38,7 +38,15 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 	/// <summary>
 	/// The object we're carrying
 	/// </summary>
-	[Sync] public GameObject Held { get; private set; }
+	public GameObject Held
+	{
+		get => _pickup.Held;
+		private set => _pickup = _pickup with { Held = value };
+	}
+
+	readonly record struct CarryPickup( GameObject Held, int Serial );
+
+	[Sync] CarryPickup _pickup { get; set; }
 
 	public Rigidbody HeldBody => Held?.GetComponent<Rigidbody>();
 
@@ -87,10 +95,7 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 	/// </summary>
 	BaseCombatWeapon _weaponBeforeCarry;
 
-	/// <summary>
-	/// How long a client waits for the host to put away <see cref="_weaponBeforeCarry"/> before taking it as refused.
-	/// </summary>
-	const float HolsterTimeout = 1.0f;
+	bool _hostHolsters;
 
 	/// <summary>
 	/// The object our joint is moving, so we can tell it when we let go.
@@ -99,6 +104,7 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 	bool _thrown;
 
 	GameObject _refused;
+	int _pickupSerial;
 	GameObject Claim => Networking.IsHost && IsProxy ? _simulated : Held;
 
 	/// <summary>
@@ -121,6 +127,9 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 			ControlHeld();
 			return;
 		}
+
+		// The held object was destroyed
+		if ( Held is not null ) Drop();
 
 		IsRotating = false;
 		BlockAttack();
@@ -147,7 +156,7 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 
 		// A weapon coming out drops what's carried - not in VR, where the weapon stays out and the other hand carries
 		var active = Player.GetComponent<PlayerInventory>()?.ActiveWeapon;
-		if ( active.IsValid() && VRPlayer.Get( Player ) is null && (active != _weaponBeforeCarry || _timeSincePickup > HolsterTimeout) )
+		if ( !_hostHolsters && active.IsValid() && VRPlayer.Get( Player ) is null )
 		{
 			_weaponBeforeCarry = null;
 			Drop();
@@ -222,6 +231,7 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 	{
 		var body = HeldBody;
 		if ( !body.IsValid() || !body.MotionEnabled || !body.PhysicsBody.IsValid() ) return false;
+		if ( !HasHostAuthority( body ) ) return false;
 		if ( Player.IsSeated ) return false;
 
 		if ( Player.Controller.GroundObject?.Root == Held.Root ) return false;
@@ -261,6 +271,7 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 	{
 		if ( !AllowCarry ) return false;
 		if ( !body.IsValid() || !body.MotionEnabled || !body.PhysicsBody.IsValid() ) return false;
+		if ( !HasHostAuthority( body ) ) return false;
 
 		var go = body.GameObject;
 		if ( go.Root == GameObject.Root ) return false;
@@ -296,9 +307,12 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 	{
 		if ( IsProxy || IsCarrying ) return false;
 		if ( !CanCarry( body ) ) return false;
-		if ( !Holster() ) return false;
 
-		Held = body.GameObject;
+		_hostHolsters = !Networking.IsHost && (body.IsProxy || (!body.Network.Active && !IsLocalOnly( body.GameObject )));
+		if ( _hostHolsters ) _weaponBeforeCarry = Player.GetComponent<PlayerInventory>()?.ActiveWeapon;
+		else if ( !Holster() ) return false;
+
+		_pickup = new CarryPickup( body.GameObject, _pickup.Serial + 1 );
 
 		_grabOffset = HoldFrame.Inverse * body.WorldRotation;
 		_targetOffset = AlignRotation( _grabOffset, AlignCosine );
@@ -307,6 +321,8 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 		_holdTarget = GetHoldTarget();
 		_timeSincePickup = 0;
 		_rotateBlocked = true;
+		_attackBlocked = true;
+		BlockAttack();
 
 		VRMode.PulseGrip();
 
@@ -372,7 +388,7 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 	/// </summary>
 	public void Drop()
 	{
-		if ( IsProxy || !IsCarrying ) return;
+		if ( IsProxy || Held is null ) return;
 
 		Held = null;
 		IsRotating = false;
@@ -380,7 +396,8 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 
 		VRMode.PulseGrip( 0.2f );
 
-		Unholster();
+		if ( _hostHolsters ) _weaponBeforeCarry = null;
+		else Unholster();
 	}
 
 	/// <summary>
@@ -496,6 +513,14 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 
 	protected override void OnFixedUpdate()
 	{
+		if ( _pickupSerial != _pickup.Serial )
+		{
+			ReleaseHold();
+			_pickupSerial = _pickup.Serial;
+			_refused = null;
+			_thrown = false;
+		}
+
 		var body = HeldBody;
 
 		if ( body.IsValid() && body.PhysicsBody.IsValid() )
@@ -509,20 +534,34 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 		{
 			ReleaseHold();
 			_thrown = false;
-			_refused = null;
+			if ( Networking.IsHost && IsProxy && Held.IsValid() && _refused != Held )
+			{
+				_refused = Held;
+				RefuseCarry( Held, _pickup.Serial );
+			}
 			return;
 		}
 
 		if ( _thrown ) return;
 
+		// VR players carry with a free hand while their weapon stays out
+		var active = Player.GetComponent<PlayerInventory>()?.ActiveWeapon;
+		if ( Networking.IsHost && IsProxy && _hold.IsHolding && active.IsValid() && VRPlayer.Get( Player ) is null )
+		{
+			ReleaseHold();
+			_refused = Held;
+			RefuseCarry( Held, _pickup.Serial );
+			return;
+		}
+
 		if ( !_hold.IsHolding )
 		{
 			// The holder asked for this on their own machine, check it again before we move it for them
 			if ( _refused == Held ) return;
-			if ( IsProxy && (!CanCarry( body ) || !IsInReach( body )) )
+			if ( IsProxy && (!CanCarry( body ) || !IsInReach( body ) || (Networking.IsHost && !Holster())) )
 			{
 				_refused = Held;
-				RefuseCarry( Held );
+				if ( Networking.IsHost ) RefuseCarry( Held, _pickup.Serial );
 				return;
 			}
 
@@ -553,16 +592,33 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 	}
 
 	[Rpc.Owner]
-	void RefuseCarry( GameObject held )
+	void RefuseCarry( GameObject held, int serial )
 	{
 		// They may have let go and picked up something else since
-		if ( Held == held ) Drop();
+		if ( Held == held && _pickup.Serial == serial ) Drop();
 	}
 
 	Transform ClampToReach( Transform target )
 	{
 		var eye = Player.AimTransform.Position;
 		return target.WithPosition( eye + (target.Position - eye).ClampLength( MaxReach ) );
+	}
+
+	static bool HasHostAuthority( Rigidbody body )
+	{
+		var owner = body.GameObject.Network.OwnerId;
+		return owner == Guid.Empty || owner == Connection.Host?.Id;
+	}
+
+	// Client-only props can put their rigidbodies on child objects.
+	static bool IsLocalOnly( GameObject go )
+	{
+		for ( ; go.IsValid() && go is not Sandbox.Scene; go = go.Parent )
+		{
+			if ( go.Flags.Contains( GameObjectFlags.NotNetworked ) ) return true;
+		}
+
+		return false;
 	}
 
 	static bool CanSimulate( Rigidbody body )
@@ -581,6 +637,8 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 	{
 		_hold.Release();
 
+		if ( IsProxy && _weaponBeforeCarry is not null ) Unholster();
+
 		var held = _simulated;
 		_simulated = null;
 
@@ -591,6 +649,7 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 
 	protected override void OnDisabled()
 	{
+		_weaponBeforeCarry = null;
 		ReleaseHold();
 
 		if ( !IsProxy ) Held = null;
@@ -598,7 +657,6 @@ public sealed class PlayerCarry : Component, Local.IPlayerEvents
 		IsRotating = false;
 		_thrown = false;
 		_attackBlocked = false;
-		_weaponBeforeCarry = null;
 	}
 
 	void Local.IPlayerEvents.OnMove( ref bool allowMovement )
