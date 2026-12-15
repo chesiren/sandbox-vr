@@ -7,7 +7,6 @@
 
     <div class="title-bar">
         <label class="name" Tokenize=@false>@TargetName</label>
-        <div class="toggle @(Inspector?.MultiSelect == true ? "active" : "")" @onclick=@ToggleMulti>#vr.inspect.multi</div>
     </div>
 
     @if ( !string.IsNullOrEmpty( OwnerText ) )
@@ -27,10 +26,6 @@
                 </div>
             }
         </div>
-    }
-    else
-    {
-        <div class="hint">#vr.inspect.aim_hint</div>
     }
 
 </root>
@@ -58,7 +53,6 @@
         get
         {
             var count = Inspector?.Selected.Count ?? 0;
-            if ( count == 0 ) return Game.Language.GetPhrase( "vr.inspect.object" );
 
             var name = Target.IsValid() ? Target.Name : "";
             return count > 1 ? $"{name} +{count - 1}" : name;
@@ -77,6 +71,9 @@
     public override void Tick()
     {
         base.Tick();
+
+        // Nothing to show until something's picked, the hint bar says how meanwhile, see VRHud
+        SetClass( "hidden", !Target.IsValid() );
 
         var target = Target;
         if ( target == _optionsTarget && _sinceOptions < RefreshTime ) return;
@@ -122,18 +119,11 @@
         _menu?.Delete( true );
     }
 
-    void ToggleMulti()
-    {
-        if ( Inspector is { } inspector )
-            inspector.MultiSelect = !inspector.MultiSelect;
-    }
-
     protected override int BuildHash()
     {
         var hash = new HashCode();
         hash.Add( TargetName );
         hash.Add( OwnerText );
-        hash.Add( Inspector?.MultiSelect );
         hash.Add( Game.Language.SelectedCode );
 
         foreach ( var option in Options )

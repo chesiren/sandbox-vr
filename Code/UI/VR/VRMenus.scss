@@ -30,7 +30,8 @@
 		pointer-events: all;
 		z-index: 5;
 
-		> .tab
+		// The menus, and the inspect menu's multiple selection
+		> .tab, > .toggle
 		{
 			@include ui-tab-button;
 			height: $vr-control;
@@ -54,8 +55,17 @@
 			&.active
 			{
 				@include ui-selected( $ui-catalog-selected-bg );
-				pointer-events: none;
 			}
+		}
+
+		> .tab.active
+		{
+			pointer-events: none;
+		}
+
+		> .toggle
+		{
+			margin-left: 16px;
 		}
 
 		// The inspect menu's settings bar, so it's there in both menus

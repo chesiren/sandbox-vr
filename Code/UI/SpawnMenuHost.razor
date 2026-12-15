@@ -24,6 +24,14 @@
                     <label>#spawnmenu.mode.inspect</label>
                 </div>
 
+                @if ( _vrInspect )
+                {
+                    <div class="toggle @(VRMultiSelect ? "active" : "")" @onclick=@ToggleVRMultiSelect>
+                        <i class="icon">library_add_check</i>
+                        <label>#vr.inspect.multi</label>
+                    </div>
+                }
+
                 <div class="vr-settings" @ref="VRSettingsBar" @onmousedown=@(() => Sandbox.UI.InputFocus.Clear())></div>
             </div>
         }
@@ -560,6 +568,19 @@
         }
         SwitchMode( inspect ? "ContextMenuHost" : host._lastMode, false );
         host.StateHasChanged();
+    }
+
+    Inspector VRInspector => PanelSwitcher?.Children.OfType<ContextMenuHost>().FirstOrDefault()?.Inspector;
+
+    bool VRMultiSelect => VRInspector?.MultiSelect == true;
+
+    // There's no key to hold while aiming in VR, so picking adds to the selection while this is on
+    void ToggleVRMultiSelect()
+    {
+        if ( VRInspector is not { } inspector ) return;
+
+        inspector.MultiSelect = !inspector.MultiSelect;
+        StateHasChanged();
     }
 
     /// <summary>

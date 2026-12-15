@@ -108,7 +108,8 @@
 
         if ( released ) InspectCursor.Release();
 
-        if ( pressed && InspectCursor.IsOpen && !VRHud.IsPointing )
+        // With the tool gun out the trigger is the tool's, Select picks for itself
+        if ( pressed && InspectCursor.IsOpen && !VRHud.IsPointing && InspectCursor.ActiveWeapon is not Toolgun )
         {
             Sandbox.UI.InputFocus.Clear();
 

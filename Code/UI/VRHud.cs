@@ -463,7 +463,9 @@ public sealed class VRHud : Component
 		KeepPopupsOnPanel();
 		UpdateMenuPanel();
 
-		var showLaser = menuOpen || IsPointing || VRKeyboard.IsOpen;
+		// The tool gun has its own aim line in the inspect menu, the laser only shows on the menu
+		var toolgun = VRPlayer.Local?.ToolgunInInspect == true;
+		var showLaser = (menuOpen && !toolgun) || IsPointing || VRKeyboard.IsOpen;
 		_laser.Enabled = showLaser;
 
 		// Only stop on the panel over actual UI - the plane goes on forever past the menu's edges
@@ -649,8 +651,14 @@ public sealed class VRHud : Component
 
 		if ( !_hintBar.IsValid() ) _hintBar = root.AddChild<VRHintBar>();
 
-		_hintBar.ShowFor( _input.Hovered );
+		_hintBar.ShowFor( _input.Hovered, InspectHint );
 	}
+
+	/// <summary>
+	/// How to pick, while the inspect menu has nothing picked and the trigger picks: it's the tool's with any other tool out.
+	/// </summary>
+	string InspectHint => InspectCursor.IsOpen && (InspectCursor.ActiveWeapon is not Toolgun || InspectCursor.ActiveSelectTool is not null)
+		&& Scene.Get<SpawnMenuHost>()?.SelectedObjects.Count == 0 ? "#vr.inspect.aim_hint" : null;
 
 	/// <summary>
 	/// B closes what's on top of the menu, otherwise it's the right click, which the engine's input doesn't do in VR.

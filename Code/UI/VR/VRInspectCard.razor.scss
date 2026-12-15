@@ -2,7 +2,8 @@
 
 @mixin component-theme
 {
-	// The inspected object's card, in the spawn menu's own look and sized for a headset: 37px here is about 1 degree of view
+	// The picked object's name and actions, in the spawn menu's own look and sized for a headset: 37px here is about 1
+	// degree of view. Only as tall as what's in it.
 	VRInspectCard
 	{
 		background-color: $ui-catalog-surface;
@@ -10,32 +11,36 @@
 		border-radius: 8px;
 		backdrop-filter: blur( $ui-menu-blur );
 
-		// Under the bar that switches menus, where the spawn menu sits too, see VRMenus.scss
+		// Under the bar that switches menus, right of the tools menu, see ContextMenuHost.razor.scss
 		position: absolute;
 		top: 144px;
-		left: 40px;
-		bottom: 83px;
-		width: 900px;
-		padding: 14px;
-		gap: 12px;
+		left: 980px;
+		width: 560px;
+		padding: 12px;
+		gap: 10px;
 		flex-direction: column;
 		font-family: $body-font;
-		font-size: 30px;
+		font-size: $vr-font-small;
 		font-weight: 500;
 		color: $ui-text;
 		pointer-events: all;
 		z-index: 200;
 
-		// The spawn menu's section colours, rather than a window's blue title
+		&.hidden
+		{
+			display: none;
+		}
+
 		> .title-bar
 		{
-			@include ui-title-bar;
-			@include ui-section;
-			background-color: transparent;
-			height: 84px;
-			padding: 0 10px 0 20px;
-			gap: 12px;
-			font-size: 34px;
+			flex-direction: row;
+			align-items: center;
+			flex-shrink: 0;
+			height: 60px;
+			padding: 0 8px;
+			white-space: nowrap;
+			font-size: 32px;
+			font-weight: 700;
 			color: $ui-text-strong;
 
 			> .name
@@ -45,45 +50,17 @@
 				overflow: hidden;
 				text-overflow: ellipsis;
 			}
-
-			> .toggle
-			{
-				@include ui-header-button;
-				background-color: $ui-popup-bg-light;
-				border-color: $ui-separator;
-				color: $ui-text-strong;
-				flex-shrink: 0;
-				height: 66px;
-				padding: 0 18px;
-				align-items: center;
-				font-size: 26px;
-				font-weight: 600;
-				text-transform: none;
-
-				&.active
-				{
-					@include ui-selected( $ui-catalog-selected-bg );
-					background-image: none;
-				}
-			}
 		}
 
 		> .owner
 		{
 			flex-shrink: 0;
-			padding: 0 6px;
+			margin-top: -10px;
+			padding: 0 8px;
 			color: $ui-text-label;
 		}
 
-		> .hint
-		{
-			@include ui-section;
-			flex-shrink: 0;
-			padding: 24px;
-			justify-content: center;
-			color: $ui-text-muted;
-		}
-
+		// Three to a row, the icon over its name
 		> .actions
 		{
 			flex-direction: row;
@@ -97,20 +74,29 @@
 				background-color: $ui-popup-bg-light;
 				border-color: $ui-separator;
 				color: $ui-text-strong;
-				flex-grow: 1;
-				width: 280px;
-				height: 96px;
-				gap: 12px;
+				flex-direction: column;
+				width: 172px;
+				height: 120px;
+				padding: 8px;
+				gap: 6px;
 				align-items: center;
 				justify-content: center;
-				font-size: 28px;
+				font-size: 22px;
 				font-weight: 600;
+				text-align: center;
+				text-transform: none;
 
 				> i
 				{
 					font-family: $ui-icon;
-					font-size: 36px;
+					font-size: 40px;
 					font-style: normal;
+					pointer-events: none;
+				}
+
+				> label
+				{
+					pointer-events: none;
 				}
 
 				&.danger
@@ -118,6 +104,11 @@
 					background-image: none;
 					background-color: $ui-danger;
 					color: $ui-selected-text;
+				}
+
+				&.disabled
+				{
+					opacity: 0.4;
 				}
 			}
 		}

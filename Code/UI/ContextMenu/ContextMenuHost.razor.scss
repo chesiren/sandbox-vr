@@ -92,11 +92,12 @@ ContextMenuHost.vr
 		pointer-events: none;
 	}
 
-	// Beside the inspected object's card, both under the bar that switches menus, see VRInspectCard
+	// On the left like the spawn menu's, with the inspected object's card beside it, both under the bar that switches
+	// menus, see VRInspectCard
 	> .tools-menu-slot
 	{
 		top: 144px;
-		left: 960px;
+		left: 40px;
 		right: auto;
 		bottom: 83px;
 		width: 920px;

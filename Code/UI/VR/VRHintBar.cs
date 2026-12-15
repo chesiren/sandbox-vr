@@ -12,6 +12,7 @@ public class VRHintBar : Panel
 	readonly Label _name;
 	readonly Label _text;
 	Panel _shownFor;
+	string _shownFallback;
 
 	public VRHintBar()
 	{
@@ -24,14 +25,16 @@ public class VRHintBar : Panel
 	}
 
 	/// <summary>
-	/// Shows what there is to say about this panel or the nearest thing it's in.
+	/// Shows what there is to say about this panel or the nearest thing it's in, or the fallback when there's nothing.
 	/// </summary>
-	public void ShowFor( Panel hovered )
+	public void ShowFor( Panel hovered, string fallback = null )
 	{
-		if ( hovered == _shownFor ) return;
+		if ( hovered == _shownFor && fallback == _shownFallback ) return;
 		_shownFor = hovered;
+		_shownFallback = fallback;
 
 		var (name, text) = FindHint( hovered );
+		if ( string.IsNullOrWhiteSpace( text ) ) text = fallback;
 
 		_name.Text = LocalizedText.Resolve( name ) ?? "";
 		_name.SetClass( "hidden", string.IsNullOrWhiteSpace( name ) );

@@ -345,9 +345,9 @@ public sealed partial class VRPlayer
 
 	/// <summary>
 	/// A menu is up (spawn menu, weapon wheel or keyboard), so the weapon in the hand is hidden on our side: it's just in
-	/// the way of the laser, or of the wheel.
+	/// the way of the laser, or of the wheel. The tool gun stays out in the inspect menu, see <see cref="ToolgunInInspect"/>.
 	/// </summary>
-	public bool MenuHidesWeapon => IsLocalVR && (SpawnMenuHost.IsOpen || WheelOpen || VRKeyboard.IsOpen);
+	public bool MenuHidesWeapon => IsLocalVR && ((SpawnMenuHost.IsOpen && !ToolgunInInspect) || WheelOpen || VRKeyboard.IsOpen);
 
 	// Only what we hid comes back - some weapons keep parts of their model switched off on purpose
 	readonly List<Component> _hiddenWeaponParts = new();

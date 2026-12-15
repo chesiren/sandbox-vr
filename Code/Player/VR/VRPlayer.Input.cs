@@ -3,9 +3,16 @@ using Sandbox.VR;
 public sealed partial class VRPlayer
 {
 	/// <summary>
-	/// While true, the dominant trigger clicks UI instead of firing: a menu is open or the laser is on the HUD.
+	/// While true, the dominant trigger clicks UI instead of firing: a menu is open or the laser is on the HUD. With
+	/// <see cref="ToolgunInInspect"/>, only while the laser is on the menu.
 	/// </summary>
-	public bool PointingAtUI => IsLocalVR && (VRHud.IsPointing || SpawnMenuHost.IsOpen || VRKeyboard.IsOpen);
+	public bool PointingAtUI => IsLocalVR && (VRHud.IsPointing || (SpawnMenuHost.IsOpen && !ToolgunInInspect) || VRKeyboard.IsOpen);
+
+	/// <summary>
+	/// The inspect menu is up with the tool gun out. As on a screen, the tool gun then works on the world around the
+	/// menu, and stays in the hand.
+	/// </summary>
+	public bool ToolgunInInspect => IsLocalVR && InspectCursor.IsOpen && InspectCursor.ActiveWeapon is Toolgun;
 
 	/// <summary>
 	/// The weapon wheel is open, see <see cref="VRWeaponWheel"/>. The stick neither turns nor jumps while the hand picks.
