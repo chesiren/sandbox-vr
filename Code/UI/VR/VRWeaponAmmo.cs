@@ -78,12 +78,12 @@ public sealed class VRWeaponAmmo : VRHudPanel
 	{
 		if ( VRPlayer.Local is not { } vr ) return false;
 
-		foreach ( var hand in new[] { vr.DominantGunplayHand, vr.OffGunplayHand } )
-		{
-			if ( !hand.IsValid() || hand.CurrentGrabbable is not { } held || !held.IsValid() ) continue;
-			if ( held.Interactable is PhysicalGun physical && physical.PrimaryGrabPoint == held ) return true;
-		}
+		return HoldsByGrip( vr.DominantGunplayHand ) || HoldsByGrip( vr.OffGunplayHand );
+	}
 
-		return false;
+	static bool HoldsByGrip( GunplayHand hand )
+	{
+		if ( !hand.IsValid() || hand.CurrentGrabbable is not { } held || !held.IsValid() ) return false;
+		return held.Interactable is PhysicalGun physical && physical.PrimaryGrabPoint == held;
 	}
 }

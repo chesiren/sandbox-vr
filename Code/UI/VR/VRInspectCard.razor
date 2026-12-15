@@ -41,21 +41,32 @@
     GameObject _optionsTarget;
     RealTimeSince _sinceOptions;
 
-    Inspector Inspector => Ancestors.OfType<ContextMenuHost>().FirstOrDefault()?.Inspector;
+    ContextMenuHost _host;
+    GameObject _target;
+    int _selectedCount;
+    string _ownerName;
+    float _readAt = -1f;
 
     /// <summary>
     /// What the actions are for: the last one picked, when there are several.
     /// </summary>
-    GameObject Target => Inspector?.Selected.LastOrDefault();
+    GameObject Target
+    {
+        get
+        {
+            ReadSelection();
+            return _target;
+        }
+    }
 
     string TargetName
     {
         get
         {
-            var count = Inspector?.Selected.Count ?? 0;
+            ReadSelection();
 
-            var name = Target.IsValid() ? Target.Name : "";
-            return count > 1 ? $"{name} +{count - 1}" : name;
+            var name = _target.IsValid() ? _target.Name : "";
+            return _selectedCount > 1 ? $"{name} +{_selectedCount - 1}" : name;
         }
     }
 
@@ -63,23 +74,47 @@
     {
         get
         {
-            var owner = Target.IsValid() ? Target.GetComponentInParent<Ownable>( true )?.Owner?.DisplayName : null;
-            return owner is null ? null : Game.Language.GetPhrase( "ui.owner.owned_by", new() { { "name", owner } } );
+            ReadSelection();
+            return _ownerName is null ? null : Game.Language.GetPhrase( "ui.owner.owned_by", new() { { "name", _ownerName } } );
         }
+    }
+
+    /// <summary>
+    /// Reads the selection again, once a frame however often it's asked for. Tick and BuildHash both need it every frame,
+    /// so the card follows a pick at once without building its strings each time.
+    /// </summary>
+    void ReadSelection()
+    {
+        if ( _readAt == RealTime.Now ) return;
+        _readAt = RealTime.Now;
+
+        if ( !_host.IsValid() ) _host = Ancestors.OfType<ContextMenuHost>().FirstOrDefault();
+
+        _target = null;
+        _selectedCount = 0;
+
+        if ( _host?.Inspector?.Selected is { } selected )
+        {
+            _selectedCount = selected.Count;
+            foreach ( var go in selected ) _target = go;
+        }
+
+        _ownerName = _target.IsValid() ? _target.GetComponentInParent<Ownable>( true )?.Owner?.DisplayName : null;
     }
 
     public override void Tick()
     {
         base.Tick();
 
-        // Nothing to show until something's picked, the hint bar says how meanwhile, see VRHud
-        SetClass( "hidden", !Target.IsValid() );
-
         var target = Target;
+
+        // Nothing to show until something's picked, the hint bar says how meanwhile, see VRHud
+        SetClass( "hidden", !target.IsValid() );
+
         if ( target == _optionsTarget && _sinceOptions < RefreshTime ) return;
 
         // Rebuilding deletes the rows, which would close a submenu that's open
-        if ( target == _optionsTarget && Options.Any( x => x.IsOpen ) ) return;
+        if ( target == _optionsTarget && AnyOptionOpen() ) return;
 
         _optionsTarget = target;
         _sinceOptions = 0;
@@ -91,6 +126,18 @@
     /// The target's context menu rows, as the right-click menu would show them, without separators.
     /// </summary>
     IEnumerable<Sandbox.UI.Menu> Options => _menu?.Options.Where( x => !x.IsSeparator ) ?? Enumerable.Empty<Sandbox.UI.Menu>();
+
+    bool AnyOptionOpen()
+    {
+        if ( _menu is null ) return false;
+
+        for ( var i = 0; i < _menu.Options.Count; i++ )
+        {
+            if ( _menu.Options[i].IsOpen ) return true;
+        }
+
+        return false;
+    }
 
     void Pick( Sandbox.UI.Menu option )
     {
@@ -121,15 +168,24 @@
 
     protected override int BuildHash()
     {
+        ReadSelection();
+
+        // What the strings are made from, not the strings: this runs every frame
         var hash = new HashCode();
-        hash.Add( TargetName );
-        hash.Add( OwnerText );
+        hash.Add( _target );
+        hash.Add( _target.IsValid() ? _target.Name : null );
+        hash.Add( _selectedCount );
+        hash.Add( _ownerName );
         hash.Add( Game.Language.SelectedCode );
 
-        foreach ( var option in Options )
+        if ( _menu is not null )
         {
-            hash.Add( option.Text );
-            hash.Add( option.Enabled );
+            for ( var i = 0; i < _menu.Options.Count; i++ )
+            {
+                var option = _menu.Options[i];
+                hash.Add( option.Text );
+                hash.Add( option.Enabled );
+            }
         }
 
         return hash.ToHashCode();
