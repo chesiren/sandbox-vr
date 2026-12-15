@@ -36,6 +36,14 @@ $vr-font: 30px;
 $vr-font-small: 26px;
 $vr-control: 84px;
 
+// The headset's own panels (keyboard, watch, scope) look like the painted HUD, not the menus. Amber is HudLayer.DefaultTint
+$vr-hud-amber: #f7c44d;
+$vr-hud-warning: #e0533d;
+$vr-hud-text: #ffffff;
+$vr-hud-ink: #000000;
+$vr-hud-dark: #121212;
+$vr-hud-key: #4a4a4a;
+
 // Components use the dark palette by default. Theme/Apply.scss adds their light variant.
 @import "/UI/Theme/Dark.scss";
 

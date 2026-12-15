@@ -1,3 +1,5 @@
+@import "/UI/Theme.scss";
+
 VRScope
 {
 	.glass
@@ -5,7 +7,7 @@ VRScope
 		width: 100%;
 		height: 100%;
 		border-radius: 50%;
-		border: 6px solid #121212;
+		border: 6px solid $vr-hud-dark;
 		background-size: 100%;
 		justify-content: center;
 		align-items: center;
@@ -15,7 +17,7 @@ VRScope
 	.line
 	{
 		position: absolute;
-		background-color: rgba( 0, 0, 0, 0.8 );
+		background-color: rgba( $vr-hud-ink, 0.8 );
 
 		&.horizontal
 		{
@@ -39,6 +41,6 @@ VRScope
 		width: 4px;
 		height: 4px;
 		border-radius: 50%;
-		background-color: #f7c44d;
+		background-color: $vr-hud-amber;
 	}
 }

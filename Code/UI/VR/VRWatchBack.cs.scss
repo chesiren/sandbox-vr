@@ -5,10 +5,10 @@ VRWatchBack
 	align-items: flex-start;
 	gap: 8px;
 	padding: 8px;
-	font-family: $ui-mono;
+	font-family: $body-font;
 	font-weight: 700;
 	font-size: 26px;
-	color: #f7c44d;
+	color: $vr-hud-amber;
 
 	.button
 	{
@@ -18,7 +18,7 @@ VRWatchBack
 		align-items: center;
 		padding: 12px;
 		border-radius: 2px;
-		background-color: rgba( 18, 18, 18, 0.5 );
+		background-color: rgba( $vr-hud-dark, 0.5 );
 		text-transform: uppercase;
 		pointer-events: all;
 
@@ -26,13 +26,13 @@ VRWatchBack
 
 		&:hover
 		{
-			background-color: rgba( 74, 74, 74, 0.5 );
+			background-color: rgba( $vr-hud-key, 0.5 );
 		}
 
 		// Muted mic
 		&.off
 		{
-			color: #e0533d;
+			color: $vr-hud-warning;
 		}
 	}
 }

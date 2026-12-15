@@ -5,11 +5,11 @@ VRKeyboard
 	flex-direction: column;
 	gap: 5px;
 	padding: 8px;
-	font-family: $ui-mono;
+	font-family: $body-font;
 	font-weight: 700;
 	font-size: 20px;
-	color: #f7c44d;
-	background-color: rgba( 18, 18, 18, 0.85 );
+	color: $vr-hud-amber;
+	background-color: rgba( $vr-hud-dark, 0.85 );
 	border-radius: 2px;
 
 	.preview
@@ -19,13 +19,13 @@ VRKeyboard
 		padding: 0px 10px;
 		align-items: center;
 		overflow: hidden;
-		color: white;
-		background-color: rgba( 0, 0, 0, 0.4 );
+		color: $vr-hud-text;
+		background-color: rgba( $vr-hud-ink, 0.4 );
 		border-radius: 2px;
 
 		.placeholder
 		{
-			color: rgba( 255, 255, 255, 0.4 );
+			color: rgba( $vr-hud-text, 0.4 );
 		}
 	}
 
@@ -42,14 +42,14 @@ VRKeyboard
 		flex-basis: 0px;
 		justify-content: center;
 		align-items: center;
-		background-color: rgba( 74, 74, 74, 0.6 );
+		background-color: rgba( $vr-hud-key, 0.6 );
 		border-radius: 2px;
 		pointer-events: all;
 
 		&:hover
 		{
-			color: black;
-			background-color: #f7c44d;
+			color: $vr-hud-ink;
+			background-color: $vr-hud-amber;
 		}
 
 		&.icon
