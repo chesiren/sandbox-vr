@@ -140,6 +140,12 @@
 			opacity: 0;
 			pointer-events: none;
 		}
+
+		// The theme and pin buttons copied over from the tools menu, see VRMenuButtons
+		> .spawnmenuleft > .tabbar > .button.selected
+		{
+			@include ui-selected( $ui-catalog-selected-bg );
+		}
 	}
 
 	// Every tab of both halves, down the left like the tool list's groups. All ten have to fit the menu's height

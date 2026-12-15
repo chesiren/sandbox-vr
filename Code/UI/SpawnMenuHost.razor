@@ -292,7 +292,7 @@
             ToolsMenu.TabBar.SelectTab( toolsTab );
     }
 
-    bool IsPinned => stickOpen || toggledKey is not null;
+    internal bool IsPinned => stickOpen || toggledKey is not null;
 
     internal void TogglePin()
     {
