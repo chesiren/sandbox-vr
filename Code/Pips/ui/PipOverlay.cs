@@ -62,6 +62,7 @@ internal sealed class PipOverlay : Panel
 		if ( refreshWires ) RefreshSelectedWires();
 
 		SetClass( "interactive", context is not null );
+		SetClass( "vr", VRPips.Current is not null );
 		var dragSource = _draggedOutput?.Parent as PipPanel;
 		if ( _dragWithCursor != (context is not null) || !IsSelectedOutput( _draggedOutput ) || refresh && !dragSource.Nearby && !CanReveal( dragSource.Target ) )
 		{
@@ -179,6 +180,9 @@ internal sealed class PipOverlay : Panel
 
 		var hovered = option?.Parent as PipPanel ?? (pickWire && marker is null ? FindNearest( pointer ) : null);
 		HoveredTarget = hovered?.Target;
+		// The VR laser ends at the depth of what it's on, see VRPips
+		if ( VRPips.Current is { } vrPips )
+			vrPips.Aim( marker.IsValid() || _picker is not null || IsScrubbing ? vrPips.Distance : hovered?.Depth );
 		foreach ( var pip in _visible )
 		{
 			pip.SetPipState( pip == hovered, _selection.Contains( pip.Target ), _wireTargets.Contains( pip ) );
@@ -401,18 +405,28 @@ internal sealed class PipOverlay : Panel
 	PipOption FindOption( Vector2 pixels )
 	{
 		var point = pixels * ScaleFromScreen;
+		// A laser shakes: in VR the nearest control within reach is taken, and the aimed one holds on a little further
+		var reach = VRPips.Current is null ? 0f : VRPips.AimReach;
+		PipOption best = null;
+		var bestDistance = float.MaxValue;
 		foreach ( var pip in _visible )
 		{
 			if ( pip.PreviewOnly ) continue;
 			foreach ( var option in pip.Options )
 			{
 				if ( _draggedOutput is not null && option is not PipWirePort { Port: SignalInputDescription } ) continue;
-				if ( option.Component.IsValid() && option.Component.Active && option.Bounds.Width > 0 && option.Bounds.IsInside( point ) )
-					return option;
+				if ( !option.Component.IsValid() || !option.Component.Active || option.Bounds.Width <= 0 ) continue;
+
+				var distance = option.Bounds.ClosestPoint( point ).Distance( point );
+				var limit = option == HoveredOption ? reach * 2f : reach;
+				if ( distance > limit || distance >= bestDistance ) continue;
+
+				best = option;
+				bestDistance = distance;
 			}
 		}
 
-		return null;
+		return best;
 	}
 
 	PipPanel FindNearest( Vector2 pixels )
@@ -569,21 +583,12 @@ internal sealed class PipOverlay : Panel
 	public override void OnDraw( Painter painter )
 	{
 		using var scope = painter.Scope();
-		painter.Stroke = Stroke.Solid( Color.White.WithAlpha( 0.65f ), 1.25f * ScaleToScreen );
 
-		foreach ( var pip in _visible )
+		// In VR each pip draws its own, at its depth
+		if ( VRPips.Current is null )
 		{
-			if ( pip.ShowCaption ) DrawLeader( painter, pip, pip.Caption );
-			foreach ( var option in pip.Options )
-			{
-				if ( option.Bounds.Width <= 0 ) continue;
-				if ( option.Anchor is { } anchor && anchor.IsValid() && anchor.Bounds.Width > 0 )
-				{
-					var end = RoundedClosestPoint( option.Bounds, anchor.Bounds.Center );
-					painter.Line( RoundedClosestPoint( anchor.Bounds, end ) * ScaleToScreen, end * ScaleToScreen );
-				}
-				else DrawLeader( painter, pip, option );
-			}
+			foreach ( var pip in _visible )
+				DrawLeaders( painter, pip );
 		}
 
 		// A decreasing dash offset moves the pattern from the first point toward the last.
@@ -598,6 +603,27 @@ internal sealed class PipOverlay : Panel
 		{
 			_preview.Update( _draggedOutput.SocketPosition, _wireEnd, _draggedOutput.SocketCenter, scale );
 			_preview.Draw( painter );
+		}
+	}
+
+	/// <summary>
+	/// Draws the lines from a pip to its caption and controls, in this overlay's coordinates.
+	/// </summary>
+	internal void DrawLeaders( Painter painter, PipPanel pip )
+	{
+		using var scope = painter.Scope();
+		painter.Stroke = Stroke.Solid( Color.White.WithAlpha( 0.65f ), 1.25f * ScaleToScreen );
+
+		if ( pip.ShowCaption ) DrawLeader( painter, pip, pip.Caption );
+		foreach ( var option in pip.Options )
+		{
+			if ( option.Bounds.Width <= 0 ) continue;
+			if ( option.Anchor is { } anchor && anchor.IsValid() && anchor.Bounds.Width > 0 )
+			{
+				var end = RoundedClosestPoint( option.Bounds, anchor.Bounds.Center );
+				painter.Line( RoundedClosestPoint( anchor.Bounds, end ) * ScaleToScreen, end * ScaleToScreen );
+			}
+			else DrawLeader( painter, pip, option );
 		}
 	}
 

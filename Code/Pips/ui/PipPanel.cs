@@ -28,6 +28,7 @@ public class PipPanel : Panel
 	readonly List<(Component Source, BBox MeshBounds)> _visuals = [];
 	Vector2 _anchor;
 	Vector2 _offset;
+	float _depth;
 
 	internal GameObject Target { get; }
 	internal float Radius { get; private set; }
@@ -99,7 +100,9 @@ public class PipPanel : Panel
 		}
 	}
 
-	Vector3 GetVisualCenter()
+	Vector3 GetVisualCenter() => GetVisualBounds().Center;
+
+	BBox GetVisualBounds()
 	{
 		BBox? combined = null;
 		foreach ( var (source, meshBounds) in _visuals )
@@ -117,7 +120,7 @@ public class PipPanel : Panel
 			combined = combined?.AddBBox( bounds ) ?? bounds;
 		}
 
-		return combined?.Center ?? Target.WorldPosition;
+		return combined ?? new BBox( Target.WorldPosition, Target.WorldPosition );
 	}
 
 	void UpdateAppearance( Component component )
@@ -158,10 +161,12 @@ public class PipPanel : Panel
 		if ( visible )
 		{
 			Radius = Box.Rect.Width * ScaleFromScreen * 0.5f;
-			var anchor = GetVisualCenter();
+			var bounds = GetVisualBounds();
+			var anchor = bounds.Center;
 			var vr = VRPips.Current;
 			bool behind;
 			var pixels = vr is not null ? vr.ToPixels( anchor, out behind ) : camera.PointToScreenPixels( anchor, out behind );
+			if ( vr is not null ) _depth = behind ? vr.Distance : vr.DepthOf( bounds );
 			var eye = vr?.Eye ?? camera.WorldPosition;
 			var view = vr?.View ?? camera.WorldRotation;
 			_anchor = pixels * ScaleFromScreen;
@@ -228,10 +233,34 @@ public class PipPanel : Panel
 		Center = (_anchor + _offset).Clamp( min, Vector2.Max( min, max ) );
 		_offset = Center - _anchor;
 		var position = Center * ScaleToScreen - Box.Rect.Center;
+
+		// In VR the pip goes out to its object's depth
+		if ( VRPips.Current is { } vr )
+		{
+			_drawPosition = position;
+			vr.PlacePip( this, _icon, position, _depth );
+			return;
+		}
+
 		if ( _drawPosition == position ) return;
 
 		_drawPosition = position;
 		TranslatePixels( this, position );
+	}
+
+	/// <summary>
+	/// How far in front of the eyes the pip sits in VR, see <see cref="VRPips.DepthOf"/>.
+	/// </summary>
+	internal float Depth => _depth;
+
+	/// <inheritdoc />
+	public override void OnDraw( Painter painter )
+	{
+		// In VR the leaders have to be at the pip's depth with it, the overlay's plane is elsewhere
+		if ( Parent is not PipOverlay overlay || VRPips.Current is null ) return;
+
+		painter.Translate( overlay.Box.Rect.Position - Box.Rect.Position - (_drawPosition ?? Vector2.Zero) );
+		overlay.DrawLeaders( painter, this );
 	}
 
 	internal void SetPipState( bool aimed, bool selected, bool wireTarget )
