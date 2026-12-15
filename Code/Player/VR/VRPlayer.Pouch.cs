@@ -167,6 +167,17 @@ public sealed partial class VRPlayer
 	public bool WeaponStowed => HoldableWeapon.IsValid() && !WeaponDrawn;
 
 	/// <summary>
+	/// A tool was just picked: the tool gun comes out of the pouch once it's the active weapon, see <see cref="DrawToolgun"/>.
+	/// </summary>
+	bool _drawToolgun;
+
+	/// <summary>
+	/// Called when a tool is picked, from a menu or a dupe. Picking one means using it next, so the tool gun comes into the
+	/// hand even when it was already the active weapon, put away in the pouch.
+	/// </summary>
+	public void DrawToolgun() => _drawToolgun = true;
+
+	/// <summary>
 	/// True for one frame when holding the grip on the drawn weapon dropped it.
 	/// </summary>
 	bool _dropWeapon;
@@ -194,6 +205,17 @@ public sealed partial class VRPlayer
 		{
 			WeaponDrawn = false;
 			return;
+		}
+
+		// A client only gets the tool gun once the host has switched to it, so this waits for that
+		if ( _drawToolgun && weapon is Toolgun )
+		{
+			_drawToolgun = false;
+			if ( !WeaponDrawn )
+			{
+				WeaponDrawn = true;
+				_weaponGrip.Begin( _mainGripDown );
+			}
 		}
 
 		if ( WeaponDrawn )

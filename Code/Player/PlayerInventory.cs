@@ -47,6 +47,8 @@ public sealed partial class PlayerInventory : BaseInventoryComponent, Local.IPla
 	/// </summary>
 	public void SetToolMode( string name )
 	{
+		if ( !IsProxy ) VRPlayer.Local?.DrawToolgun();
+
 		if ( !Networking.IsHost )
 		{
 			HostSetToolMode( name );
