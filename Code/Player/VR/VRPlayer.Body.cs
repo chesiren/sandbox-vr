@@ -322,6 +322,7 @@ public sealed partial class VRPlayer
 		if ( IsLocalVR )
 		{
 			Scene.Get<VRWeaponAmmo>()?.PlaceNow();
+			Scene.Get<VRToolHints>()?.PlaceNow();
 			Scene.Get<VRScope>()?.PlaceNow();
 		}
 

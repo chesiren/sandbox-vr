@@ -183,33 +183,68 @@ ToolInfoPanel
 
 ToolInfoPanel
 {
-	// Above the hand rather than in a corner of the screen, see VRToolHints
+	// On the tool gun rather than in a corner of the screen, see VRToolHints. The panel's about 100px to an inch, a
+	// forearm away: 30px is the smallest that reads
 	&.vr
 	{
-		top: 0;
+		top: auto;
+		bottom: 0;
 		width: 100%;
+		gap: 4px;
 
 		.description, .grid-mask
 		{
 			display: none;
 		}
 
-		.title
+		.accent
 		{
-			font-size: 36px;
-			line-height: 36px;
+			width: 360px;
 		}
 
 		.header
 		{
-			padding: 12px 24px;
+			padding: 14px 28px;
+		}
+
+		.title
+		{
+			font-size: 60px;
+			line-height: 62px;
 		}
 
 		.hints
 		{
 			flex-wrap: wrap;
-			gap: 8px 24px;
-			padding: 8px 24px;
+			gap: 10px 36px;
+			padding: 12px 28px;
+		}
+
+		.hint
+		{
+			gap: 12px;
+		}
+
+		.key
+		{
+			height: 56px;
+			min-width: 56px;
+		}
+
+		.text, .plus
+		{
+			font-size: 32px;
+		}
+
+		.status
+		{
+			gap: 4px;
+			padding: 10px 28px;
+		}
+
+		.readout, .status-hint
+		{
+			font-size: 32px;
 		}
 	}
 }
