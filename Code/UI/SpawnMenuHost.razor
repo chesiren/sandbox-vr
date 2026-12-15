@@ -372,7 +372,6 @@
                 {
                     if ( Input.Pressed( "spawnmenu" ) )
                     {
-                        if ( _vrInspect ) UseSelectTool();
                         Hints.Current.Cancel( _vrInspect ? "openinspectmenu" : "openspawnmenu" );
                         SwitchMode( _vrInspect ? "ContextMenuHost" : _lastMode, false );
                         if ( !_vrInspect ) Sandbox.Services.Stats.Increment( "menu.spawnmenu.open", 1 );
@@ -562,10 +561,7 @@
 
         host._vrInspect = inspect;
         if ( inspect )
-        {
-            UseSelectTool();
             Hints.Current.Cancel( "openinspectmenu" );
-        }
         SwitchMode( inspect ? "ContextMenuHost" : host._lastMode, false );
         host.StateHasChanged();
     }
@@ -581,17 +577,6 @@
 
         inspector.MultiSelect = !inspector.MultiSelect;
         StateHasChanged();
-    }
-
-    /// <summary>
-    /// Inspecting picks with the toolgun's Select tool. Opening the inspect menu in VR takes it out, so the laser picks
-    /// straight away.
-    /// </summary>
-    static void UseSelectTool()
-    {
-        if ( InspectCursor.ActiveSelectTool is not null ) return;
-
-        Player.FindLocalPlayer()?.GetComponent<PlayerInventory>()?.SetToolMode( "select" );
     }
 
     public static Panel GetActiveMode()
