@@ -14,8 +14,7 @@ public static class VRInputNames
 		["run"] = (true, "stick_click"),
 		["spawnmenu"] = (true, "a"),
 		["inspectmenu"] = (true, "a"),
-		["voice"] = (true, "b"),
-		["undo"] = (true, "trigger"),
+		["undo"] = (true, "b"),
 	};
 
 	/// <summary>

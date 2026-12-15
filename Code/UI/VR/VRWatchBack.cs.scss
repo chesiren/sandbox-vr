@@ -22,9 +22,17 @@ VRWatchBack
 		text-transform: uppercase;
 		pointer-events: all;
 
+		gap: 12px;
+
 		&:hover
 		{
 			background-color: rgba( 74, 74, 74, 0.5 );
+		}
+
+		// Muted mic
+		&.off
+		{
+			color: #e0533d;
 		}
 	}
 }

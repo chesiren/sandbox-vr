@@ -32,6 +32,19 @@ public sealed class VRWatchBack : VRHudPanel
 		if ( Panel.ChildrenCount > 0 ) return;
 
 		AddButton( "vr.watch.scores", () => VRHud.ScoreboardOpen = !VRHud.ScoreboardOpen );
+		_mic = AddButton( "vr.watch.mic", () => VRPlayer.MicMuted = !VRPlayer.MicMuted );
+		_micState = _mic.AddChild<Label>( "state" );
+	}
+
+	Panel _mic;
+	Label _micState;
+
+	protected override void OnUpdate()
+	{
+		if ( !_mic.IsValid() ) return;
+
+		_mic.SetClass( "off", VRPlayer.MicMuted );
+		_micState.Text = Game.Language.GetPhrase( VRPlayer.MicMuted ? "vr.toggle.off" : "vr.toggle.on" );
 	}
 
 	Panel AddButton( string phrase, Action action )

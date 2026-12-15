@@ -30,7 +30,6 @@ public sealed partial class VRPlayer
 	public bool WheelCancelled { get; private set; }
 
 	bool _triggerDown;
-	bool _offTriggerDown;
 
 	/// <summary>
 	/// Presses the game's existing actions from the controllers, so weapons, tools, menus and the engine's
@@ -40,7 +39,8 @@ public sealed partial class VRPlayer
 	/// letting go throws with the swing; B turns what's carried with the wrist), stick held down opens the weapon
 	/// wheel, stick turns, up jumps, down crouches.</item>
 	/// <item>Off hand: stick moves (or aims teleport/shift), stick click runs, A holds the spawn menu or the inspect
-	/// menu, whichever was up last, B holds voice chat, trigger undoes. Both stick clicks together toggle noclip.</item>
+	/// menu, whichever was up last, B undoes. Both stick clicks together toggle noclip.</item>
+	/// <item>Voice chat is an open microphone, muted from the back of the watch, see <see cref="MicMuted"/>.</item>
 	/// <item>Seated: dominant trigger accelerates, off hand trigger brakes and reverses, off hand stick steers, see
 	/// <see cref="DriveInput"/>. Stick up is the handbrake, B is attack1 (the horn, the seat's weapons), A is attack2.</item>
 	/// </list>
@@ -68,7 +68,6 @@ public sealed partial class VRPlayer
 
 			_stickUpLatched = _stickDownLatched = true;
 		}
-		_offTriggerDown = Hysteresis( _offTriggerDown, off.Trigger.Value );
 
 		// Driving, the trigger's the accelerator (see DriveInput) - left on attack1 it honks the horn and fires the
 		// seat's weapons with every push, so those move to the buttons. The menus still click with it.
@@ -106,10 +105,8 @@ public sealed partial class VRPlayer
 		// The spawn menu and the inspector share A, each has a button over to the other - see SpawnMenuHost.ShowVRMenu
 		Press( "spawnmenu", off.ButtonA.IsPressed && !offGun );
 		Press( "inspectmenu", false );
-		Press( "voice", off.ButtonB.IsPressed && !offGun );
-		// No undo while holding a physical gun in either hand: the other hand's trigger racks its slide
-		var gunplayHeld = HoldsGunplay( DominantGunplayHand ) || HoldsGunplay( OffGunplayHand );
-		Press( "undo", _offTriggerDown && !Player.IsSeated && !gunplayHeld && !TriggerTakenByGunplay( OffGunplayHand ) );
+		UpdateMicrophone();
+		Press( "undo", off.ButtonB.IsPressed && !offGun );
 		Press( "noclip", main.JoystickPress.IsPressed && off.JoystickPress.IsPressed );
 		Press( "score", VRHud.ScoreboardOpen );
 
@@ -143,6 +140,31 @@ public sealed partial class VRPlayer
 		if ( !IsLocalVR ) return;
 
 		Controller.UpdateLookAt();
+	}
+
+	/// <summary>
+	/// Is the microphone muted? VR voice chat is otherwise always open. Lasts for the session, toggled from
+	/// <see cref="VRWatchBack"/>.
+	/// </summary>
+	public static bool MicMuted { get; set; }
+
+	Voice _voice;
+
+	/// <summary>
+	/// Opens the microphone unless it's muted. The player's own voice preference still wins over the component, so with
+	/// push to talk set there, the voice action is held down too.
+	/// </summary>
+	void UpdateMicrophone()
+	{
+		if ( !_voice.IsValid() ) _voice = Player.GetComponentInChildren<Voice>( true );
+
+		if ( _voice.IsValid() )
+		{
+			_voice.Mode = Voice.ActivateMode.Manual;
+			_voice.IsListening = !MicMuted;
+		}
+
+		Press( "voice", !MicMuted );
 	}
 
 	void PlayerController.IEvents.StartPressing( Component target )
