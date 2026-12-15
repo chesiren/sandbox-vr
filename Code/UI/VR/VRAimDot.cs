@@ -1,5 +1,6 @@
 /// <summary>
-/// Where the held weapon points: a dot on the surface in the world, the HUD's colour, and a short line from the hand. Sitting
+/// Where the held weapon points: a dot on the surface in the world, the HUD's colour, and a short line from the hand, or a
+/// faint one all the way to the dot for the tool gun. Sitting
 /// with nothing in hand, a dot for each of the seat's weapons instead. There's no crosshair in a headset, the screen overlay it
 /// paints on is stuck in front of the eyes.
 /// </summary>
@@ -9,6 +10,11 @@ public sealed class VRAimDot : Component
 	/// How long the line from the hand is.
 	/// </summary>
 	[Property] public float LineLength { get; set; } = 12f;
+
+	/// <summary>
+	/// How far the tool gun's line goes when it hits nothing.
+	/// </summary>
+	[Property] public float ToolLineLength { get; set; } = 512f;
 
 	/// <summary>
 	/// How big the dot looks, as its width per unit of distance. It stays the same size from any distance.
@@ -74,11 +80,20 @@ public sealed class VRAimDot : Component
 
 			var aim = VRMode.DominantHand.AimTransform;
 
+			var hit = PlaceDot( 0, aim.ForwardRay, vr.GameObject.Root, tint );
 			_line.Enabled = true;
+
+			// Tools pick small things, and most show nothing in the world until they do: the line goes all the way, faint
+			// and fading out towards the dot
+			if ( weapon is Toolgun )
+			{
+				_line.Color = new Gradient( new Gradient.ColorFrame( 0, tint.WithAlpha( 0.4f ) ), new Gradient.ColorFrame( 1, tint.WithAlpha( 0.08f ) ) );
+				_line.VectorPoints = new List<Vector3> { aim.Position, hit ?? aim.Position + aim.Rotation.Forward * ToolLineLength };
+				return;
+			}
+
 			_line.Color = tint.WithAlpha( 0.45f );
 			_line.VectorPoints = new List<Vector3> { aim.Position, aim.Position + aim.Rotation.Forward * LineLength };
-
-			PlaceDot( 0, aim.ForwardRay, vr.GameObject.Root, tint );
 			return;
 		}
 
@@ -92,13 +107,16 @@ public sealed class VRAimDot : Component
 		}
 	}
 
-	void PlaceDot( int index, Ray ray, GameObject ignore, Color tint )
+	/// <summary>
+	/// Puts a dot where the ray hits, and returns where that is.
+	/// </summary>
+	Vector3? PlaceDot( int index, Ray ray, GameObject ignore, Color tint )
 	{
 		var tr = Scene.Trace.Ray( ray.Position, ray.Position + ray.Forward * MaxDistance )
 			.IgnoreGameObjectHierarchy( ignore )
 			.Run();
 
-		if ( !tr.Hit ) return;
+		if ( !tr.Hit ) return null;
 
 		// Lifted off the surface, or it sinks into it
 		var point = tr.HitPosition + tr.Normal * 0.5f;
@@ -108,5 +126,6 @@ public sealed class VRAimDot : Component
 		dot.Color = tint;
 		dot.Width = MathF.Max( MinDotWidth, tr.Distance * DotSize );
 		dot.VectorPoints = new List<Vector3> { point, point + tr.Normal * 0.01f };
+		return tr.HitPosition;
 	}
 }
