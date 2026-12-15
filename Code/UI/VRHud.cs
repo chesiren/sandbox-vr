@@ -652,6 +652,11 @@ public sealed class VRHud : Component
 		if ( !_hintBar.IsValid() ) _hintBar = root.AddChild<VRHintBar>();
 
 		_hintBar.ShowFor( _input.Hovered, InspectHint );
+
+		// The inspect menu is narrower than the spawn menu, and narrower still before its card shows up
+		var inspecting = InspectCursor.IsOpen;
+		_hintBar.SetClass( "inspect", inspecting );
+		_hintBar.SetClass( "inspect-empty", inspecting && Scene.Get<SpawnMenuHost>()?.SelectedObjects.Count == 0 );
 	}
 
 	/// <summary>

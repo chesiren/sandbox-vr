@@ -33,6 +33,18 @@
 			opacity: 1;
 		}
 
+		// Under the tools menu and the picked object's card, see ContextMenuHost.razor.scss and VRInspectCard
+		&.inspect
+		{
+			width: 1500px;
+		}
+
+		// Under the tools menu alone
+		&.inspect-empty
+		{
+			width: 920px;
+		}
+
 		> .name
 		{
 			flex-shrink: 0;
