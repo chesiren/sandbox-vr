@@ -1744,6 +1744,110 @@
 			font-size: 40px;
 		}
 	}
+
+	// The scoreboard, opened from the watch. It hangs in front of the head, so it's read from as far as the menus:
+	// everything goes up to their sizes, and the rows are tall enough to point the laser at
+
+	Scoreboard
+	{
+		top: 60px;
+	}
+
+	Scoreboard .board
+	{
+		width: 1240px;
+		border: 1px solid $ui-separator;
+		border-radius: 12px;
+	}
+
+	Scoreboard .heading
+	{
+		min-height: 140px;
+		padding: 22px 36px;
+		gap: 6px;
+
+		.hostname
+		{
+			font-size: 52px;
+			font-weight: 700;
+		}
+
+		.map
+		{
+			font-size: $vr-font-small;
+		}
+	}
+
+	Scoreboard .section
+	{
+		padding: 16px;
+	}
+
+	Scoreboard .title-bar, Scoreboard .row
+	{
+		padding: 0 20px;
+		gap: 20px;
+	}
+
+	Scoreboard .title-bar
+	{
+		height: 64px;
+		font-size: $vr-font-small;
+		font-weight: 700;
+	}
+
+	// About seven rows under the heading, then it scrolls
+	Scoreboard .rows
+	{
+		max-height: 720px;
+		gap: 6px;
+		scrollbar-width: 20px;
+	}
+
+	Scoreboard .stat
+	{
+		width: 150px;
+	}
+
+	Scoreboard .mute-column
+	{
+		width: 64px;
+	}
+
+	// The title bar's player column starts over the names, past the avatars
+	Scoreboard .title-bar .name
+	{
+		padding-left: 84px;
+	}
+
+	Scoreboard .row
+	{
+		height: 96px;
+		border-radius: 8px;
+
+		.avatar-column
+		{
+			width: 64px;
+			height: 64px;
+			border-radius: 8px;
+		}
+
+		.name
+		{
+			font-size: 36px;
+		}
+
+		.stat
+		{
+			font-size: 36px;
+			font-weight: 600;
+		}
+
+		.mute-column .muted
+		{
+			font-size: 44px;
+		}
+	}
 }
 
 @import "/UI/Theme/Light.scss";
