@@ -1,0 +1,128 @@
+@import "/UI/Theme.scss";
+
+$avatar-size: 20px;
+
+// On its own panel above the back of the watch, see VRWatchChat
+VRChat
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	font-family: $body-font;
+	font-size: 18px;
+	font-weight: 600;
+	color: $vr-hud-text;
+	pointer-events: none;
+
+	.recent
+	{
+		position: absolute;
+		left: 8px;
+		right: 8px;
+		bottom: 8px;
+		max-height: 136px;
+		flex-direction: column;
+		justify-content: flex-end;
+		overflow: hidden;
+	}
+
+	.recent-list
+	{
+		flex-direction: column;
+	}
+
+	.recent-list .line
+	{
+		padding: 2px 4px;
+		background-color: rgba( $vr-hud-ink, 0.33 );
+	}
+
+	.box
+	{
+		position: absolute;
+		left: 8px;
+		right: 8px;
+		top: 8px;
+		bottom: 8px;
+		padding: 8px;
+		flex-direction: column;
+		gap: 8px;
+		background-color: rgba( $vr-hud-dark, 0.95 );
+		border-radius: 2px;
+		display: none;
+	}
+
+	.history
+	{
+		@include ui-scroll;
+
+		flex-grow: 1;
+		flex-direction: column;
+		overflow-y: scroll;
+		padding: 6px 0;
+		background-color: rgba( $vr-hud-ink, 0.4 );
+		border-radius: 2px;
+	}
+
+	.history .line
+	{
+		flex-shrink: 0;
+		padding: 2px 10px;
+	}
+
+	.entry
+	{
+		flex-shrink: 0;
+		min-height: 38px;
+		padding: 6px 10px;
+		align-items: center;
+		background-color: rgba( $vr-hud-key, 0.6 );
+		border-radius: 2px;
+		color: $vr-hud-text;
+	}
+
+	&.open
+	{
+		.box
+		{
+			display: flex;
+			pointer-events: all;
+		}
+
+		.recent
+		{
+			display: none;
+		}
+	}
+
+	.line
+	{
+		flex-direction: row;
+		align-items: flex-start;
+		gap: 7px;
+
+		.avatar
+		{
+			width: $avatar-size;
+			height: $avatar-size;
+			flex-shrink: 0;
+			border-radius: 2px;
+			background-size: cover;
+		}
+
+		.name
+		{
+			flex-shrink: 0;
+			font-weight: 700;
+			color: $vr-hud-amber;
+		}
+
+		.text
+		{
+			flex-grow: 1;
+			flex-shrink: 1;
+		}
+	}
+}

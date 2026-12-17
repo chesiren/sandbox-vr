@@ -10,6 +10,8 @@
     "vr.hand.right": "main droite",
     "vr.watch.scores": "Scores",
     "vr.watch.mic": "Micro",
+    "vr.watch.chat": "Tchat",
+    "vr.chat.placeholder": "Écris ton message...",
     "vr.inspect.multi": "Plusieurs",
     "vr.inspect.aim_hint": "Vise un objet et appuie sur la gâchette.",
     "vr.input.no_button": "{action}, pas de bouton en VR",

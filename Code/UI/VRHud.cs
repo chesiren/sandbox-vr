@@ -171,6 +171,11 @@ public sealed class VRHud : Component
 		voices.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
 		voices.AddComponent<VRVoices>();
 
+		var watchChat = VRHudPanel.Create<VRWatchChat>( "VR Watch Chat" );
+		var chat = new GameObject( watchChat.GameObject, true, "VR Chat" );
+		chat.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+		chat.AddComponent<VRChat>();
+
 		var ownerPlate = VRHudPanel.Create<VROwnerPlate>( "VR Owner Plate" );
 		foreach ( var label in hud.GetComponentsInChildren<OwnerLabel>( true ) ) label.GameObject.SetParent( ownerPlate.GameObject );
 
