@@ -1,5 +1,37 @@
 # Changelog
 
+## 17 December 2026
+
+### s&box 15 December build
+
+Merged in from Facepunch. What they added:
+
+- **Photo Mode** replaces free cam: it opens on N by default, with reworked controls and camera settings and a three-point lighting rig.
+- **NPCs** sit in chairs and drive vehicles, with a new Driver NPC that walks to the nearest vehicle and drives it around. A dead NPC stays as its own ragdoll for everyone.
+- **Contraptions**: inputs choose between their creator and the driver, seats can allow weapons, held inputs let go when the driver gets out, the wheel tool shows which way a wheel spins, the weld tool's reload detaches wheels, rope slack works, balloon ropes curve smoothly and the buggy can do burnouts.
+- The snap grid gets a snapped ring, centred cells, centre lines and edge snapping, and the duplicator copies welded objects properly.
+- **Explosions** push as hard as they hurt, throw ragdolls harder up close, and debris no longer stops bullets. A kill by a physgun punt or drop counts for the player who did it.
+- New particle effects in the emitter tool (water splashes, sparks, flames, smoke, blood), sparks from the inflator, and freeze effects in your physgun's colour.
+- Weapons dip and tilt when you jump and land, pistols are held in both hands, and the pistol's last round kicks like the others.
+- Skeletons and zombies wear clothes, clothing that doesn't fit is greyed out, the avatar editor opens from the main menu, and Breen is updated.
+- **Multiplayer**: the map changes without leaving the game, you can join servers on another revision with their missing files synced to you, Garry's Mod style limits apply (none for the host), and dedicated servers take up to 128 players.
+- Addon presets like Garry's Mod, addons listed while in game, mounts on the spawn menu's first tab, and Source 2 games' models, materials and animations can be mounted.
+- Faster loading: resources load in the background, mounts index faster, and Flatgrass's baked terrain saves about two seconds.
+- Fixes: the physgun no longer stutters and picks up and punts other players, your player model no longer vanishes in third person, glass on clothes is no longer black, and a carried prop drops when it's destroyed.
+
+### VR
+
+- **Chat is back**: messages show on a panel just above your watch, the keyboard types into it, and the back of the watch has its chat button again.
+- **Voice chat**: your microphone is always open, with a mute button on the back of the watch. Undo moves to B, which no longer holds push to talk.
+- **Tool gun in the inspect menu**: it stays in your hand and works on the world around the menu, which only takes the trigger while your laser is on it. The tools sit on the left, with a smaller object card beside them only once you pick something.
+- Picking a tool takes the tool gun out of its pouch, the picked tool stays when the inspect menu opens, and the tool gun keeps working with the spawn menu open.
+- The tool hints sit above the tool gun's screen, turn with it, and are twice the size, and its aim line reaches all the way to what it aims at.
+- **Pips** sit just in front of their object, so both eyes see them on it: nearer ones are bigger, your laser ends on a pip with a dot, and controls are easier to hit and stand out when you aim at them.
+- Mounted weapons sit in your hand and aim where it points, without the flat view model or the HUD painted on the screen.
+- Nameplates turn to face you, and the scoreboard's text, rows and avatars are sized to read in the headset.
+- The keyboard and the back of the watch get their look back, and the headset panels follow the theme's colours.
+- The theme and pin buttons show on the spawn tabs too, and the mount button stays centred under its message.
+
 ## 10 December 2026
 
 ### s&box 26.12.08
