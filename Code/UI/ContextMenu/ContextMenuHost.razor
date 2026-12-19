@@ -44,14 +44,14 @@
     protected override void OnAfterTreeRender(bool firstTime)
     {
         base.OnAfterTreeRender(firstTime);
-        var host = Scene?.Get<SpawnMenuHost>();
+        var host = this.Scene?.Get<SpawnMenuHost>();
         host?.MoveToolsMenu();
         HoveredOutline = host?.HoverOutline;
 
         // built here rather than on first render so it comes back after a hotload
         if ( SettingsBar.IsValid() && !SettingsBar.Children.Any() )
         {
-            SettingsBar.AddChild( CreateMenuBar( Scene ) );
+            SettingsBar.AddChild( CreateMenuBar( this.Scene ) );
         }
 
     }
@@ -114,7 +114,7 @@
             Sandbox.UI.InputFocus.Clear();
 
             // A pip's switch or wire port, see VRPips
-            if ( Scene.Get<SpawnMenuHost>()?.HoveredOption is { } option )
+            if ( this.Scene.Get<SpawnMenuHost>()?.HoveredOption is { } option )
             {
                 option.Activate();
             }

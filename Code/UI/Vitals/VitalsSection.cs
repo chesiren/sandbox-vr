@@ -129,11 +129,13 @@ public sealed class VitalsSection : HudSection
 		if ( _hideProgress >= 1 ) return;
 
 		var data = Data;
-		var rect = CanvasRect;
-		var region = new Vector2( ShadeWidth, ShadeHeight ) * ScaleToScreen;
-		if ( data.ShowVitals ) regions.Add( new Rect( rect.Left, rect.Bottom - region.y, region.x, region.y ) );
-		if ( data.ShowAmmo ) regions.Add( new Rect( rect.Right - region.x, rect.Bottom - region.y, region.x, region.y ) );
+		if ( data.ShowVitals ) regions.Add( VitalsRegion );
+		if ( data.ShowAmmo ) regions.Add( AmmoRegion );
 	}
+
+	Vector2 RegionSize => new Vector2( ShadeWidth, ShadeHeight ) * ScaleToScreen;
+	Rect VitalsRegion => new( new Vector2( CanvasRect.Left, CanvasRect.Bottom - RegionSize.y ), RegionSize );
+	Rect AmmoRegion => new( CanvasRect.BottomRight - RegionSize, RegionSize );
 
 	public override void Paint( Painter painter )
 	{
@@ -147,9 +149,9 @@ public sealed class VitalsSection : HudSection
 		_digitBackgrounds ??= DigitBackgroundPaths.Select( x => Texture.Load( x ) ).ToArray();
 
 		var scale = ScaleToScreen;
-		var bounds = painter.Bounds;
+		var bounds = Canvas.PixelSize;
 		var deadzone = Compact ? 0f : Hud.Margin;
-		var bottom = MathF.Floor( bounds.Height - deadzone );
+		var bottom = MathF.Floor( bounds.y - deadzone );
 
 		var pad = MathF.Round( BoxPadding * scale );
 		var sidePad = MathF.Round( BoxSidePadding * scale );
@@ -158,7 +160,7 @@ public sealed class VitalsSection : HudSection
 		// the boxes end at the margin, and the digits end a padding above it
 		var textBottom = bottom - pad + MathF.Round( DigitBottomInset * scale );
 
-		if ( data.ShowVitals )
+		if ( data.ShowVitals && IsPainting( VitalsRegion ) )
 		{
 			using var _ = painter.Scope();
 			painter.Opacity = opacity;
@@ -176,13 +178,13 @@ public sealed class VitalsSection : HudSection
 				DrawStat( painter, "ARMOR", _armour, data.Armour, 3, x, textBottom, scale, sidePad, pad, bottom );
 		}
 
-		if ( data.ShowAmmo )
+		if ( data.ShowAmmo && IsPainting( AmmoRegion ) )
 		{
 			using var _ = painter.Scope();
 			painter.Opacity = opacity;
 			PaintTint = SectionTint( IsLowAmmo( data ) );
 
-			if ( !Compact ) DrawShade( painter, new Vector2( bounds.Width, bounds.Height ), scale );
+			if ( !Compact ) DrawShade( painter, bounds, scale );
 
 			painter.Translate( HideDistance * scale * hide, 0 );
 
@@ -203,13 +205,13 @@ public sealed class VitalsSection : HudSection
 			}
 
 			_ammo.Update( value, slots );
-			var digitsRight = MathF.Floor( bounds.Width - deadzone - sidePad - reserveSpace );
+			var digitsRight = MathF.Floor( bounds.x - deadzone - sidePad - reserveSpace );
 			var statX = digitsRight - _ammo.Length * SlotSize( scale ).x;
 
 			// one box around the whole counter: clip bar, digits and the reserve beside them
 			var contentLeft = data.UsesClips ? statX - MathF.Round( ClipBarGap * scale ) - MathF.Round( ClipBarWidth * scale ) : statX;
 			var boxTop = StatTop( painter, "AMMO", textBottom, scale ) + MathF.Round( TitleTopInset * scale ) - pad;
-			var boxRight = MathF.Floor( bounds.Width - deadzone );
+			var boxRight = MathF.Floor( bounds.x - deadzone );
 			DrawBox( painter, new Rect( contentLeft - sidePad, boxTop, boxRight - (contentLeft - sidePad), bottom - boxTop ), scale );
 
 			DrawStat( painter, "AMMO", _ammo, value, slots, statX, textBottom, scale );
@@ -223,12 +225,12 @@ public sealed class VitalsSection : HudSection
 
 				if ( reserveText is not null )
 				{
-					painter.Text( "/", new Rect( columnX - slashWidth, 0, bounds.Width, reserveBottom ) );
-					painter.Text( reserveText, new Rect( columnX, 0, bounds.Width, reserveBottom ) );
+					painter.Text( "/", new Rect( columnX - slashWidth, 0, bounds.x, reserveBottom ) );
+					painter.Text( reserveText, new Rect( columnX, 0, bounds.x, reserveBottom ) );
 				}
 
 				if ( secondaryText is not null )
-					painter.Text( secondaryText, new Rect( columnX, 0, bounds.Width, reserveBottom - MathF.Round( SecondaryLineSpacing * scale ) ) );
+					painter.Text( secondaryText, new Rect( columnX, 0, bounds.x, reserveBottom - MathF.Round( SecondaryLineSpacing * scale ) ) );
 			}
 
 			if ( data.UsesClips )

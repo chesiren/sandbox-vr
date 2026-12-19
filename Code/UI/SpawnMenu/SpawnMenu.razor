@@ -42,7 +42,7 @@
     // and the shared tools menu's, and only the half with the picked tab shows, without its own tab bar
     bool _vrTools;
 
-    TabBar ToolsTabBar => Scene?.Get<SpawnMenuHost>()?.ToolsMenu?.TabBar;
+    TabBar ToolsTabBar => this.Scene?.Get<SpawnMenuHost>()?.ToolsMenu?.TabBar;
 
     IEnumerable<(Tab Tab, bool Tools)> VRRailTabs()
     {
@@ -92,7 +92,7 @@
 
         VRMenuButtons.AddTo( SpawnTabs.TabBar );
 
-        Scene?.Get<SpawnMenuHost>()?.MoveToolsMenu();
+        this.Scene?.Get<SpawnMenuHost>()?.MoveToolsMenu();
     }
 
     void OpenIconSizeMenu()
@@ -138,7 +138,7 @@
     /// <summary>
     /// Builds the tabs in the shared tools menu.
     /// </summary>
-    public void BuildUtilityTabs() => Scene?.Get<SpawnMenuHost>()?.ToolsMenu?.BuildTabs();
+    public void BuildUtilityTabs() => this.Scene?.Get<SpawnMenuHost>()?.ToolsMenu?.BuildTabs();
 
     /// <summary>
     /// Opens a stored spawnlist in the props tab.
