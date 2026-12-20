@@ -1,5 +1,29 @@
 # Changelog
 
+## 20 December 2026
+
+### s&box 17 December build
+
+Merged in from Facepunch. What they added:
+
+- **Physgun** moves and rotates the way it does in Garry's Mod, and the host approves every grab. Interaction prompts hide while you hold something, and unfreezing does nothing when nothing is frozen.
+- **Builder**: blocks follow your aim for height and no longer go flat while you draw them, their mass scales with their size, their names show their shape and size, and a new option welds them to props.
+- **Duplicator**: dupes load in the background, other players see a preview while only the host gets the whole dupe, and a paste counts towards your limits before it's sent.
+- **Limits** per player show under World, with a dropdown to pick the player. The cleanup menu's player list stays up to date, and cleanup no longer takes back weapons you dropped and picked up again.
+- The light tool switches between point lights and spotlights, and volumetric fog gets a working world icon and settings you can edit with the select tool.
+- Spawn menu search covers the whole tab and every spawnlist, not just the open category.
+- Fists work in third person and can't be dropped, and melee reach in third person is measured from your eyes.
+- NPCs find their way around Hammer maps again, with navmeshes generated automatically.
+- Tooltips follow the colour theme and are easier to read, and resource items are darker in light mode.
+- The avatar editor applies your latest pick once its preview loads and zooms out to the full avatar from any clothing category. Game sounds fade out and stay silent behind the loading screen.
+- Lighter on performance: the scoreboard only updates while it's open, the HUD glow fits in one small texture and network snapshots allocate much less.
+- Fixes: dropped weapons show their owner to other players, and joining players no longer cause PlayerData errors.
+
+### VR
+
+- The new physgun works from your hand: it aims and throws where your hand points, and still buzzes when you grab, drop or throw.
+- Health, armour and ammo still show on their headset panel with Facepunch's new HUD.
+
 ## 17 December 2026
 
 ### s&box 15 December build
